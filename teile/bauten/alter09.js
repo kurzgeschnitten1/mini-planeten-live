@@ -6,7 +6,7 @@ import { AN, richtung } from '../bausatz.js';
 import { klemm, misch, weich } from '../huhn.js';
 import { kopf, wicht, punkt, KUEKEN } from '../figuren.js';
 import { feld } from '../zutaten.js';
-import { ROT, GELB, WEISS, ORANGE, DUNKEL, LILA, CREME, AUGE, kreis, reihe, offen, tuete, ball, scheibe, kappe, rohrform, stab, runde } from './hilfe.js';
+import { ROT, GELB, WEISS, ORANGE, DUNKEL, LILA, CREME, AUGE, kreis, reihe, offen, tuete, ball, scheibe, kappe, rohrform, stab, runde, korona, lichtfinger } from './hilfe.js';
 
 const torus = (r, d, n = 16, m = 4, bogen = 2 * PI) => new THREE.TorusGeometry(r, d, m, n, bogen), okta = r => new THREE.OctahedronGeometry(r), FLACH = [-PI / 2, 0, 0], HOCH = V(0, 1, 0);
 // Etwas auf den Mond stellen: [Länge, Breite] in Grad, 0/0 zeigt nach vorne, plus ist rechts und oben
@@ -127,14 +127,14 @@ export const Sternwarte = (b, s) => {
   // 7 Riesenlupe
   if (s >= 7) b.dreht(c => { c.matt(t(torus(0.27, 0.045, 16, 5), ROT, [0, 0.52, 0]), t(Rohr(0.045, 0.06, 0.36, 7), 0x9a4f2a, [0, 0.1, 0])); c.glas(t(scheibe(0.26, 16), 0xbff2ff, [0, 0.52, 0])); c.licht(t(torus(0.19, 0.016, 6, 3, 0.9), 0xffffff, [0, 0.52, 0.02], [0, 0, 1.6])); }, ortAm(62, -14, 1.05), (o, T) => { o.position.set(...ortAm(62 + Math.sin((T - AN) * 0.7) * 6, -14, 1.02)); o.rotation.set(0.1, -0.35, -0.75 + Math.sin((T - AN) * 0.7) * 0.12); });
   // 8 Stern an der Leine
-  if (s >= 8) { const p = ortAm(-52, 46); b.dreht(c => { c.licht(t(Stern(), 0xffe14d, [0, 0, 0], [0, 0, 0], [0.3, 0.3, 0.45])); c.matt([-1, 1].map(q => t(ball(0.035, 6, 4), AUGE, [q * 0.075, 0.04, 0.12])), t(torus(0.05, 0.014, 6, 3, PI), AUGE, [0, -0.03, 0.12], [0, 0, PI]), t(torus(0.09, 0.02, 8, 3), ROT, [0, -0.19, 0], [PI / 2, 0, 0])); }, [0, 0, 0], (o, T) => { const u = T - AN; o.position.set(p[0] - 0.32 + Math.sin(u * 1.2) * 0.1, p[1] + 0.62 + Math.sin(u * 1.9) * 0.05, p[2] + 0.12); o.rotation.z = Math.sin(u * 1.2) * 0.25; }); b.dreht(c => c.matt(t(kasten(0.014, 1, 0.014), ROT, [0, 0.5, 0])), p, (o, T) => { const u = T - AN, x = -0.32 + Math.sin(u * 1.2) * 0.1, y = 0.44 + Math.sin(u * 1.9) * 0.05; o.quaternion.setFromUnitVectors(HOCH, HILF.set(x, y, 0.12).normalize()); o.scale.y = Math.hypot(x, y, 0.12); }); }
+  if (s >= 8) { const p = ortAm(-52, 46); b.dreht(c => { c.licht(t(Stern(), 0xffe14d, [0, 0, 0], [0, 0, 0], [0.3, 0.3, 0.45])); c.schein(korona(0.04, 0.55, 0xb08040, 1.5)); c.matt(t(torus(0.09, 0.02, 8, 3), ROT, [0, -0.19, 0], [PI / 2, 0, 0])); }, [0, 0, 0], (o, T) => { const u = T - AN; o.position.set(p[0] - 0.32 + Math.sin(u * 1.2) * 0.1, p[1] + 0.62 + Math.sin(u * 1.9) * 0.05, p[2] + 0.12); o.rotation.z = Math.sin(u * 1.2) * 0.25; }); b.dreht(c => c.matt(t(kasten(0.014, 1, 0.014), ROT, [0, 0.5, 0])), p, (o, T) => { const u = T - AN, x = -0.32 + Math.sin(u * 1.2) * 0.1, y = 0.44 + Math.sin(u * 1.9) * 0.05; o.quaternion.setFromUnitVectors(HOCH, HILF.set(x, y, 0.12).normalize()); o.scale.y = Math.hypot(x, y, 0.12); }); }
 };
 const HILF = V(0, 0, 0);
 
 // ---------- Riesenschirm ----------
 // Schirmdach: n Felder, unten offen, Spitze bei y = 0. Die Felder hängen zwischen den Rippen leicht durch
 const dach = (r, h, farbe, n = 8) => { const l = [], u = 4, p = (i, j) => { const a = i / 2 / n * 2 * PI, q = j / u, k = i % 2 ? 1 : 1.06; return [Math.cos(a) * r * Math.sin(q * PI / 2) * (j === u ? k : 1), -h * (1 - Math.cos(q * PI / 2)) + (j === u && i % 2 ? h * 0.13 : 0), Math.sin(a) * r * Math.sin(q * PI / 2) * (j === u ? k : 1)]; }; for (let i = 0; i < n * 2; i++) for (let j = 0; j < u; j++) { const A = p(i, j), B = p(i + 1, j), C = p(i + 1, j + 1), D = p(i, j + 1); if (j) l.push(A, B, C); l.push(A, C, D); } const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(l.flat()), 3)); return t(g, m => farbe(Math.floor(((Math.atan2(m.z, m.x) + 2 * PI) % (2 * PI)) / (2 * PI) * n) % n)); };
-const ACHT = [0xff4f5e, 0xff9a2f, 0xffe14d, 0x5fd66a, 0x35c8e8, 0x3f6bff, 0x9b5cff, 0xff6fc0];
+const ACHT = [0xb4443c, 0xc07a38, 0xd0b050, 0x6a8a4c, 0x4a8a96, 0x3f5a94, 0x6a4f8a, 0xa05a78];
 export const Riesenschirm = (b, s) => {
   const p = ortAm(-40, 62), r = [0, 0.5, 0.72, 0.78, 0.84, 0.88, 0.92, 0.96, 1.0, 1.36, 1.36][s], hoch = [0, 0.78, 0.95, 1.2, 1.2, 1.2, 1.22, 1.22, 1.22, 1.72, 1.72][s], X = s >= 9 ? -0.1 : p[0] - 0.1, Y = p[1] + hoch, kopfY = Y + 0.02, h = r * 0.5;
   b.matt(stab([s >= 9 ? -0.35 : p[0], p[1] - 0.04, p[2]], [X, Y, p[2]], 0.03, 0xffe9a8, 6), t(ball(0.05, 6, 4), GELB, [X, Y + 0.05, p[2]]));
@@ -147,8 +147,8 @@ export const Riesenschirm = (b, s) => {
   if (s >= 3 && s < 9) b.dreht(c => c.matt(dach(r * 0.68, h * 0.62, i => ACHT[(i * 3 + 1) % 8])), [X * 0.5 + p[0] * 0.5, Y - 0.36, p[2]], (o, T) => { o.rotation.y = -(T - AN) * 0.45; });
   // 5 Picknick unterm Schirm
   if (s >= 5) b.matt(aufMond([t(kasten(0.52, 0.02, 0.36), m => (Math.floor(m.x * 9 + 90) + Math.floor(m.z * 9 + 90)) % 2 ? 0xffffff : ROT, [0, 0.03, 0]), t(Kiste(0.16, 0.12, 0.12, 0.02), 0xc98240, [0.02, 0.09, 0.02]), t(torus(0.07, 0.014, 8, 3, PI), 0x9a5a2a, [0.02, 0.14, 0.02]), t(ball(0.05, 6, 4), 0xff4f5e, [0.15, 0.08, 0.1]), bewege(wicht(KUEKEN), [-0.2, 0.03, 0.02], [0, 0.5, 0], 0.2), bewege(wicht(0xffa9cf), [0.24, 0.03, -0.04], [0, -0.5, 0], 0.2)], -46, 32, 0.95));
-  // 7 Froschaugen oben drauf
-  if (s >= 7) b.dreht(c => c.matt([-1, 1].flatMap(q => [t(ball(0.2, 9, 6), 0x5fd66a, [q * 0.24, 0.02, 0]), ...bewege([t(kappe(0.17, 1.4, 10, 2), 0xffffff), t(kappe(0.178, 0.6, 9, 1), AUGE)], [q * 0.24, 0.05, 0.08], [-0.15, q * 0.1, 0])])), [X, kopfY, p[2] + 0.1], (o, T) => { const u = T - AN; o.rotation.y = Math.sin(u * 0.8) * 0.35; o.scale.set(1, runde(T, 3.7, 0.1) > 0.95 ? 0.15 : 1, 1); o.position.y = kopfY + (s >= 9 ? 0.02 : 0); });
+  // 7 Zwei Warnlichter oben drauf: Sie drehen sich und werfen Lichtfinger in die Nacht
+  if (s >= 7) for (const q of [-1, 1]) { b.matt(t(Rohr(0.075, 0.1, 0.1, 8), 0x55606e, [X + q * 0.2, kopfY + 0.02, p[2]])); b.dreht(c => { c.licht(t(ball(0.075, 8, 5), 0xff8a3a)); c.schein(lichtfinger(0.95, 0.04, 0.17, 0xff7a2a), lichtfinger(0.95, 0.04, 0.17, 0xff7a2a).rotateY(PI)); }, [X + q * 0.2, kopfY + 0.13, p[2]], (o, T) => { o.rotation.y = (T - AN) * 2.2 + (q > 0 ? 0.8 : 0); }); }
   // 8 Meteoriten hüpfen vom Schirm herunter
   if (s >= 8) for (const i of [0, 1, 2]) b.dreht(c => c.matt(t(Kugel(0.1, 0), [0xb58a6a, 0x9a94c0, 0xc97a5a][i], [0, 0, 0], [0, 0, 0], [1.1, 0.9, 1]), [[0.05, 0.05, 0.07], [-0.05, 0.02, 0.08]].map(q => t(ball(0.025, 5, 3), 0x5a4a7a, q))), [0, 0, 0], (o, T) => { const u = runde(T, 3.3, i / 3), a = i * 2.1 + 0.9, w = klemm((u - 0.35) / 0.65), aus = w * r * 1.35 * (0.6 + 0.1 * i); o.position.set(X + Math.cos(a) * aus, u < 0.35 ? kopfY + 0.1 + (1 - u / 0.35) * 1.1 : kopfY + 0.1 - w * w * 1.1 + Math.abs(Math.sin(w * PI * 2)) * 0.34 * (1 - w), p[2] + Math.sin(a) * aus * 0.7 + 0.1); o.rotation.set(T * 4, T * 3, 0); o.scale.setScalar(Math.min(1, (1 - u) * 7, u * 12)); });
   // 10 Goldener Rand mit Wimpeln am Mondschirm, dazu spannt sich ein zweiter Riese über den ganzen Planeten (ganz)

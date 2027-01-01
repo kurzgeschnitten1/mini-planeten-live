@@ -1,5 +1,6 @@
 // Kleinteile, die viele Geschenk-Dinge brauchen: Stangen, Funkeln, Herzen, Figuren. Alles sparsam mit Dreiecken
 import { THREE, V, PI, t, Kiste, Kugel, Rohr, Kegel, Reif, Dreh, Stern, Dreiecke, bewege } from './bausteine.js';
+import { knirps } from './figuren.js';
 import { klemm, misch, weich } from './huhn.js';
 import { kasten } from './grundlagen.js';
 import { AN } from './bausatz.js';
@@ -49,7 +50,7 @@ export const augen = (x, y, w, g = 0.08, f = 0x1b1740) => [-1, 1].flatMap(s => [
 // Astronaut, sitzt: Beine nach vorne, die rechte Hand hält etwas. Rund 1,2 hoch
 export const angler = (f = 0xff7a2f) => [t(Kugel(0.4, 1), 0xf4f6ff, [0, 1.05, 0]), t(Kugel(0.31, 1), 0xffb347, [0, 1.05, 0.18], [0, 0, 0], [1, 0.8, 0.8]), t(Kiste(0.62, 0.62, 0.46, 0.14), 0xf4f6ff, [0, 0.42, 0]), t(kasten(0.44, 0.5, 0.2), 0xc9d2ee, [0, 0.5, -0.32]), t(kasten(0.34, 0.16, 0.04), f, [0, 0.5, 0.24]), ...[-1, 1].flatMap(s => [t(kasten(0.2, 0.2, 0.6), 0xf4f6ff, [s * 0.18, 0.12, 0.34]), t(kasten(0.22, 0.3, 0.2), f, [s * 0.18, -0.04, 0.66]), t(Rohr(0.09, 0.09, 0.5, 5), 0xf4f6ff, [s * 0.36, 0.56, 0.24], [PI / 2 - 0.5, 0, s * -0.25])])];
 // Winziges Küken für den Hintergrund, 150 Dreiecke, gleiche Maße wie kuekenKlein: etwa 2,2 hoch, schaut nach +z
-export const kueckchen = (f = 0xffd84a) => [t(Kugel(0.76, 0), f, [0, 0.74, 0], [0, 0.6, 0], [1.05, 0.95, 1]), t(Kugel(0.58, 1), 0xffe06a, [0, 1.58, 0.08]), t(Kegel(0.16, 0.34, 4), 0xff8f1f, [0, 1.5, 0.72], [PI / 2, 0, 0]), [-1, 1].map(q => [scheibe(0.12, 0x1b1740, [q * 0.24, 1.72, 0.61], [-0.15, q * 0.35, 0], 7), t(Kegel(0.2, 0.62, 3), 0xffc21f, [q * 0.8, 0.85, 0], [0, 0, q * 0.6], [1, 1, 0.5])])];
+export const kueckchen = f => knirps(f);
 // Koralle mit drei Ästen, etwa 1,3 hoch
 export const koralle = (f, g, ort) => bewege([strebe([0, 0, 0], [0, 0.75, 0], 0.13, f, 4), strebe([0, 0.3, 0], [0.42, 0.95, 0.05], 0.1, f, 4), strebe([0, 0.35, 0], [-0.4, 0.9, -0.05], 0.1, f, 4), strebe([0, 0.7, 0], [0.12, 1.25, 0.1], 0.1, f, 4), [[0, 1.27, 0.1], [0.44, 1.0, 0.05], [-0.42, 0.95, -0.05]].map(p => t(Kugel(0.17, 0), f, p[0] === 0 ? [0.12, 1.3, 0.1] : p))].flat(3), ort, [0, 0, 0], g);
 // Kleine schwebende Insel: oben flach bei y = 0, darunter Fels

@@ -4,10 +4,13 @@
 import { THREE, t } from './bausteine.js';
 import { STOFFE, fuege, netzAus } from './bausatz.js';
 import { buendle } from './buendel.js';
-import { glas, hell, weissmatt } from './grundlagen.js';
+import { glas, hell, qualm, weissmatt } from './grundlagen.js';
 import { hof, schleier, schrift3d, welle } from './funken.js';
 import { LEUCHTET, SCHEIN, lichtpunkt } from './ereignisdinge.js';
 import { luft } from './boden.js';
+import { KRANZ, KRANZSTOFF } from './gaben.js';
+import { sternprobe } from './traeger.js';
+import { BUNTMATT } from './ereignisbuehne.js';
 import { Anzeige } from './anzeige.js';
 
 const WEISS = new THREE.Color(0xffffff), einfach = o => new THREE.MeshBasicMaterial(o), klar = (o = {}) => einfach({ transparent: true, depthWrite: false, ...o }), beide = { side: THREE.DoubleSide };
@@ -19,17 +22,18 @@ function vorlagen() {
   // Planeten und Bauten: gebündelt, fertig verschmolzen und als einzelne bewegliche Teile. Auch die Schatten haben Fassungen, und three.js wählt sie nur neu, wenn nach einem Bündel ein einfaches Netz kommt: einmal ein einseitiges (der Stern im Namen), einmal ein beidseitiges
   const bunt = { vertexColors: true }, buendel = () => { const b = new THREE.Group(); for (const k of arten) for (let i = 0; i < 3; i++) b.add(netzAus(form, k)); for (const _ of buendle(b, { ab: 1 })); return b; }, stern = new THREE.Mesh(form, einfach({ ...bunt, toneMapped: false })); stern.castShadow = true;
   g.add(buendel(), stern, buendel(), ...arten.flatMap(k => [netzAus(form, k), netzAus(schlank, k)]));
-  const netze = [[form, glas], [form, hell], [form, klar()], [form, klar(beide)], [form, klar({ map: bild })], [form, klar({ ...bunt, ...beide })], [punkt, SCHEIN], [form, new THREE.MeshLambertMaterial({ transparent: true, flatShading: true })]];
-  const mengen = [[form, klar()], [form, hell], [form, weissmatt, 1], [form, LEUCHTET, 1], [punkt, SCHEIN, 1], [form, new THREE.MeshLambertMaterial({ ...bunt, flatShading: true })], [form, new THREE.MeshLambertMaterial({ ...bunt, flatShading: true }), 1], [form, einfach(bunt)], [form, einfach(bunt), 1], [form, SCHEIN, 1]];
-  g.add(...netze.map(([f, s]) => new THREE.Mesh(f, s)), ...mengen.map(x => viele(...x)), new THREE.Sprite(new THREE.SpriteMaterial({ map: bild, transparent: true, depthTest: false, toneMapped: false })), schrift3d('A'), ...[hof(1, 0xffffff), hof(1, 0xffffff, true), schleier(0xffffff, 1), welle(), luft(0xffffff, 0)]);
+  const netze = [[form, glas], [form, hell], [form, klar()], [form, klar(beide)], [form, klar({ map: bild })], [form, klar({ ...bunt, ...beide })], [form, klar({ toneMapped: false })], [form, klar({ ...beide, toneMapped: false })], [punkt, SCHEIN], [form, new THREE.MeshLambertMaterial({ transparent: true, flatShading: true })], [KRANZ, KRANZSTOFF]];
+  const mengen = [[form, klar()], [form, hell], [form, weissmatt, 1], [form, qualm, 1], [form, LEUCHTET, 1], [punkt, SCHEIN, 1], [form, new THREE.MeshLambertMaterial({ ...bunt, flatShading: true })], [form, new THREE.MeshLambertMaterial({ ...bunt, flatShading: true }), 1], [form, einfach(bunt)], [form, einfach(bunt), 1], [form, SCHEIN, 1], [form, BUNTMATT], [form, BUNTMATT, 1], [form, new THREE.MeshLambertMaterial({ flatShading: true }), 1]];
+  g.add(...netze.map(([f, s]) => new THREE.Mesh(f, s)), ...mengen.map(x => viele(...x)), new THREE.Sprite(new THREE.SpriteMaterial({ map: bild, transparent: true, depthTest: false, toneMapped: false })), schrift3d('A'), ...[hof(1, 0xffffff), hof(1, 0xffffff, true), schleier(0xffffff, 1), welle(), luft(0xffffff, 0)], sternprobe());
   g.traverse(o => { o.visible = true; o.frustumCulled = false; }); g.scale.setScalar(1e-4); return g;
 }
 
 let bleiben = null;
-export function waerme({ r, st, welt, bl }) {
+export function waerme({ r, st, welt, bl, nachbild }) {
   bleiben = vorlagen(); welt.s.add(bleiben); st.strich.visible = true; for (const a of Object.values(bl.arten)) a.g.visible = true; bl.blitz.visible = true;
-  const alle = [[st.s, st.k], [welt.s, welt.k], [bl.s, bl.k]]; for (const x of alle) r.compile(...x);                            // erst alles in Auftrag geben, dann übersetzt die Karte mehreres nebeneinander
+  const alle = [[st.aussen, st.k], [st.s, st.k], [welt.s, welt.k], [bl.s, bl.k]]; for (const x of alle) r.compile(...x);                            // erst alles in Auftrag geben, dann übersetzt die Karte mehreres nebeneinander
   for (const x of alle) { r.shadowMap.needsUpdate = true; r.render(...x); }
+  nachbild?.zeichne(0, 0, 1080, 1344);
   welt.s.remove(bleiben); st.strich.visible = false; bl.ende(); r.clear();
 }
 

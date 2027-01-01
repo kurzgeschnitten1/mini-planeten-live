@@ -17,7 +17,7 @@ const laune = { friss: 0, freu: 0 };
 
 // ---------- Kopf und Körper ----------
 // Große Augen mit Glanzpunkt, um die Mitte zwischen beiden. weit: Größe der Pupille
-const augen = (x, r, { weiss = WEISS, weit = 0.86, hoch = 0.26 } = {}) => paar(q => [t(kappe(r, 1.45, 9, 2), weiss, [q * x, 0, 0], [-hoch, q * 0.24, 0]), t(kappe(r * 1.07, weit, 9, 1), AUGE, [q * x, 0, 0], [-hoch, q * 0.1, 0]), t(kappe(r * 1.14, 0.3, 6, 1), WEISS, [q * x, 0, 0], [-hoch - 0.36, q * 0.1 - 0.34, 0])]);
+const augen = (x, r, { weiss = 0xcf9a48, weit = 0.86, hoch = 0.26 } = {}) => paar(q => [t(kappe(r, 1.45, 9, 2), weiss, [q * x, 0, 0], [-hoch, q * 0.24, 0]), t(kappe(r * 1.07, weit, 9, 1), AUGE, [q * x, 0, 0], [-hoch, q * 0.1, 0]), t(kappe(r * 1.14, 0.3, 6, 1), WEISS, [q * x, 0, 0], [-hoch - 0.36, q * 0.1 - 0.34, 0])]);
 // Sitzt aufrecht: Rumpf, Bauch, Keulen, vier Pfoten
 const sitzt = (f, bauch, pfote = bauch) => [E(0.34, f, [0, 0.43, -0.08], [0.9, 1.22, 0.92], [-0.3, 0, 0]), E(0.25, bauch, [0, 0.45, 0.14], [0.82, 1.2, 0.6], [-0.18, 0, 0]), ...paar(q => [E(0.22, f, [q * 0.25, 0.2, -0.12], [0.8, 0.95, 1.2]), E(0.1, pfote, [q * 0.29, 0.07, 0.16], [1, 0.7, 1.5], undefined, 0), t(Rohr(0.075, 0.09, 0.44, 7), f, [q * 0.13, 0.25, 0.23], [-0.08, 0, 0]), E(0.105, pfote, [q * 0.135, 0.06, 0.3], [1, 0.68, 1.3], undefined, 0)])];
 // Steht auf vier langen Beinen: Pferd und Esel

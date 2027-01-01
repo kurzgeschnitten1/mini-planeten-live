@@ -1,6 +1,7 @@
 // Zeitalter 3, Erste Luft: Windrad, Wolkenmaschine, Bohrturm, Roboterhund.
 // Jeder Bau ist eine Funktion (b, s): b ist der Bausatz, s die Ausbaustufe 1 bis 10. Maße: siehe bauten.js
 import { THREE, neueSaat, V, PI, t, Kiste, Kugel, Rohr, Kegel, Dreh, Schlauch, Dreiecke, bewege, auf } from '../bausteine.js';
+import { knirps, kopf } from '../figuren.js';
 import { kasten } from '../grundlagen.js';
 import { weich } from '../huhn.js';
 import { AN, richtung } from '../bausatz.js';
@@ -26,8 +27,8 @@ const amHang = (l, x, w, dreh = 0, r = 2.35) => auf(l, V(x, Math.sqrt(r * r - x 
 const stab = (a, b, r, f, n = 5, r2 = r) => { const d = V(...b).sub(V(...a)); return t(Rohr(r2, r, d.length(), n).applyQuaternion(new THREE.Quaternion().setFromUnitVectors(V(0, 1, 0), d.normalize())), f, a.map((x, i) => (x + b[i]) / 2)); };
 
 // ---------- Windrad ----------
-// Flügel aus flachen Stücken, abwechselnd in zwei Farben, innen schmal, dann breit, außen spitz
-const fluegel = (l, breit, f1, f2, n = 4) => Array.from({ length: n }, (_, i) => { const q = u => breit * (u < 0.25 ? 0.5 + u * 2 : 1.12 - u * 0.5); return t(Rohr(q((i + 1) / n), q(i / n), l / n, 4), i % 2 ? f2 : f1, [0, l * (i + 0.5) / n + 0.03, 0], [0, 0.3, 0], [1, 1, 0.28]); });
+// Flügel aus flachen Stücken, innen schmal, dann breit, außen spitz. Farbig ist nur das Ende, wie bei echten Windrädern
+const fluegel = (l, breit, f1, f2, n = 4) => Array.from({ length: n }, (_, i) => { const q = u => breit * (u < 0.25 ? 0.5 + u * 2 : 1.12 - u * 0.5); return t(Rohr(q((i + 1) / n), q(i / n), l / n, 4), i === n - 1 ? f2 : f1, [0, l * (i + 0.5) / n + 0.03, 0], [0, 0.3, 0], [1, 1, 0.28]); });
 const rotor = (l, breit, f1, f2, nabe, n = 4) => [0, 1, 2].flatMap(i => fluegel(l, breit, f1, f2, n).map(g => g.rotateZ(i * 2.094))).concat(t(Kegel(breit * 0.95, breit * 1.5, 8), nabe, [0, 0, breit * 0.45], [PI / 2, 0, 0]));
 const mast = (x, w, h, g, ringe) => [t(Rohr(0.045 * g, 0.09 * g, h + 0.33, 8), WEISS, [x, h / 2 - 0.165, w]), t(Kiste(0.16 * g, 0.16 * g, 0.36 * g, 0.05), HELL, [x, h, w - 0.01]), ...(ringe ? [0.3, 0.6].map(q => t(Rohr((0.078 - q * 0.04) * g, (0.092 - q * 0.04) * g, h * 0.12, 8), ROT, [x, h * q, w])) : [])];
 const lampen = (r, g) => [0, 1, 2].map(k => t(Kugel(g, 0), 0xffe14d, [0, r, 0]).rotateZ(k * 2.094));
@@ -38,12 +39,12 @@ const strudel = (ringe, n, dreh, farben, mitte = () => [0, 0]) => {
 };
 export const Windrad = richte(112, (b, s) => {
   const streif = s >= 2, F = streif ? ROT : WEISS, N = streif ? GELB : HELL;
-  b.matt(huegel(s >= 4 ? 0.92 : s >= 3 ? 0.78 : 0.44, 0x8fdc62));
+  b.matt(huegel(s >= 4 ? 0.92 : s >= 3 ? 0.78 : 0.44, 0x6c7f57));
   // [x, z, Nabenhöhe, Flügellänge]: das große hinten in der Mitte, daneben fallen je zwei kleinere ab wie ein Fächer. Ab Stufe 8 fliegen die vier kleinen davon.
   // Der Bau steht im Bild oben auf dem Planeten, höher als 1,6 beginnt das Namensschild: lieber breit als hoch
   const [gw, gh, gl, gd] = s < 3 ? [0, 1.12, 0.62, 1.25] : [-0.45, 0.94, 0.5, 1.05], klein = s < 3 ? [] : s < 7 ? [[-0.74, -0.14, 0.8, 0.33], [0.74, -0.14, 0.8, 0.33], [-1.14, 0.2, 0.44, 0.26], [1.14, 0.2, 0.44, 0.26]] : [[-0.96, -0.32, 1.02, 0.29], [1.02, -0.36, 1.2, 0.29], [-1.22, 0, 0.54, 0.23], [1.26, -0.08, 0.66, 0.23]];
   b.matt(mast(0, gw, gh, gd, streif));
-  b.dreht(c => { c.matt(rotor(gl, 0.1 * gd, WEISS, F, N)); if (s >= 5) { c.matt(t(new THREE.TorusGeometry(gl + 0.07, 0.03, 3, 27), GELB)); c.licht(kreis(9, gl + 0.07, (x, y, a, i) => t(Kugel(0.092, 0), [0xffe14d, 0xff6fc4, 0x5cf0ff][i % 3], [x, y, 0.02]))); } }, [0, gh, gw + 0.2 * gd], (o, T) => { o.rotation.set(-0.16, 0, 1.56 - T * 1.5); });
+  b.dreht(c => { c.matt(rotor(gl, 0.1 * gd, WEISS, F, N)); if (s >= 5) { c.matt(t(new THREE.TorusGeometry(gl + 0.07, 0.03, 3, 27), GELB)); c.licht(kreis(9, gl + 0.07, (x, y, a, i) => t(Kugel(0.07, 1), i % 3 ? 0xffdca0 : 0xff5a48, [x, y, 0.02]))); } }, [0, gh, gw + 0.2 * gd], (o, T) => { o.rotation.set(-0.16, 0, 1.56 - T * 1.5); });
   if (s < 8) klein.forEach(([x, w, h, l], i) => { b.matt(mast(x, w, h, 0.7, streif)); b.dreht(c => { c.matt(rotor(l, 0.082, WEISS, F, N, 3)); if (s >= 5) c.licht(lampen(l + 0.03, 0.06)); }, [x, h, w + 0.15], (o, T) => { o.rotation.set(-0.16, 0, -T * (2.1 + i * 0.35) - i); }); });
   // Alte Windmühle aus hellem Holz auf einem Steinsockel, leicht schief, mit vier Segeln
   if (s >= 4) {
@@ -94,12 +95,12 @@ const wolke = (f, f2, g = 1, n = 5, fein = 3) => BALL.slice(0, n).map(([x, y, w,
 // Schlauch mit wechselnder Dicke, r bekommt 0 bis 1
 const wurst = (p, r, n = 12, k = 7) => { const w = new THREE.CatmullRomCurve3(p.map(q => V(...q))), g = new THREE.TubeGeometry(w, n, 1, k), a = g.attributes.position; for (let i = 0; i <= n; i++) { const m = w.getPointAt(i / n), q = r(i / n); for (let j = 0; j <= k; j++) { const x = i * (k + 1) + j; a.setXYZ(x, m.x + (a.getX(x) - m.x) * q, m.y + (a.getY(x) - m.y) * q, m.z + (a.getZ(x) - m.z) * q); } } return g; };
 // Küken aus wenigen Dreiecken, 2 hoch, für alles, was nur nebenbei mitspielt
-const mini = [t(ball(0.74), 0xffd84a, [0, 0.72, 0], [0, 0, 0], [1, 0.92, 0.95]), t(ball(0.58, 8, 5), 0xffe06a, [0, 1.58, 0.08]), t(Kegel(0.13, 0.4, 4), 0xffb52e, [0, 2.2, 0], [-0.4, 0, 0]), ...[-1, 1].map(q => t(Kugel(0.13, 0), 0x1b1740, [q * 0.24, 1.6, 0.53])), t(Kegel(0.17, 0.36, 4), 0xff8f1f, [0, 1.42, 0.7], [PI / 2, 0, 0], [1.2, 1, 1])];
+const mini = knirps();
 // Schaf mit Blick nach +x
 const schaf = [t(Kugel(0.19, 1), 0xffffff, [-0.02, 0.2, 0], [0, 0, 0], [1.25, 0.95, 1]), t(Kugel(0.11, 0), 0xffffff, [-0.12, 0.33, 0]), t(Kugel(0.11, 0), 0xffffff, [0.08, 0.35, 0.02]), t(Kugel(0.11, 0), 0x3a2f4b, [0.25, 0.26, 0], [0, 0, 0], [1, 1.15, 0.9]), ...[-1, 1].flatMap(q => [t(kasten(0.05, 0.04, 0.12), 0x3a2f4b, [0.2, 0.34, q * 0.11], [q * 0.5, 0, 0]), t(kasten(0.05, 0.075, 0.065), 0xffffff, [0.325, 0.3, q * 0.055]), t(kasten(0.03, 0.04, 0.032), 0x1b1740, [0.345, 0.3, q * 0.05]), t(kasten(0.04, 0.12, 0.04), 0x3a2f4b, [0.1, 0.03, q * 0.09]), t(kasten(0.04, 0.12, 0.04), 0x3a2f4b, [-0.14, 0.03, q * 0.09])])];
 // Bett mit schlafendem Küken, das Kopfteil steht hinten
 const bett = [t(kasten(0.38, 0.1, 0.56), 0xc8643a, [0, 0.07, 0]), t(Kiste(0.46, 0.4, 0.07, 0.05), ROT, [0, 0.2, -0.29]), t(kasten(0.46, 0.2, 0.07), ROT, [0, 0.1, 0.29]), t(Kiste(0.37, 0.14, 0.38, 0.05), 0x2f8cff, [0, 0.16, 0.08]), t(kasten(0.38, 0.04, 0.08), 0xffffff, [0, 0.225, -0.1]), t(Kiste(0.33, 0.1, 0.15, 0.04), 0xffffff, [0, 0.16, -0.19]), ...[[-0.1, 0.02], [0.09, 0.09], [-0.07, 0.2]].map(([x, w]) => t(kasten(0.08, 0.02, 0.08), 0xffe14d, [x, 0.235, w], [0, 0.6, 0])),
-  t(ball(0.095, 8, 5), 0xffe06a, [0, 0.27, -0.17]), t(Kegel(0.032, 0.07, 4), 0xff8f1f, [0, 0.29, -0.08], [PI / 2 - 0.4, 0, 0]), ...[-1, 1].map(q => t(kasten(0.036, 0.012, 0.012), 0x1b1740, [q * 0.042, 0.32, -0.092])), t(Kegel(0.088, 0.2, 7), 0x8a5cf0, [0.02, 0.38, -0.23], [-0.7, 0, -0.35]), t(Kugel(0.036, 0), 0xffffff, [0.06, 0.45, -0.3])];
+  ...bewege(kopf(), [0, 0.28, -0.17], [-0.9, 0, 0], 0.2)];
 // Elefant aus Wolken mit Blick nach +x: Bäusche auf dem Rücken, der Rüssel steigt vorne wieder hoch
 const LILA = 0xd3d9f8, weissoben = h => m => m.y < h ? LILA : 0xffffff;
 const elefant = [t(Kugel(0.44, 1), weissoben(-0.1), [-0.22, 0, 0], [0, 0, 0], [1.25, 0.98, 1]), ...[[-0.52, 0.3, 0.1, 0.2], [-0.24, 0.41, -0.06, 0.23], [0.02, 0.4, 0.1, 0.17], [0.42, 0.68, 0.03, 0.15]].map(([x, y, w, r]) => t(ball(r), 0xffffff, [x, y, w])), t(Kugel(0.38, 1), weissoben(0.08), [0.42, 0.3, 0]),
@@ -108,15 +109,15 @@ const elefant = [t(Kugel(0.44, 1), weissoben(-0.1), [-0.22, 0, 0], [0, 0, 0], [1
   t(wurst([[0.68, 0.22, 0], [0.93, 0.02, 0], [1.17, 0.0, 0], [1.35, 0.2, 0], [1.37, 0.5, 0], [1.24, 0.74, 0]], u => 0.17 - u * 0.075 + Math.abs(Math.sin(u * 15.7)) * 0.018, 11, 7), 0xffffff), t(Rohr(0.13, 0.1, 0.06, 7), 0xff9fd2, [1.22, 0.76, 0], [0, 0, 0.5]), t(wurst([[-0.74, 0.08, 0], [-0.88, 0.1, 0], [-0.96, 0.24, 0]], () => 0.04, 3, 4), LILA), t(Kugel(0.08, 0), 0xffffff, [-0.97, 0.29, 0])];
 export const Wolkenmaschine = richte(-55, (b, s) => {
   // Der Kessel steht vorne, alles andere schwebt links und rechts daneben. Höher als 1,6 im Bild beginnt das Namensschild
-  const KUPFER = 0xf08a3c, gross = s >= 10, lang = s >= 3, KZ = 0.45, mx = lang ? gross ? 0.04 : -0.16 : 0, hoch = lang ? 1.42 : 0.84, vorn = l => bewege(l, [0, 0, KZ]), hoehe = (y, w) => (y + 0.62 * w) / 0.79;
+  const KUPFER = 0xb8713c, gross = s >= 10, lang = s >= 3, KZ = 0.45, mx = lang ? gross ? 0.04 : -0.16 : 0, hoch = lang ? 1.42 : 0.84, vorn = l => bewege(l, [0, 0, KZ]), hoehe = (y, w) => (y + 0.62 * w) / 0.79;
   b.matt(vorn([huegel(0.54, 0x5a5784), t(Rohr(0.45, 0.49, 0.16, 12), 0xb4a9cf, [0, 0.1, 0])]));
-  // Zwei Messuhren sehen aus wie Augen, die Ofenklappe wie ein Mund, der beim Pusten auf und zu geht
-  b.matt(vorn([t(Dreh([[0.3, 0.16], [0.42, 0.24], [0.46, 0.4], [0.43, 0.56], [0.32, 0.7], [0.17, 0.77], [0, 0.78]], 13), KUPFER), ...[0.3, 0.62].map((y, i) => t(new THREE.TorusGeometry([0.455, 0.395][i], 0.028, 3, 14), GELB, [0, y, 0], [PI / 2, 0, 0])), ...[-1, 1].flatMap(q => [t(Rohr(0.135, 0.135, 0.07, 10), GELB, [q * 0.16, 0.52, 0.39], [PI / 2 - 0.25, 0, 0]), t(Rohr(0.107, 0.107, 0.03, 10), 0xffffff, [q * 0.16, 0.528, 0.425], [PI / 2 - 0.25, 0, 0]), t(ball(0.054), 0x1b1740, [q * 0.145, 0.525, 0.447], [0, 0, 0], [1, 1.2, 0.5])]),
+  // Eine große und eine kleine Messuhr, darunter das Ofengitter mit Glut
+  b.matt(vorn([t(Dreh([[0.3, 0.16], [0.42, 0.24], [0.46, 0.4], [0.43, 0.56], [0.32, 0.7], [0.17, 0.77], [0, 0.78]], 13), KUPFER), ...[0.3, 0.62].map((y, i) => t(new THREE.TorusGeometry([0.455, 0.395][i], 0.028, 3, 14), GELB, [0, y, 0], [PI / 2, 0, 0])), ...[[-0.02, 0.56, 0.125, 0.385], [0.24, 0.44, 0.07, 0.385]].flatMap(([x, y, r, w]) => [t(Rohr(r, r, 0.07, 14), 0x6b4a2a, [x, y, w], [PI / 2 - 0.25, 0, 0]), t(Rohr(r * 0.8, r * 0.8, 0.03, 14), 0xe6e2d4, [x, y + 0.008, w + 0.032], [PI / 2 - 0.25, 0, 0]), t(kasten(r * 0.14, r * 0.66, 0.012), 0x9c2a24, [x + r * 0.16, y + 0.03 + r * 0.16, w + 0.052], [-0.25, 0, -0.7])]), ...[0.16, 0.34, 0.5].map(y => t(new THREE.TorusGeometry(0.47, 0.012, 3, 18), 0x5a3a22, [0, y, 0], [PI / 2, 0, 0])),
     t(Schlauch([[0.4, 0.4, 0], [0.62, 0.42, 0.02], [0.66, 0.66, 0.02], [0.62, 0.86, 0]], 0.055, 8), GELB), t(Rohr(0.1, 0.06, 0.1, 8), GELB, [0.61, 0.9, 0])]));
-  b.dreht(c => { const halb = (r, w, f) => t(new THREE.CylinderGeometry(r, r, 0.05, 10, 1, false, 0, PI), f, [0, 0, w], [PI / 2, 0, -PI / 2]); c.matt(halb(0.19, 0, 0x8a3a24)); c.licht(halb(0.15, 0.013, 0xffc23a)); }, [0, 0.375, KZ + 0.455], (o, T) => { o.scale.set(1 - Math.sin(T * 3) * 0.06, 0.98 + Math.sin(T * 3) * 0.2, 1); });
+  b.matt(vorn([t(Kiste(0.34, 0.2, 0.06, 0.03), 0x3a3230, [-0.06, 0.3, 0.45]), ...[-0.1, -0.04, 0.02, 0.08].map(x => t(kasten(0.014, 0.15, 0.02), 0x6b4a2a, [x - 0.05, 0.3, 0.492]))])); b.dreht(c => c.licht(t(kasten(0.28, 0.14, 0.012), 0xff8a2a)), [-0.06, 0.3, KZ + 0.48], (o, T) => { o.scale.set(1, 0.86 + Math.sin(T * 3) * 0.1, 1); });
   if (!lang) b.matt(vorn([t(Rohr(0.15, 0.13, 0.14, 10), GELB, [0, 0.82, 0])]));
   // Langer Schornstein aus sechs dicken Trommeln, ein bisschen krumm
-  else { const p = [[0, 0.68], [0.08, 0.81], [0.11, 0.94], [0.06, 1.06], [mx / 2, 1.17], [mx, 1.29], [mx, 1.41]]; b.matt(p.slice(1).map((q, i) => stab([p[i][0], p[i][1], KZ - 0.03], [q[0], q[1], KZ - 0.03], i % 2 ? 0.125 : 0.145, i % 2 ? 0xfff6e4 : ROT, 9)), t(Rohr(0.23, 0.14, 0.15, 10), GELB, [mx, 1.45, KZ - 0.03])); }
+  else { const p = [[0, 0.68], [0.08, 0.81], [0.11, 0.94], [0.06, 1.06], [mx / 2, 1.17], [mx, 1.29], [mx, 1.41]]; b.matt(p.slice(1).map((q, i) => stab([p[i][0], p[i][1], KZ - 0.03], [q[0], q[1], KZ - 0.03], i % 2 ? 0.125 : 0.145, i === p.length - 2 ? 0x9c2a24 : i % 2 ? 0x8a93a0 : 0x667080, 9)), t(Rohr(0.23, 0.14, 0.15, 10), GELB, [mx, 1.45, KZ - 0.03])); }
   // Ohne Pause steigt Neues auf: aus dem Schornstein Wölkchen, ab Stufe 4 Ringe, dazu pustet dann das Seitenrohr. [x, y, z] Start, hub Steighöhe
   const steigt = (n, i, l, [x, y, w], hub, gr = 1) => b.dreht(c => c.matt(l), [x, y, w], (o, T) => { const u = (T * 0.24 + i / n) % 1; o.position.set(x + Math.sin(u * 5 + i) * 0.05, y + u * hub, w); o.scale.setScalar(0.001 + gr * (0.35 + u * 0.75) * weich(0, 0.12, u) * (1 - weich(0.88, 1, u))); o.rotation.y = i * 2 + T * 0.4; });
   const bausch = [t(ball(0.18, 8, 5), 0xffffff), t(Kugel(0.12, 0), 0xffffff, [0.15, -0.03, 0.04]), t(Kugel(0.12, 0), 0xffffff, [-0.14, 0.02, -0.04])], ring = [t(new THREE.TorusGeometry(0.3, 0.09, 4, 11), 0xffffff, [0, 0, 0], [PI / 2, 0, 0])], oben = [mx, hoch, KZ];
@@ -164,7 +165,7 @@ const gestell = (u, o, h, d, f, f2) => { const p = (i, v) => { const q = u + (o 
 const pumphuhn = [t(Kugel(0.25, 1), 0xffffff, [-0.06, 0.1, 0], [0, 0, 0], [1.2, 0.95, 0.9]), t(Rohr(0.11, 0.19, 0.24, 7), 0xffffff, [0.15, 0.25, 0], [0, 0, -0.5]), t(ball(0.17, 8, 5), 0xffffff, [0.25, 0.38, 0]), ...[[0.15, 0.53, 0.08], [0.25, 0.58, 0.09], [0.35, 0.54, 0.075]].map(([x, y, r]) => t(Kugel(r, 0), ROT, [x, y, 0], [0, 0, 0], [1, 1.15, 0.7])), t(Kegel(0.09, 0.25, 4), 0xff9a1f, [0.5, 0.35, 0], [0, 0, -PI / 2 - 0.15]), t(Kugel(0.065, 0), ROT, [0.39, 0.22, 0], [0, 0, 0], [0.8, 1.4, 0.7]),
   ...[-1, 1].flatMap(q => [t(ball(0.052, 6, 4), 0x1b1740, [0.34, 0.42, q * 0.13]), t(Kugel(0.02, 0), 0xffffff, [0.365, 0.45, q * 0.17]), t(Kugel(0.16, 0), HELL, [-0.1, 0.15, q * 0.19], [0, 0, 0.3], [1.25, 0.8, 0.45])]), ...[ROT, GELB, BLAU].map((f, i) => t(Kugel(0.155, 0), f, [-0.38 + i * 0.07, 0.22 + i * 0.1, 0], [0, 0, -0.45 - i * 0.4], [1.5, 0.45, 0.5]))];
 // Geringelter Regenwurm: Der Kopf schaut oben aus dem Erdhaufen nach vorne oben, ein Buckel vorne aus dem Hang
-const RINGEL = [0xff5fa8, 0xffb8da], wurm = [t(Schlauch([[0.08, -0.3, 0], [0.16, 0, -0.02], [-0.09, 0.2, 0], [0, 0.46, 0.04]], 0.11, 11), m => RINGEL[Math.floor(m.y * 12 + 9) % 2]), ...bewege([t(ball(0.142, 8, 5), RINGEL[1]), ...[-1, 1].flatMap(q => [t(ball(0.076), 0xffffff, [q * 0.075, 0.055, 0.1]), t(ball(0.045, 6, 3), 0x1b1740, [q * 0.07, 0.06, 0.16])]), t(kasten(0.12, 0.03, 0.03), 0xb52468, [0, -0.06, 0.13])], [0, 0.49, 0.05], [-0.5, 0, 0])];
+const RINGEL = [0x8a5148, 0xb07a68], wurm = [t(Schlauch([[0.08, -0.3, 0], [0.16, 0, -0.02], [-0.09, 0.2, 0], [0, 0.46, 0.04]], 0.11, 11), m => RINGEL[Math.floor(m.y * 12 + 9) % 2]), ...bewege([t(ball(0.132, 9, 6), RINGEL[1], [0, 0.02, 0.02], [0, 0, 0], [1, 1.25, 1])], [0, 0.49, 0.05], [-0.5, 0, 0])];
 const buckel = t(new THREE.TorusGeometry(0.16, 0.095, 6, 9, PI), m => RINGEL[Math.floor(Math.atan2(m.y, m.x) * 2.9 + 9) % 2]);
 // Leuchtkugel mit hellem Scheitel und dunklerem Bauch, sonst sieht sie aus wie eine flache Scheibe
 const leuchte = (r, x, y, w, f = [0xffef8a, 0xffd42e, 0xffae1c], g = ball(r)) => t(g, m => m.y > y + r * 0.35 ? f[0] : m.y > y - r * 0.35 ? f[1] : f[2], [x, y, w]);
@@ -172,14 +173,14 @@ const leuchte = (r, x, y, w, f = [0xffef8a, 0xffd42e, 0xffae1c], g = ball(r)) =>
 const AUSGANG = new THREE.Quaternion().setFromAxisAngle(V(0, 1, 0), -0.44), AUSGANGG = new THREE.Quaternion().setFromAxisAngle(V(0, 1, 0), 0.17);
 export const Bohrturm = richte(88, (b, s) => {
   const riesig = s >= 10, zucker = s >= 7, voll = s >= 8, [tx, tw] = s < 2 ? [0, 0] : riesig ? [0, -0.1] : [0.06, -0.16], P = s < 2 ? 0.52 : s < 4 ? 0.9 : voll ? 1.04 : 1;
-  b.matt(huegel(P, 0xf2d79c));
+  b.matt(huegel(P, 0x9a8468));
   // Bohrturm an [x, w] mit Kopf, Bohrer und Drehgriff. Ab Stufe 4 leuchten die Enden vom Griff
   const turm = (x, w, h, u, o, d, f, f2, zf, dir) => {
     const g = h, oben = zucker ? h + 0.62 * g : h + 0.3 * g, r = zucker ? 0.17 * g : 0.15 * g, wi = dir * (zucker ? 4.6 : 7) / g;
     b.matt(bewege([...gestell(u, o, h, d, f, 0xffffff), t(Kiste(o * 2.7, 0.2 * g, o * 2.3, 0.05), f2, [0, h + 0.05 * g, 0]), t(Rohr(r + 0.07 * g, r + 0.1 * g, 0.06, 9), ERDE, [0, 0.06, 0]), t(Rohr(r + 0.02 * g, r + 0.02 * g, 0.02, 9), 0x2c2145, [0, 0.09, 0])], [x, 0, w]));
     b.dreht(c => {
-      const F = zucker ? winde(wi, [zf, zf, 0xffffff, 0xffffff]) : winde(wi, STAHL), stange = t(gewinde(-0.12, oben, () => r, wi, zucker ? 0 : 0.5, 11), F); if (zucker) c.matt(stange); else c.glanz(stange);
-      c.matt(t(kasten(0.52 * g, 0.07 * g, 0.07 * g), GELB, [0, oben + 0.02, 0]), t(ball(zucker ? r * 1.12 : 0.1 * g, 8, 4), GELB, [0, oben + 0.02, 0]));
+      const F = zucker ? winde(wi, [0x4a5462, 0x4a5462, 0xb4becc, 0xd8a24a]) : winde(wi, STAHL), stange = t(gewinde(-0.12, oben, () => r, wi, zucker ? 0 : 0.5, 11), F); if (zucker) c.matt(stange); else c.glanz(stange);
+      c.matt(t(kasten(0.52 * g, 0.07 * g, 0.07 * g), GELB, [0, oben + 0.02, 0]), t(ball(zucker ? r * 1.12 : 0.1 * g, 8, 4), zucker ? 0x4a5462 : GELB, [0, oben + 0.02, 0])); if (zucker) c.licht(kreis(6, r * 1.15, (x, y, a) => t(new THREE.OctahedronGeometry(0.045 * g), 0xbfefff, [x, 0.16, y], [0, a, 0], [1, 1.7, 1])));
       if (s >= 4) c.licht([-1, 1].map(q => leuchte(0.14 * g, q * 0.3 * g, oben + 0.02, 0))); else c.matt([-1, 1].map(q => t(ball(0.07 * g), ROT, [q * 0.3 * g, oben + 0.02, 0])));
     }, [x, 0, w], (o, T) => { o.rotation.y = dir * T * 1.7; o.position.y = Math.sin(T * 0.9 + dir) * 0.05; });
   };
@@ -239,16 +240,16 @@ export const Bohrturm = richte(88, (b, s) => {
 });
 
 // ---------- Roboterhund ----------
-const BLECH = 0xd6e1ff, KUPFER = 0xf27c34, SILBER = 0xf6f8ff, ROSA = 0xff6fb0, WOLLE = [ROSA, 0xffe066, TUERKIS], STIEFEL = [ROT, 0x2f8cff, 0xffd21f, 0x35c27a, 0xff6fb0, 0x9b5cff, 0xff8a2e, 0x25c9bd];
+const BLECH = 0xd6e1ff, KUPFER = 0xf27c34, SILBER = 0xf6f8ff, ROSA = 0xff6fb0, WOLLE = [0x8a3a34, 0xd6c8a4, 0x35606a], STIEFEL = [0x8a3a34, 0x3a5a86, 0xb08a3c, 0x4a6a4c, 0x7a5a48, 0x4a4a66, 0xa8663a, 0x35606a];
 // Dackelkopf mit Blick nach +x, der Hals sitzt im Nullpunkt: Blech, lange Schnauze und große Schlappohren aus Kupfer. Ab Stufe 3 leuchten Lampen statt Augen
 const dackelkopf = lampe => {
   const matt = [stab([-0.12, -0.08, 0], [0.12, 0.24, 0], 0.14, BLECH, 8), t(Kugel(0.255, 1), BLECH, [0.17, 0.35, 0], [0, 0, 0], [1.05, 0.98, 1]), t(Rohr(0.125, 0.185, 0.34, 8), m => m.y < 0.235 ? SILBER : BLECH, [0.46, 0.27, 0], [0, 0, -PI / 2 - 0.06]), t(Rohr(0.195, 0.2, 0.055, 8), KUPFER, [0.32, 0.28, 0], [0, 0, -PI / 2 - 0.06]),
-    t(ball(0.11), 0x1b1740, [0.65, 0.33, 0]), t(kasten(0.17, 0.045, 0.13), 0xff5f95, [0.53, 0.1, 0], [0, 0, -0.8])], licht = [];
+    t(ball(0.11), 0x1b1740, [0.65, 0.33, 0])], licht = [];
   for (const q of [-1, 1]) {
     matt.push(t(ball(0.21, 8, 5), KUPFER, [-0.01, 0.13, q * 0.3], [q * -0.34, 0, 0.12], [0.76, 1.6, 0.36]), t(Kugel(0.055, 0), SILBER, [0.02, 0.43, q * 0.235]));
     const o = lampe ? [0.29, 0.52, q * 0.165] : [0.31, 0.49, q * 0.125], auge = l => auf(l, V(0.8, 0.42, q * 0.4), 0).map(g => g.translate(...o));
-    if (lampe) { matt.push(...auge([t(Rohr(0.195, 0.12, 0.14, 10), KUPFER, [0, 0.03, 0]), t(ball(0.075, 6, 3), 0x1b1740, [0, 0.115, 0])])); licht.push(...auge([t(Rohr(0.165, 0.165, 0.025, 10), 0xffe95c, [0, 0.1, 0]), t(Kugel(0.03, 0), 0xffffff, [0.03, 0.18, 0.02])])); }
-    else matt.push(...auge([t(ball(0.125, 8, 5), 0xffffff), t(ball(0.075, 6, 3), 0x1b1740, [0, 0.075, 0]), t(Kugel(0.028, 0), 0xffffff, [0.03, 0.145, 0.02])]));
+    if (lampe) { matt.push(...auge([t(Rohr(0.15, 0.11, 0.16, 12), 0x3f4854, [0, 0.03, 0]), t(Rohr(0.125, 0.125, 0.02, 12), 0x10151c, [0, 0.112, 0])])); licht.push(...auge([t(Rohr(0.07, 0.07, 0.02, 12), 0x9fe6ff, [0, 0.122, 0])])); }
+    else matt.push(...auge([t(Rohr(0.1, 0.1, 0.05, 10), 0x3f4854, [0, 0.03, 0]), t(ball(0.07, 8, 4), 0x10151c, [0, 0.055, 0])]));
   }
   return { matt, licht };
 };
@@ -271,7 +272,7 @@ const hopp = T => Math.abs(Math.sin(T * 3.4)), gang = T => (T - AN) * 0.75 + 2.2
 export const Roboterhund = richte(24, (b, s) => {
   const weit = s >= 5, [px, pw, pg] = s >= 7 ? [0.16, 0.12, 0.88] : weit ? [0.12, 0.18, 1] : [0, 0, 1], lampe = s >= 3, federn = s >= 4, pulli = s >= 6;
   // Hundekissen, rückt zusammen, sobald der Napf kommt
-  b.matt(huegel(weit ? 0.98 : 0.74, 0xc9b4f2), t(Rohr(0.55 * pg, 0.6 * pg, 0.1, 16), 0xfff0d2, [px, 0.07, pw]), t(new THREE.TorusGeometry(0.57 * pg, 0.08, 4, 16), 0x3f6fe8, [px, 0.09, pw], [PI / 2, 0, 0]));
+  b.matt(huegel(weit ? 0.98 : 0.74, 0x7d8290), t(Rohr(0.55 * pg, 0.6 * pg, 0.1, 16), 0xb9a888, [px, 0.07, pw]), t(new THREE.TorusGeometry(0.57 * pg, 0.08, 4, 16), 0x3f6fe8, [px, 0.09, pw], [PI / 2, 0, 0]));
   const kopf = dackelkopf(lampe), setzeKopf = c => { c.matt(kopf.matt); if (lampe) c.licht(kopf.licht); };
   const schwanz = (c, x, y) => c.dreht(d => { d.matt(stab([0, 0, 0], [-0.12, 0.44, 0], 0.04, SILBER)); if (s >= 2) d.dreht(e => e.matt(propeller), [-0.13, 0.48, 0], (o, T) => { o.rotation.y = T * 9; }); else d.matt(t(ball(0.085), KUPFER, [-0.13, 0.48, 0])); }, [x, y, 0], (o, T) => { o.rotation.set(Math.sin(T * 8) * (s >= 2 ? 0.12 : 0.4), 0, 0); });
   // Der Dackel hüpft auf seinem Kissen hin und her. Beim Umdrehen schaut er immer zur Kamera

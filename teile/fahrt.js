@@ -3,6 +3,7 @@
 import { V, PI } from './bausteine.js';
 import { klemm, misch, weich } from './huhn.js';
 import { istAussen } from './aussen.js';
+import { fahrtVon } from './vielfalt.js';
 
 // gier: von wo bis wo sie um den Planeten schwenkt (Bogenmaß, minus: von links, dort verdeckt die Rakete nichts), nick: höher (plus) oder tiefer als sonst, weit: Abstand, 1 wie gewohnt.
 // roll: schräg gehalten, linse: Blickwinkel in Grad (30 wie gewohnt, größer: weit und räumlich, kleiner: wie durchs Fernglas; der Planet bleibt gleich groß), hand: wie unruhig sie gehalten wird, nah: Nahaufnahme, lauf: wie die Fahrt über die Zeit verteilt ist
@@ -23,7 +24,7 @@ export const FAHRTEN = [
   { gier: [-0.38, -0.02], nick: [-0.1, 0.15], weit: [1, 1.03], roll: [0.03, -0.03], linse: [27, 34], hand: 1.3, lauf: 'dann', nah: 0.9 },
 ];
 export const STILL = { gier: 0, nick: 0, weit: 1, roll: 0, linse: 30, hand: 1 };
-let naechste = 0; export const neueFahrt = nr => FAHRTEN[(nr ?? naechste++) % FAHRTEN.length];
+let naechste = 0; export const neueFahrt = nr => fahrtVon(FAHRTEN, nr ?? naechste++);
 // Über die Zeit: gleichmäßig, erst zügig und dann ruhig, erst ruhig und dann zügig, ein schneller Vorstoß, nach dem sie fast stehen bleibt, einmal hin und wieder zurück, oder sie wartet und zieht dann herum
 const LAUF = { sanft: p => misch(p, weich(0, 1, p), 0.7), frueh: p => 1 - Math.pow(1 - p, 2.2), spaet: p => misch(p, Math.pow(weich(0, 1, p), 1.6), 0.85), stoss: p => 0.82 * weich(0.04, 0.3, p) + 0.18 * p, hin: p => Math.sin(p * PI) ** 2, dann: p => 0.12 * p + 0.88 * weich(0.42, 0.96, p) };
 // Kurz näher heran, sobald es passiert, und wieder zurück

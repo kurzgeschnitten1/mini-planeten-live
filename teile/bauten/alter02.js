@@ -1,6 +1,7 @@
 // Zeitalter 2, Kraterbasis: Startrampe, Garten, Funkturm, Weltraumkatze.
 // Jeder Bau ist eine Funktion (b, s): b ist der Bausatz, s die Ausbaustufe 1 bis 10. Maße: siehe bauten.js
 import { THREE, V, PI, t, Kiste, Kugel, Rohr, Kegel, Reif, Dreh, Schlauch, bewege, auf, raketeTeile, flamme } from '../bausteine.js';
+import { KUEKEN, sitzer } from '../figuren.js';
 import { kasten } from '../grundlagen.js';
 import { AN } from '../bausatz.js';
 import { klemm, weich } from '../huhn.js';
@@ -17,9 +18,9 @@ const blatt = (l, b, f, dreh = [0, 0, 0], ort = [0, 0, 0], d = 0.12) => bewege([
 // Kugelkappe, schaut nach +z, w ist der halbe Öffnungswinkel. Damit werden Pupillen rund
 const kappe = (r, w, n = 10, m = 2) => new THREE.SphereGeometry(r, n, m, 0, 6.2832, 0, w).rotateX(PI / 2);
 // Ein Augenpaar: weiß mit dunkler Pupille und Glanzpunkt, schaut nach +z und etwas nach oben
-const augen = (x, y, w, r) => [-1, 1].flatMap(q => [t(Kugel(r, 1), 0xffffff, [q * x, y, w]), t(kappe(r * 1.05, 0.68), AUGE, [q * x, y, w], [-0.22, -q * 0.12, 0]), t(Kugel(r * 0.2, 0), 0xffffff, [q * x + r * 0.22, y + r * 0.55, w + r * 0.86])]);
+const augen = (x, y, w, r) => [-1, 1].flatMap(q => [t(Kugel(r, 1), 0x15161d, [q * x, y, w]), t(kappe(r * 1.05, 0.68), AUGE, [q * x, y, w], [-0.22, -q * 0.12, 0]), t(Kugel(r * 0.2, 0), 0xffffff, [q * x + r * 0.22, y + r * 0.55, w + r * 0.86])]);
 // Küken mit ganz wenigen Dreiecken, für Leute, die nur zuschauen
-const kueki = (f = 0xffd84a) => [t(Kugel(0.11, 0), 0xffd84a, [0, 0.1, 0]), t(Kugel(0.085, 0), 0xffe06a, [0, 0.24, 0.01]), t(Kegel(0.095, 0.08, 6), f, [0, 0.32, 0]), t(Kegel(0.035, 0.08, 4), ORANGE, [0, 0.23, 0.11], [PI / 2, 0, 0]), ...[-1, 1].map(q => t(new THREE.OctahedronGeometry(0.024), AUGE, [q * 0.043, 0.25, 0.076], [0.615, -0.785, 0]))];
+const kueki = (f = KUEKEN) => bewege(sitzer(f), [0, 0, 0], [0, 0, 0], 0.28);
 
 // ---------- Startrampe ----------
 // Die Mitte bleibt bis Halbmesser 0,45 frei: Dort steht bei y = 0,12 die Rakete des Spielers. Die Spielkamera schaut aus Richtung 31 Grad
@@ -44,7 +45,7 @@ export const Startrampe = (b, s) => {
   if (s >= 6) { const turm = s >= 9; b.matt((turm ? [[137, 1.13, 0.2]] : [...(s < 7 ? [[-68, 0.9, 0.3]] : []), [111, 0.88, 0.21], [190, 0.92, 0.3], [214, 0.94, 0.2], ...(s < 8 ? [[24, 0.92, 0.27], [47, 0.94, 0.19]] : [])]).map(([a, r, g]) => t(Kugel(g, 1), 0xffffff, feld(a, r, g * 0.5), [0, 0, 0], [1.15, 0.8, 1.15])));
     for (let i = 0; i < 3; i++) { const [x, , w] = rund(turm ? 249 : [-74, 118, s < 8 ? 38 : 205][i], 1); b.dreht(c => c.matt(t(Kugel(0.2, 1), 0xffffff), t(Kugel(0.14, 0), 0xffffff, [0.17, -0.06, 0.05])), [0, 0, 0], (o, T) => { const u = (T * 0.45 + i * (turm ? 0.333 : 0.36)) % 1, r = turm ? 0.95 + u * 0.35 : 0.78 + u * 0.42; o.position.set(x * r, turm ? 1.76 + u * 0.6 : 0.02 + u * 0.7, w * r); o.scale.setScalar(0.01 + (turm ? 1.3 : 1) * weich(0, 0.35, u) * (1 - weich(0.7, 1, u))); }); } }
   // 7 Zweite Rampe mit einer kleinen Rakete, die schon hüpft
-  if (s >= 7) { const o = feld(-46, s >= 10 ? 1.05 : 1.02, 0.1), k = s >= 10 ? 0.88 : 1.07; b.matt(bewege([t(Rohr(0.3, 0.35, 0.32, 14), 0xf4f6ff, [0, -0.06, 0]), t(Rohr(0.24, 0.24, 0.02, 14), DUNKEL, [0, 0.1, 0]), t(Reif(0.27, 0.05, 14), GELB, [0, 0.1, 0], [PI / 2, 0, 0])], o, [0, 0, 0], k), stab(rund(-46, 0.58, 0.06), rund(-46, 0.82, -0.03), 0.08, GELB, 4)); b.dreht(c => { const g = s >= 10 ? 0.17 : 0.22, y = g * 2.24; c.matt(bewege(raketeTeile(ROT, WEISS), [0, y, 0], [0, -0.73, 0], g)); c.dreht(d => d.licht(bewege(flamme(-2.8), [0, y, 0], [0, 0, 0], g * 1.18)), [0, 0, 0], (q, T) => { q.visible = (T * TAKT) % 1 > 0.58; }); }, o, (q, T) => { const u = (T * TAKT) % 1, h = u < 0.6 ? 0 : Math.sin((u - 0.6) / 0.4 * PI); q.position.y = o[1] + 0.15 + h * (s >= 10 ? 2.1 : 0.7); q.rotation.z = u < 0.6 ? Math.sin(T * 24) * 0.03 * weich(0.3, 0.6, u) : 0; }); }
+  if (s >= 7) { const o = feld(-46, s >= 10 ? 1.05 : 1.02, 0.1), k = s >= 10 ? 0.88 : 1.07; b.matt(bewege([t(Rohr(0.3, 0.35, 0.32, 14), 0xf4f6ff, [0, -0.06, 0]), t(Rohr(0.24, 0.24, 0.02, 14), DUNKEL, [0, 0.1, 0]), t(Reif(0.27, 0.05, 14), GELB, [0, 0.1, 0], [PI / 2, 0, 0])], o, [0, 0, 0], k), stab(rund(-46, 0.58, 0.06), rund(-46, 0.82, -0.03), 0.08, GELB, 4)); b.dreht(c => { const g = s >= 10 ? 0.17 : 0.22, y = g * 2.24; c.matt(bewege(raketeTeile(ROT, WEISS), [0, y, 0], [0, -0.73, 0], g)); c.dreht(d => d.schein(bewege(flamme(-2.8), [0, y, 0], [0, 0, 0], g * 1.18)), [0, 0, 0], (q, T) => { q.visible = (T * TAKT) % 1 > 0.58; }); }, o, (q, T) => { const u = (T * TAKT) % 1, h = u < 0.6 ? 0 : Math.sin((u - 0.6) / 0.4 * PI); q.position.y = o[1] + 0.15 + h * (s >= 10 ? 2.1 : 0.7); q.rotation.z = u < 0.6 ? Math.sin(T * 24) * 0.03 * weich(0.3, 0.6, u) : 0; }); }
   // 8 In der Warteschlange wartet wirklich eine Schlange, Küken sitzen schon drauf
   if (s >= 8) {
     b.matt(t(Schlauch(SCHLANGE, 0.125, 28), m => Math.floor(Math.atan2(m.x, m.z) * 6.5 + 20) % 2 ? 0x7a4ce0 : 0xff4f9a), stab(SCHLANGE[0], feld(76, 1.27, 0.04), 0.12, 0xff4f9a, 6, 0.01));
@@ -80,9 +81,9 @@ const giebel = (b, wand, first, d) => { const f = new THREE.Shape(); f.moveTo(-b
 const STROH = 0xffd257;
 export const Garten = (b, s) => {
   const k = s >= 5 ? 0.72 : 1, hin = s >= 5 ? 0.15 : s >= 2 ? 0.14 : 0, gross = s >= 10, blaetter = s >= 9 ? 4 : 5;
-  // 1 Salatköpfe: Der mittlere hat Augen und schaut sich um. 2 Dahinter die Karottenreihe
+  // 1 Salatköpfe, in der Mitte ein Rotkohl. 2 Dahinter die Karottenreihe
   b.matt(garten([beet(1.16, 0.5), ...[-1, 1].map(q => bewege(salat(0xf2ffa8, 0xa6e34a, 0x3fa536, blaetter), [q * 0.41, 0.13, 0], [0, q + 1, 0], 1.04))], 0, hin, 0, k));
-  b.dreht(c => c.matt(bewege([...salat(0xffd0ea, 0xe0559a, 0xa8307a, blaetter), ...guck(0.095, 0.3, 0.1, 0.095)], [0, 0, 0], [0, 0, 0], 1.02 * k)), G(0, hin, 0.13 * k), (o, T) => { const a = Math.sin(T * 2.2); o.rotation.set(0, GD + Math.sin(T * 0.8) * 0.45, a * 0.07); o.scale.set(1 - a * 0.04, 1 + a * 0.07, 1 - a * 0.04); });
+  b.dreht(c => c.matt(bewege([...salat(0xc9a2bd, 0x8a4a78, 0x56295a, blaetter)], [0, 0, 0], [0, 0, 0], 1.02 * k)), G(0, hin, 0.13 * k), (o, T) => { const a = Math.sin(T * 2.2); o.rotation.set(0, GD, a * 0.03); o.scale.set(1 - a * 0.015, 1 + a * 0.025, 1 - a * 0.015); });
   if (s >= 2) b.matt(garten([beet(1.16, 0.34), ...[-0.42, -0.14, 0.14, 0.42].map((x, i) => bewege(karotte, [x, 0.1, 0], [0, i * 0.9, 0], 1.08))], 0, hin - 0.5 * k, 0, k));
   // 3 Gießkanne mit Propeller, sie zieht über die Reihen und regnet
   if (s >= 3) b.dreht(c => {
@@ -155,16 +156,18 @@ export const Funkturm = (b, s) => {
   if (s >= 6) (s >= 10 ? [[0.92, 0.16, 0.48, 0.22], [-1.06, 0.36, -0.34, 0.22], [0.98, 0.3, -0.14, 0.24]] : [[0.62, 0.24, 0.4, 0.24], [0.1, 0.14, 0.66, 0.2], [0.9, s >= 9 ? 0.34 : 0.46, -0.06, 0.24]]).forEach((p, i) => teller(p, [0x8be04a, 0xb98bff, 0x35d0c0][i], 0xffffff, 9, 0.5, i + 1));
   // 5 Blaue Funkwellen steigen auf und werden größer
   if (s >= 5) for (let i = 0; i < 3; i++) b.dreht(c => c.licht(t(new THREE.TorusGeometry(1, 0.08, 4, 20), [0x3fd8ff, 0x7deaff, 0x3fd8ff][i], [0, 0, 0], [PI / 2, 0, 0])), F(0, spitze, W), (o, T) => { const u = (T * 0.34 + i / 3) % 1, r = 0.2 + u * 0.7; o.position.y = spitze + 0.02 + u * 0.42; o.scale.set(r, r * (1 - weich(0.75, 1, u)) + 0.001, r); });
-  // 7 Fernseher mit Gesicht, 8 Ohren, 9 Arme: Der Turm wird lebendig, der Kopf schaut langsam hin und her
+  // 7 Großer Bildschirm mit Funkspuren, 8 zwei Lauschschüsseln, 9 Greifarme. Der Kopf dreht sich langsam hin und her
   if (kopf) b.dreht(c => {
-    c.matt(t(Kiste(0.94, 0.68, 0.5, 0.12), ORANGE, [0, 0.36, 0]), t(Kiste(0.68, 0.54, 0.08, 0.06), 0x2a2f8a, [-0.08, 0.36, 0.25]), ...[0.5, 0.33].map((y, i) => t(Rohr(0.055, 0.055, 0.07, 8), i ? WEISS : GELB, [0.37, y, 0.27], [PI / 2, 0, 0])), t(new THREE.CircleGeometry(0.15, 10, PI, PI), 0xffe27a, [-0.08, 0.28, 0.3]), t(new THREE.CircleGeometry(0.08, 8, PI, PI), ROT, [-0.08, 0.225, 0.305]), ...[-1, 1].map(q => t(new THREE.CircleGeometry(0.055, 8), 0xff7ab0, [-0.08 + q * 0.25, 0.27, 0.3])));
+    c.matt(t(Kiste(0.96, 0.7, 0.34, 0.05), 0x55606e, [0, 0.36, 0]), t(Kiste(0.86, 0.58, 0.06, 0.03), 0x0b1420, [0, 0.37, 0.17]), t(kasten(1.0, 0.06, 0.38), 0xa9743c, [0, 0.03, 0]), ...[-1, 1].map(q => t(kasten(0.07, 0.5, 0.3), 0x38424e, [q * 0.49, 0.36, 0.02])));
+    c.licht(t(new THREE.TorusGeometry(0.2, 0.008, 3, 24), 0x2f8f86, [-0.17, 0.38, 0.206]), t(new THREE.TorusGeometry(0.1, 0.006, 3, 18), 0x2f8f86, [-0.17, 0.38, 0.206]), t(kasten(0.4, 0.008, 0.004), 0x1f5f5a, [-0.17, 0.38, 0.206]), t(kasten(0.008, 0.4, 0.004), 0x1f5f5a, [-0.17, 0.38, 0.206]), ...[[-0.1, 0.46], [-0.27, 0.33], [-0.13, 0.27]].map(([x, y]) => t(new THREE.CircleGeometry(0.018, 7), 0xffb45a, [x, y, 0.212])));
     c.dreht(mast, [0, 0.68, 0], (o, T) => { o.rotation.z = Math.sin(T * 2.1) * 0.06; });
-    c.dreht(d => d.matt(augen(0.14, 0, 0, 0.12)), [-0.08, 0.45, 0.27], (o, T) => { const u = (T * 0.31) % 1; o.scale.y = u > 0.95 ? 0.12 : 1; });
-    if (s >= 8) for (const q of [-1, 1]) c.dreht(d => d.matt(t(Kugel(1, 1), 0xffb59a, [q * 0.24, 0.06, 0], [0, 0, -q * 0.18], [0.29, 0.4, 0.1]), t(Kugel(1, 1), 0xff7f92, [q * 0.25, 0.08, 0.06], [0, 0, -q * 0.18], [0.18, 0.27, 0.07]), t(Kugel(0.12, 0), 0xffb59a, [q * 0.14, -0.27, 0.01], [0, 0, 0], [1, 1.1, 0.7])), [q * 0.45, 0.4, 0], (o, T) => { o.rotation.y = -q * (0.35 + Math.max(0, Math.sin(T * 1.3 + q)) * Math.sin(T * 9) * 0.22); });
-    // Offene Hände mit drei Fingern und Daumen, die Handfläche zeigt zur Kamera hinauf
+    c.dreht(d => d.licht(t(kasten(0.19, 0.014, 0.004), 0x8ff5e2, [0.095, 0, 0])), [-0.17, 0.38, 0.21], (o, T) => { o.rotation.z = -T * 1.6; });
+    for (let i = 0; i < 6; i++) c.dreht(d => d.licht(t(kasten(0.036, 0.1, 0.004), i === 2 ? 0xffb45a : 0x6fd0ff, [0, 0.05, 0])), [0.12 + i * 0.055, 0.2, 0.206], (o, T) => { o.scale.y = 0.5 + 2.4 * Math.abs(Math.sin(T * (1.1 + i * 0.37) + i * 1.9)); });
+    if (s >= 8) for (const q of [-1, 1]) c.dreht(d => d.matt(stab([0, 0, 0], [q * 0.2, 0.04, 0], 0.05, 0x38424e, 6), ...bewege(schuessel(0.34, 0xb9c2ce, 0xa9743c, 12), [q * 0.34, 0.06, 0.04], [-0.1, q * 0.42, 0])), [q * 0.48, 0.4, 0], (o, T) => { o.rotation.y = q * 0.22 * Math.sin(T * 0.9 + q); o.rotation.x = 0.1 * Math.sin(T * 0.7 + q * 2); });
+    // Greifarme mit Gelenk und drei Klauen, sie winken
     if (s >= 9) for (const q of [-1, 1]) {
-      c.matt(t(Schlauch([[q * 0.1, -0.15, 0], [q * 0.5, -0.16, 0.06], [q * 0.9, -0.24, 0.12]], 0.08, 5), TUERKIS));
-      c.dreht(d => d.matt(t(Kugel(0.1, 0), TUERKIS), stab([0, 0, 0], [0, 0.32, 0], 0.08, TUERKIS, 6), t(Kugel(0.17, 1), GELB, [0, 0.43, 0], [0, 0, 0], [1, 1, 0.55]), ...[-0.6, 0, 0.6, -q * 1.7].map(a => t(Rohr(0.055, 0.07, 0.24, 6), GELB, [Math.sin(a) * 0.23, 0.43 + Math.cos(a) * 0.23, 0], [0, 0, -a]))), [q * 0.9, -0.24, 0.12], (o, T) => { o.rotation.set(-0.35, 0, -q * (0.42 + Math.sin(T * 4 + q) * 0.28)); });
+      c.matt(t(Schlauch([[q * 0.1, -0.15, 0], [q * 0.5, -0.16, 0.06], [q * 0.9, -0.24, 0.12]], 0.06, 5), 0x7d8896));
+      c.dreht(d => d.matt(t(Kugel(0.1, 1), 0xa9743c), stab([0, 0, 0], [0, 0.34, 0], 0.055, 0x7d8896, 6), t(Rohr(0.1, 0.1, 0.09, 8), 0x38424e, [0, 0.38, 0]), ...[-0.62, 0, 0.62].flatMap(a => [stab([Math.sin(a) * 0.08, 0.42, 0], [Math.sin(a) * 0.27, 0.55, 0], 0.032, 0xb9c2ce, 5), stab([Math.sin(a) * 0.27, 0.55, 0], [Math.sin(a) * 0.17, 0.7, 0], 0.028, 0xb9c2ce, 5, 0.01)])), [q * 0.9, -0.24, 0.12], (o, T) => { o.rotation.set(-0.35, 0, -q * (0.42 + Math.sin(T * 4 + q) * 0.28)); });
     }
   }, F(0, y0 + H + 0.02, W), (o, T) => { o.rotation.y = FW + Math.sin((T - AN) * 0.8) * (s >= 10 ? 0.4 : 0.6) - 0.1; });
   // 10 Rotes Riesentelefon, es klingelt und der Hörer hüpft

@@ -5,7 +5,7 @@ import { kasten } from '../grundlagen.js';
 import { klemm, weich } from '../huhn.js';
 import { punkt, wicht, zylinder, KUEKEN } from '../figuren.js';
 import { feld, note, steigt } from '../zutaten.js';
-import { ROT, GELB, WEISS, ORANGE, DUNKEL, BLAU, TUERKIS, ROSA, LILA, GRUEN, AUGE, BUNT5, kreis, reihe, offen, tuete, ball, scheibe, stab, augen, runde, VOLL, LIEGT, torus, okta, takt, huepf, qualm, wolke, puff, halbrund } from './hilfe.js';
+import { ROT, GELB, WEISS, ORANGE, DUNKEL, BLAU, TUERKIS, ROSA, LILA, GRUEN, AUGE, BUNT5, kreis, reihe, offen, tuete, ball, scheibe, stab, augen, runde, VOLL, LIEGT, torus, okta, takt, huepf, qualm, wolke, puff, halbrund, korona } from './hilfe.js';
 
 const SIN = Math.sin, COS = Math.cos;
 const MESSING = 0xf6b52e, MESSING2 = 0xd9861c, KUPFER = 0xe8743a, KUPFER2 = 0xb4502a, STAHL = 0xb4c2e6, STAHL2 = 0x8493c4, DSTAHL = 0x4a5384, HOLZ = 0xe5a45c, HOLZ2 = 0xb06c34, FENSTER = 0xffe690;
@@ -67,16 +67,16 @@ const pfeife = [t(Rohr(0.045, 0.045, 0.18, 7), MESSING, [0, 0.08, 0]), t(Rohr(0.
 const GLUT = m => m.y < 0.32 ? 0xffd04a : m.y < 0.6 ? 0xff9a2e : m.y < 0.95 ? 0xff6a34 : 0xf5433c;
 export const Dampfmaschine = (b, s) => {
   platte(b, s < 3 ? 1 : 1.25);
-  const H = s >= 7 ? 0.62 : 0, heiss = s >= 6, X = 0.94, Y = 1.08, L = 0.46, winkel = T => -takt(T) * 4.4;
+  const H = s >= 7 ? 0.62 : 0, heiss = s >= 6, X = 0.94, Y = 1.08, L = 0.46, winkel = T => -takt(T) * 4.4, UHREN = [[-0.09, 0.82, 0.18], [0.27, 0.7, 0.105]];
   const schlote = s < 2 ? [] : s < 4 ? [[-0.32, -0.12, 1.75, DSTAHL, ROT]] : s < 8 ? [[-0.4, -0.08, 1.72, DSTAHL, ROT], [-0.04, -0.32, 2.12, TUERKIS, GELB], [0.36, -0.14, 1.6, LILA, 0xff9ac4]] : [[-0.5, -0.34, 2.02, DSTAHL, ROT], [0, -0.52, 2.38, TUERKIS, GELB], [0.5, -0.34, 1.9, LILA, 0xff9ac4]];
   b.dreht(c => {
-    // 1 Kupferkessel mit Gesicht: zwei Druckanzeigen als Augen, die Ofentür als Mund, oben die Pfeife. 6 er glüht
+    // 1 Kupferkessel: eine große und eine kleine Druckanzeige, darunter das Ofengitter, oben die Pfeife. 6 er glüht
     const stoff = heiss ? 'licht' : 'glanz', f = heiss ? GLUT : KUPFER, rau = heiss ? 0.07 : 0;
     c.matt(t(Rohr(0.6, 0.64, 0.14, 16), DSTAHL, [0, 0.07, 0])); c[stoff](t(offen(0.52, 0.52, 0.86, 16, 3), f, [0, 0.55, 0], [0, 0, 0], [1, 1, 1], rau), t(new THREE.SphereGeometry(0.52, 16, 5, 0, VOLL, 0, PI / 2), f, [0, 0.98, 0], [0, 0, 0], [1, 0.62, 1], rau));
-    c.glanz(t(torus(0.53, 0.036, 18, 3), MESSING, [0, 0.2, 0], LIEGT), t(torus(0.53, 0.036, 18, 3), MESSING, [0, 1.0, 0], LIEGT), [-1, 1].map(q => t(Rohr(0.175, 0.175, 0.14, 14), MESSING, [q * 0.205, 0.8, 0.46], LIEGT)), t(halbrund(0.29, 0.14), MESSING, [0, 0.56, 0.42]));
-    c.matt([-1, 1].map(q => [t(scheibe(0.145, 14), 0xffffff, [q * 0.205, 0.8, 0.538]), reihe(5, i => { const a = PI * (0.1 + i * 0.2); return t(kasten(0.016, 0.034, 0.006), i ? DUNKEL : ROT, [q * 0.205 + COS(a) * 0.118, 0.8 + SIN(a) * 0.118, 0.542], [0, 0, a + PI / 2]); }), t(kasten(0.23, 0.05, 0.05), KUPFER2, [q * 0.21, heiss ? 1.0 : 1.02, 0.5], [0, 0, q * (heiss ? 0.34 : -0.14)])]), t(halbrund(0.235, 0), 0x5a1420, [0, 0.545, 0.572]));
-    for (const q of [-1, 1]) c.dreht(d => d.matt(t(scheibe(0.066, 10), AUGE), t(scheibe(0.023, 6), 0xffffff, [0.022, 0.026, 0.006])), [q * 0.205, 0.8, 0.548], (o, T) => { const u = takt(T); o.position.set(q * 0.205 + SIN(u * 0.9) * 0.045, 0.795 + SIN(u * 0.7 + 1) * 0.03 + (heiss ? SIN(u * 17) * 0.008 : 0), 0.548); });
-    c.dreht(d => d.licht(t(halbrund(0.17, 0), 0xff7a22), t(halbrund(0.1, 0), 0xffd84a, [0, -0.05, 0.006])), [0, 0.49, 0.58], (o, T) => { o.scale.y = 0.95 + 0.1 * SIN(takt(T) * 6); });
+    c.glanz(t(torus(0.53, 0.036, 18, 3), MESSING, [0, 0.2, 0], LIEGT), t(torus(0.53, 0.036, 18, 3), MESSING, [0, 1.0, 0], LIEGT), UHREN.map(([x, y, r]) => t(Rohr(r, r, 0.14, 14), MESSING, [x, y, 0.46], LIEGT)), t(Kiste(0.56, 0.3, 0.12, 0.04), 0x3f4650, [0, 0.38, 0.47]));
+    c.matt(UHREN.map(([x, y, r]) => [t(scheibe(r * 0.83, 14), 0xe6e2d4, [x, y, 0.538]), reihe(7, i => { const a = PI * (-0.15 + i * 0.217); return t(kasten(r * 0.09, r * 0.2, 0.006), i ? DUNKEL : ROT, [x + COS(a) * r * 0.66, y + SIN(a) * r * 0.66, 0.542], [0, 0, a + PI / 2]); })]), [-0.18, -0.06, 0.06, 0.18].map(x => t(kasten(0.03, 0.24, 0.03), 0x2a2f38, [x, 0.38, 0.56])), t(kasten(0.5, 0.03, 0.03), 0x2a2f38, [0, 0.38, 0.565]));
+    UHREN.forEach(([x, y, r], k) => c.dreht(d => d.matt(t(kasten(r * 0.1, r * 0.72, 0.008), 0x9c2a24, [0, r * 0.26, 0]), t(scheibe(r * 0.12, 7), DUNKEL, [0, 0, 0.006])), [x, y, 0.548], (o, T) => { const u = takt(T); o.rotation.z = (heiss ? -1.25 : 0.3) + 0.25 * SIN(u * 0.9 + k * 2) + (heiss ? 0.06 * SIN(u * 23 + k) : 0); }));
+    c.dreht(d => d.licht(t(kasten(0.44, 0.19, 0.012), 0xff7a22), t(kasten(0.34, 0.09, 0.012), 0xffc85a, [0, -0.04, 0.006])), [0, 0.38, 0.535], (o, T) => { o.scale.y = 0.95 + 0.1 * SIN(takt(T) * 6); });
     // Die Pfeife rüttelt, der Topf schiebt sie später zur Seite
     c.dreht(d => d.glanz(pfeife), s >= 8 ? [0.5, 0.98, 0.14] : [0.02, 1.27, 0.08], (o, T) => { o.rotation.z = (s >= 8 ? -0.55 : 0) + SIN(takt(T) * 9) * 0.05; o.scale.setScalar(s < 2 ? 1.15 : 1); });
     // 2 Erste Dampfwolke, 4 drei Schornsteine, 5 der Dampf kommt als Herzen
@@ -95,7 +95,7 @@ export const Dampfmaschine = (b, s) => {
       if (s < 10) c.dreht(d => { d.matt(t(Dreh([[0.54, 0], [0.5, 0.06], [0.24, 0.15], [0, 0.17]], 16), BLAU), t(ball(0.075, 7, 4), GELB, [0, 0.23, 0])); }, [-0.05, 1.86, 0], (o, T) => { const u = Math.abs(SIN(takt(T) * 4.2)); o.position.y = 1.74 + u * 0.16; o.rotation.z = SIN(takt(T) * 4.2) * 0.13; });
     }
     // 10 Im Topf badet ein kleiner Planet, ihm kommt der Dampf aus den Ohren
-    if (s >= 10) { c.dreht(d => { d.matt(t(ball(0.42, 11, 8), m => SIN(m.x * 9 + 1) + COS(m.y * 8) + SIN(m.z * 7) > 0.35 ? 0x5fce5a : 0x3aa6ff), augen(0.15, 0.1, 0.345, 0.115, 0.05, 9), t(torus(0.13, 0.026, 7, 3, PI), DUNKEL, [0, -0.02, 0.405], [0, 0, PI])); d.glanz([-1, 1].map(q => t(offen(0.19, 0.08, 0.26, 10), MESSING, [q * 0.5, 0.1, 0], [0, 0, -q * PI / 2]))); }, [0, 1.86, 0.04], (o, T) => { o.position.x = SIN(takt(T) * 15) * 0.012; o.position.y = 1.84 + huepf(T, 5) * 0.05; o.rotation.z = SIN(takt(T) * 2.5) * 0.1; }); for (const q of [-1, 1]) for (let i = 0; i < 3; i++) c.dreht(wolke(0.2), [q * 0.7, 1.96, 0.04], (o, T) => { const u = runde(T, 1.6, i / 3); o.position.set(q * (0.68 + u * 0.8), 1.96 + u * u * 0.35, 0.04); o.scale.setScalar(Math.max(0.001, SIN(Math.min(1, u * 1.1) * PI) ** 0.7) * (0.5 + u)); }); }
+    if (s >= 10) { c.dreht(d => { d.matt(t(ball(0.42, 11, 8), m => SIN(m.x * 9 + 1) + COS(m.y * 8) + SIN(m.z * 7) > 0.35 ? 0x5f9a55 : 0x3a78a8)); d.glanz([-1, 1].map(q => t(offen(0.19, 0.08, 0.26, 10), MESSING, [q * 0.5, 0.1, 0], [0, 0, -q * PI / 2]))); }, [0, 1.86, 0.04], (o, T) => { o.position.x = SIN(takt(T) * 15) * 0.012; o.position.y = 1.84 + huepf(T, 5) * 0.05; o.rotation.z = SIN(takt(T) * 2.5) * 0.1; }); for (const q of [-1, 1]) for (let i = 0; i < 3; i++) c.dreht(wolke(0.2), [q * 0.7, 1.96, 0.04], (o, T) => { const u = runde(T, 1.6, i / 3); o.position.set(q * (0.68 + u * 0.8), 1.96 + u * u * 0.35, 0.04); o.scale.setScalar(Math.max(0.001, SIN(Math.min(1, u * 1.1) * PI) ** 0.7) * (0.5 + u)); }); }
   }, [0, H, 0], (o, T) => { const u = takt(T) * 4; if (s >= 7) { o.position.y = H + 0.03 + huepf(T, 4) * 0.05; o.rotation.z = SIN(u) * 0.05; } else { o.position.y = heiss ? huepf(T, 13) * 0.015 : 0; o.rotation.z = heiss ? SIN(u * 4) * 0.008 : 0; } });
   // 4 Ein Küken schaufelt Kohlen
   if (s >= 4) { b.matt(reihe(6, i => t(Kugel([0.13, 0.11, 0.12, 0.1, 0.12, 0.1][i], 0), i % 2 ? 0x2b2650 : 0x3d3768, [-0.98 + (i % 3) * 0.13, 0.06 + (i > 3) * 0.12, 0.42 + Math.floor(i / 3) * 0.12]))); b.dreht(c => { c.matt(bewege(punkt(KUEKEN), [0, 0, 0], [0, 0, 0], 0.42), t(ball(0.14, 7, 4), BLAU, [0, 0.4, 0], [0, 0, 0], [1, 0.6, 1]), t(kasten(0.2, 0.025, 0.12), BLAU, [0, 0.38, 0.13])); c.dreht(d => d.matt(stab([0, 0, 0], [-0.3, -0.06, 0.05], 0.018, HOLZ, 4), t(kasten(0.13, 0.03, 0.14), STAHL, [-0.36, -0.07, 0.06]), t(Kugel(0.06, 0), 0x2b2650, [-0.36, -0.02, 0.06])), [0.02, 0.2, 0.18], (o, T) => { o.rotation.z = -0.25 + SIN(takt(T) * 3.2) * 0.5; }); }, [-0.5, 0, 0.92], (o, T) => { o.rotation.y = -0.15 + SIN(takt(T) * 3.2) * 0.35; }); }
@@ -112,7 +112,7 @@ Dampfmaschine.ganz = {
 
 // ---------- Roboterwerkstatt ----------
 // Fünf Sorten Roboter, jede mit eigenem Umriss, rund 0,8 hoch, Blick nach +z. Ergebnis: Rumpf, Schulterhöhe, halbe Breite, Höhe des Kopfes, Hutgröße
-const blech = (x, y, z, r = 0.055, p = 0) => [-1, 1].flatMap(q => [t(scheibe(r, 9), 0xffffff, [q * x, y, z]), t(scheibe(r * 0.52, 7), AUGE, [q * x + p, y, z + 0.006])]);
+const blech = (x, y, z, r = 0.055, p = 0) => [-1, 1].flatMap(q => [t(scheibe(r, 9), 0x10151c, [q * x, y, z]), t(scheibe(r * 0.5, 7), 0x9fe6ff, [q * x + p, y, z + 0.006])]);
 const mund = (y, z, b = 0.14, f = DUNKEL) => [t(kasten(b, 0.035, 0.012), f, [0, y, z]), ...[-1, 1].map(q => t(kasten(0.03, 0.055, 0.012), f, [q * b / 2, y + 0.012, z]))];
 const fuesse = (f, x = 0.09) => [-1, 1].flatMap(q => [t(kasten(0.07, 0.14, 0.07), DSTAHL, [q * x, 0.1, 0]), t(kasten(0.12, 0.06, 0.18), f, [q * x, 0.03, 0.03])]);
 const ROBO = [
@@ -165,12 +165,12 @@ export const Roboterwerkstatt = (b, s) => {
   if (s >= 7) steigt(b, 4, [0, 1.35, 0.6], (c, i) => c.matt(bewege(note([WEISS, GELB, ROSA, TUERKIS][i]), [0, 0, 0], [0, 0, 0], 0.62)), 1.2, 0.3, 0.75);
   // 9 Mitten aus der Halle ragt ein Roboter, hoch wie ein Turm, auf seiner Hand sitzt ein Küken. 10 er putzt einen kleinen Planeten
   if (s >= 9) b.dreht(c => {
-    const F = 0xff5f9e, F2 = 0xffd3e6; c.matt(t(kasten(1.0, 1.55, 0.5), F, [0, 0.78, 0]), t(kasten(1.12, 0.14, 0.58), DSTAHL, [0, 1.52, 0]), t(Rohr(0.2, 0.24, 0.12, 9), STAHL, [0, 1.62, 0]), t(Kiste(0.98, 0.56, 0.58, 0.12), F2, [0, 1.94, 0]), t(kasten(0.5, 0.07, 0.02), DUNKEL, [0, 1.76, 0.3]), [-1, 1].map(q => [t(kasten(0.07, 0.1, 0.02), DUNKEL, [q * 0.25, 1.79, 0.3]), t(Rohr(0.13, 0.13, 0.1, 9), GELB, [q * 0.53, 1.94, 0], [0, 0, PI / 2]), t(ball(0.17, 8, 4), STAHL, [q * 0.58, 1.36, 0.02])]), t(kasten(0.03, 0.16, 0.03), DSTAHL, [0, 2.28, 0]), t(ball(0.075, 6, 4), ROT, [0, 2.38, 0]));
-    c.licht([-1, 1].map(q => t(scheibe(0.165, 12), 0xffffff, [q * 0.22, 1.98, 0.297])), reihe(4, i => t(kasten(0.17, 0.17, 0.02), FENSTER, [(i % 2 ? 1 : -1) * 0.2, 1.3 - Math.floor(i / 2) * 0.27, 0.255])));
-    for (const q of [-1, 1]) c.dreht(d => d.matt(t(scheibe(0.088, 10), AUGE), t(scheibe(0.03, 6), 0xffffff, [0.03, 0.035, 0.006])), [q * 0.22, 1.98, 0.306], (o, T) => { o.position.x = q * 0.22 + SIN(takt(T) * 0.9) * 0.05; o.position.y = 1.95 + SIN(takt(T) * 0.6) * 0.03; });
+    const F = 0xb8602c, F2 = 0xd2ccc0; c.matt(t(kasten(1.0, 1.55, 0.5), F, [0, 0.78, 0]), t(kasten(1.12, 0.14, 0.58), DSTAHL, [0, 1.52, 0]), t(Rohr(0.2, 0.24, 0.12, 9), STAHL, [0, 1.62, 0]), t(Kiste(0.98, 0.56, 0.58, 0.12), F2, [0, 1.94, 0]), t(kasten(0.5, 0.07, 0.02), DUNKEL, [0, 1.76, 0.3]), [-1, 1].map(q => [t(kasten(0.07, 0.1, 0.02), DUNKEL, [q * 0.25, 1.79, 0.3]), t(Rohr(0.13, 0.13, 0.1, 9), GELB, [q * 0.53, 1.94, 0], [0, 0, PI / 2]), t(ball(0.17, 8, 4), STAHL, [q * 0.58, 1.36, 0.02])]), t(kasten(0.03, 0.16, 0.03), DSTAHL, [0, 2.28, 0]), t(ball(0.075, 6, 4), ROT, [0, 2.38, 0]));
+    c.matt([-1, 1].map(q => t(scheibe(0.165, 12), 0x10151c, [q * 0.22, 1.98, 0.297]))); c.licht(reihe(4, i => t(kasten(0.17, 0.17, 0.02), FENSTER, [(i % 2 ? 1 : -1) * 0.2, 1.3 - Math.floor(i / 2) * 0.27, 0.255])));
+    for (const q of [-1, 1]) c.dreht(d => d.licht(t(scheibe(0.07, 10), 0x9fe6ff)), [q * 0.22, 1.98, 0.306], (o, T) => { o.position.x = q * 0.22 + SIN(takt(T) * 0.9) * 0.05; o.position.y = 1.95 + SIN(takt(T) * 0.6) * 0.03; });
     if (s < 10) { for (const q of [-1, 1]) c.dreht(d => { d.matt(t(kasten(0.15, 0.62, 0.15), STAHL, [0, 0.31, 0]), t(ball(0.16, 8, 4), F, [0, 0.66, 0])); if (q < 0) d.matt(bewege(wicht(KUEKEN), [0, 0.78, 0.02], [0, 0, 0.42], 0.24)); }, [q * 0.62, 1.38, 0.05], (o, T) => { o.rotation.z = q < 0 ? 0.42 + SIN(takt(T) * 1.4) * 0.06 : -0.7 + SIN(takt(T) * 4) * 0.35; }); }
     else {
-      c.dreht(d => { d.matt(t(ball(0.4, 11, 7), m => SIN(m.x * 9 + 1) + COS(m.y * 8) + SIN(m.z * 7) > 0.35 ? 0x5fce5a : 0x3aa6ff)); d.licht([0, PI / 2].map(a => t(kasten(0.2, 0.035, 0.01), 0xffffff, [-0.14, 0.18, 0.375], [0, 0, a + 0.4]))); }, [-0.1, 1.2, 0.68], (o, T) => { o.rotation.y = SIN(takt(T) * 0.8) * 0.12; });
+      c.dreht(d => { d.matt(t(ball(0.4, 11, 7), m => SIN(m.x * 9 + 1) + COS(m.y * 8) + SIN(m.z * 7) > 0.35 ? 0x5f9a55 : 0x3a78a8)); d.licht([0, PI / 2].map(a => t(kasten(0.2, 0.035, 0.01), 0xffffff, [-0.14, 0.18, 0.375], [0, 0, a + 0.4]))); }, [-0.1, 1.2, 0.68], (o, T) => { o.rotation.y = SIN(takt(T) * 0.8) * 0.12; });
       c.matt(stab([-0.6, 1.38, 0.05], [-0.6, 1.02, 0.6], 0.08, STAHL, 6), t(ball(0.15, 8, 4), F, [-0.52, 1.05, 0.68])); c.dreht(d => d.matt(stab([0.52, 0.12, -1.0], [0, 0, 0], 0.08, STAHL, 6), t(ball(0.14, 8, 4), F), t(kasten(0.34, 0.28, 0.1), GELB, [-0.05, 0, 0.1])), [0.12, 1.25, 1.1], (o, T) => { const u = takt(T) * 5; o.position.set(0.08 + COS(u) * 0.15, 1.24 + SIN(u) * 0.12, 1.1); });
     }
   }, [0, 0, -0.62], (o, T) => { o.rotation.z = SIN(takt(T) * 1.2) * 0.015; });
@@ -180,10 +180,10 @@ export const Roboterwerkstatt = (b, s) => {
 Roboterwerkstatt.ganz = {
   ab: 10, schild: 1, stelle: 'hinten', regung: (o, T, k) => { o.position.set(0, 0, 0); o.rotation.set(0, 0, SIN(takt(T) * 1.6) * 0.03 * k); },
   bau: b => {
-    const F = 0xff5f9e, F2 = 0xffd3e6, Z = -4.4, wisch = T => PI * (1.06 + 0.17 * SIN(takt(T) * 1.6)), hand = T => V(COS(wisch(T)) * 3.55, SIN(wisch(T)) * 3.55, 0.25), HOCH = V(0, 1, 0), q = new THREE.Quaternion(), d = V(0, 0, 0);
+    const F = 0xb8602c, F2 = 0xd2ccc0, Z = -4.4, wisch = T => PI * (1.06 + 0.17 * SIN(takt(T) * 1.6)), hand = T => V(COS(wisch(T)) * 3.55, SIN(wisch(T)) * 3.55, 0.25), HOCH = V(0, 1, 0), q = new THREE.Quaternion(), d = V(0, 0, 0);
     b.dreht(c => {
       c.matt(t(Kiste(3.7, 2.3, 1.7, 0.4), F2, [0, 0, 0]), t(kasten(1.9, 0.26, 0.05), DUNKEL, [0, -0.7, 0.88]), [-1, 1].map(s => [t(kasten(0.24, 0.34, 0.05), DUNKEL, [s * 0.95, -0.6, 0.88]), t(Rohr(0.5, 0.5, 0.45, 12), GELB, [s * 2.0, 0, 0], [0, 0, PI / 2])]), t(kasten(0.12, 0.8, 0.12), DSTAHL, [0, 1.45, 0]), t(ball(0.3, 9, 6), ROT, [0, 1.95, 0]), reihe(6, i => t(kasten(0.05, 0.27, 0.06), WEISS, [-0.75 + i * 0.3, -0.7, 0.885])));
-      c.licht([-1, 1].map(s => t(scheibe(0.62, 18), 0xffffff, [s * 0.85, 0.22, 0.87]))); for (const s of [-1, 1]) c.dreht(e => e.matt(t(scheibe(0.34, 14), AUGE), t(scheibe(0.11, 8), 0xffffff, [0.12, 0.13, 0.01])), [s * 0.85, 0.2, 0.89], (o, T) => { o.position.set(s * 0.85 - 0.14 + SIN(takt(T) * 0.8) * 0.08, 0.08 + SIN(takt(T) * 1.6) * 0.1, 0.89); });
+      c.matt([-1, 1].map(s => t(scheibe(0.62, 18), 0x10151c, [s * 0.85, 0.22, 0.87]))); c.glanz([-1, 1].map(s => t(torus(0.62, 0.07, 20, 4), DSTAHL, [s * 0.85, 0.22, 0.87]))); for (const s of [-1, 1]) c.dreht(e => { e.licht(t(scheibe(0.2, 14), 0xbff0ff)); e.schein(korona(0.16, 0.5, 0x3a8ab0, 1.3, 16, 4)); }, [s * 0.85, 0.2, 0.89], (o, T) => { o.position.set(s * 0.85 - 0.14 + SIN(takt(T) * 0.8) * 0.08, 0.08 + SIN(takt(T) * 1.6) * 0.1, 0.89); });
     }, [0, 4.7, Z], (o, T) => { o.rotation.z = SIN(takt(T) * 1.6) * 0.06; o.position.y = 4.7 + SIN(takt(T) * 1.6 + 1) * 0.08; });
     b.matt(t(Kiste(4.6, 1.6, 1.4, 0.3), F, [0, 2.6, Z - 0.3]), [-1, 1].map(s => t(ball(0.85, 10, 6), STAHL, [s * 3.0, 2.9, Z])));
     // Rechte Hand hält den Planeten unten rechts
@@ -206,7 +206,7 @@ const rinne = (S, w, h, farbe) => { const Q = S.map((x, i) => V(0, 0, 0).crossVe
 // Fahrplan aus Stücken [Stellen, Tempo, Drehsinn]: an(o, u) setzt eine Murmel mit Halbmesser r an die Stelle u von 0 bis 1
 const fahrplan = (stuecke, r) => { const L = []; let zeit = 0, roll = 0, vor = null; for (const [S, v, sinn = 1] of stuecke) for (const x of S) { const p = x.p.clone().addScaledVector(x.n, r); if (vor) { const d = p.distanceTo(vor); zeit += d / v; roll += sinn * d / r; } L.push({ p, zeit, roll }); vor = p; } return { zeit, an: (o, u) => { const q = u * zeit; let i = 1; while (i < L.length - 1 && L[i].zeit < q) i++; const A = L[i - 1], B = L[i], g = klemm((q - A.zeit) / Math.max(1e-6, B.zeit - A.zeit)); o.position.lerpVectors(A.p, B.p, g); o.rotation.z = A.roll + (B.roll - A.roll) * g; } }; };
 const murmel = (r, f, n = 10) => t(ball(r, n, Math.round(n * 0.7)), m => SIN(Math.atan2(m.y, m.x) * 2 + m.z / r * 2.4) > 0.05 ? f : 0xffffff), MURMELN = [BLAU, ROT, GRUEN, ORANGE, LILA, 0xff6fb0], holz = (i, j) => j === 1 ? (i % 4 < 2 ? HOLZ : 0xd8924a) : 0xffc98a, bunt = (a, c) => (i, j) => j === 1 ? (i % 4 < 2 ? a : c) : 0xfff3d8;
-const mondkopf = (r, n = 12) => [t(ball(r, n, Math.round(n * 0.65)), 0xe6e2f4), ...[[-0.55, 0.5, 0.2], [0.62, 0.42, 0.15], [0.45, -0.62, 0.18], [-0.68, -0.3, 0.13]].map(([x, y, g]) => { const z = Math.sqrt(1 - x * x - y * y); return t(scheibe(r * g, 9), 0xbdb6dc, [x * r * 1.01, y * r * 1.01, z * r * 1.01], [-Math.asin(y), Math.atan2(x, z), 0]); }), ...augen(r * 0.28, r * 0.16, r * 0.86, r * 0.2, 0.05, 9), t(torus(r * 0.26, r * 0.05, 8, 3, PI), DUNKEL, [0, -r * 0.1, r * 0.98], [0, 0, PI]), ...[-1, 1].map(q => t(scheibe(r * 0.12, 8), 0xff9ac4, [q * r * 0.52, -r * 0.12, r * 0.87], [0.12, q * 0.55, 0]))];
+const mondkopf = (r, n = 12) => [t(ball(r, n, Math.round(n * 0.65)), 0xe6e2f4), ...[[-0.55, 0.5, 0.2], [0.62, 0.42, 0.15], [0.45, -0.62, 0.18], [-0.68, -0.3, 0.13]].map(([x, y, g]) => { const z = Math.sqrt(1 - x * x - y * y); return t(scheibe(r * g, 9), 0xbdb6dc, [x * r * 1.01, y * r * 1.01, z * r * 1.01], [-Math.asin(y), Math.atan2(x, z), 0]); })];
 export const Murmelbahn = (b, s) => {
   platte(b, s < 2 ? 1 : 1.35, 0x7a88bc);
   // 1 Eine große Murmel rollt in einer Holzschale im Kreis

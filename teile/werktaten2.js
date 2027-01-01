@@ -1,5 +1,5 @@
 // Was bei GESCHÄFT, STERN, PARK, ZUG und MUSEUM passiert. Es gelten dieselben Regeln wie in werktaten.js: mehrere Abläufe je Tat, und das Ergebnis kommt immer zum selben Zeitpunkt (da)
-import { THREE, V, PI, t, netz, licht, Rohr, Kegel, Kugel, Reif, kuekenKlein } from './bausteine.js';
+import { THREE, V, PI, t, netz, licht, Rohr, Kegel, Kugel, Reif, ANZUG, kuekenKlein } from './bausteine.js';
 import { klemm, misch, weich, wuerfel } from './huhn.js';
 import { plopp } from './grundlagen.js';
 import { stab, strohhut } from './figuren.js';
@@ -10,8 +10,8 @@ import { ablauf, bogen, figur, freut, huepf, jubel, platz, spritzer, umfallen, z
 import { GLEIS, KARUSSELL, SOCKEL, STERNORT, bahn, besucherschiff, eigenstern, fracht, karussell, park, tuch, ware, zuglok, zugwagen } from './werke2.js';
 
 const BUNT = [0xd83a46, 0x3f7ad8, 0x4fa35a, 0xb07aff, 0xff8a2f], HOLZ = [0xcf9152, 0x9a6238], prozent = n => String(Math.round((n ?? 0) * 1000) / 10).replace('.', ',');
-// Nachbarn und Kunden: kleine Figuren mit bunter Mütze
-const gast = (alles, i, g = 0.34) => { const h = new THREE.Group(), k = netz([...kuekenKlein(0.9), t(Rohr(0.62, 0.62, 0.16, 12), BUNT[i % 5], [0, 1.12, 0.04]), t(Rohr(0.46, 0.56, 0.26, 10), BUNT[i % 5], [0, 2.02, 0.06])]); h.add(k); h.scale.setScalar(g); alles.add(h); return { h, k }; };
+// Nachbarn und Kunden: Astronauten mit bunten Streifen
+const gast = (alles, i, g = 0.34) => { const h = new THREE.Group(), k = netz(kuekenKlein(0.6, ANZUG, BUNT[i % 5])); h.add(k); h.scale.setScalar(g); alles.add(h); return { h, k }; };
 const karton = (g = 0.2) => netz([t(new THREE.BoxGeometry(g, g * 0.86, g), HOLZ[0]), t(new THREE.BoxGeometry(g * 1.02, g * 0.88, g * 0.2), 0xf1ece0)]);
 const zuSt = (st, alles, o, p) => st.g.worldToLocal(alles.localToWorld(o.copy(p)));          // erst abschreiben: localToWorld veraendert, was man ihm gibt
 const kristallregen = (st, alles, [x, y, z], n) => { const o = alles.localToWorld(V(x, y, z)); for (let i = 0; i < n; i++) st.b.kristall(o.clone(), st.normal('WERK'), 0.9); st.hoer('kristall'); };

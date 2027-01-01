@@ -1,6 +1,7 @@
 // Zeitalter 4, Grüner Planet: Wald, Bauernhof, Stadion, Achterbahn.
 // Jeder Bau ist eine Funktion (b, s): b ist der Bausatz, s die Ausbaustufe 1 bis 10. Maße: siehe bauten.js
-import { THREE, z, neueSaat, V, PI, t, Kiste, Kugel, Rohr, Kegel, Dreh, Dreiecke, bewege } from '../bausteine.js';
+import { THREE, z, neueSaat, V, PI, t, Kiste, Kugel, Rohr, Kegel, Dreh, Dreiecke, bewege, strahl } from '../bausteine.js';
+import { KUEKEN, sitzer } from '../figuren.js';
 import { kasten } from '../grundlagen.js';
 import { AN, richtung } from '../bausatz.js';
 import { klemm, weich } from '../huhn.js';
@@ -12,7 +13,7 @@ const offen = (a, b, h, n = 5, k = 1) => new THREE.CylinderGeometry(a, b, h, n, 
 // Stange von a nach b, am Ende mit Halbmesser r2
 const stab = (a, b, r, f, n = 5, r2 = r) => { const d = V(...b).sub(V(...a)); return t(offen(r2, r, d.length(), n).applyQuaternion(new THREE.Quaternion().setFromUnitVectors(V(0, 1, 0), d.normalize())), f, a.map((x, i) => (x + b[i]) / 2)); };
 // Augenpaar mit Blick nach +z, hoch: wie weit es nach oben schaut
-const augen = (x, y, w, r, hoch = 0.3, n = 8) => [-1, 1].flatMap(q => [t(kappe(r, 1.45, n, 2), 0xffffff, [q * x, y, w], [-hoch, q * 0.15, 0]), t(kappe(r * 1.07, 0.7, n, 1), AUGE, [q * x, y, w], [-hoch - 0.08, -q * 0.12, 0])]);
+const augen = (x, y, w, r, hoch = 0.3, n = 8) => [-1, 1].flatMap(q => [t(kappe(r, 1.45, n, 2), 0x15161d, [q * x, y, w], [-hoch, q * 0.15, 0]), t(kappe(r * 1.07, 0.7, n, 1), AUGE, [q * x, y, w], [-hoch - 0.08, -q * 0.12, 0])]);
 // Teile eines Baus gemeinsam versetzen, drehen und verkleinern. Alles Bewegliche darin hängt an einem gemeinsamen Drehpunkt
 const versetzt = (b, ort, dreh, gross, bau) => {
   const l = [], fest = k => (...x) => b[k](bewege(x.flat(4).filter(Boolean), ort, dreh, gross));
@@ -40,7 +41,7 @@ const kegelbaum = (h, n, f, y0 = 0) => [[0.32, 0.46, 0.4], [0.25, 0.4, 0.62], [0
 const tanne = (h, n = 6, f = TANNE) => [t(offen(h * 0.05, h * 0.07, h * 0.3, 5), BORKE, [0, h * 0.12, 0]), ...kegelbaum(h, n, f)];
 const laubbaum = (h, r, [f, f2]) => [t(offen(r * 0.2, r * 0.3, h * 0.6, 5), BORKE, [0, h * 0.24, 0]), t(ball(r, 7, 4), m => m.y > h - r * 0.95 ? f2 : f, [0, h - r * 1.05, 0], [0, h * 9, 0], [1, 1.1, 1])];
 // Zunge einer Flamme: unten hell, oben rot
-const zunge = (r, h, x = 0, w = 0) => t(Dreh([[0.02, 0], [r, h * 0.28], [r * 0.66, h * 0.6], [0, h]], 6), m => m.y < h * 0.3 ? 0xfff07a : m.y < h * 0.6 ? 0xffb32e : 0xff5a1f, [x, 0, w], [0, w * 9, 0]);
+const zunge = (r, h, x = 0, w = 0) => strahl({ r, h, n: 8, ort: [x, 0, w], auf: true, wind: 0.05 });
 // Hirsch mit Blick nach +z, der Kopf ist ein eigenes Teil
 const FELL = 0xb4662e, CREME = 0xffe9c4;
 const hirsch = [t(ball(0.19, 8, 5), m => m.y < 0.43 ? CREME : FELL, [0, 0.52, -0.06], [0, 0, 0], [0.92, 0.95, 1.6]), stab([0, 0.55, 0.14], [0, 0.9, 0.27], 0.13, FELL, 7, 0.09), t(ball(0.12, 6, 4), CREME, [0, 0.6, 0.22], [0, 0, 0], [0.95, 1.25, 0.8]), t(Kegel(0.05, 0.14, 5), CREME, [0, 0.6, -0.37], [-0.9, 0, 0]), ...[[-1, 0.13], [1, 0.13], [-1, -0.24], [1, -0.24]].flatMap(([q, w]) => [stab([q * 0.1, 0.45, w], [q * 0.11, 0.1, w + 0.02], 0.05, 0x9c5524, 5, 0.034), stab([q * 0.11, 0.1, w + 0.02], [q * 0.11, 0, w + 0.03], 0.036, 0x4a2c22, 5, 0.045)])];
@@ -54,14 +55,13 @@ const eulenkopf = [t(ball(0.25, 9, 6), EULE, [0, 0.15, 0], [0, 0.35, 0], [1.2, 0
 const eulenaugen = [-1, 1].map(q => t(kappe(0.14, 1.1, 10, 1), 0xfff02e, [q * 0.137, 0.16, 0.165], [-0.1, q * 0.14, 0])), pupillen = [-1, 1].map(q => t(kappe(0.146, 0.5, 8, 1), AUGE, [q * 0.13, 0.16, 0.168], [-0.1, 0, 0]));
 // Mammutbaum: dicker rostroter Stamm, oben eine spitze Krone aus Wolken
 const mammut = (h, a) => [t(offen(0.1, 0.2, h * 0.92, 8), 0xcf6238, [0, h * 0.46, 0]), t(tuete(0.34, 0.55, 8), 0xa94a28, [0, 0.2, 0]), ...[[0.66, 0.36, 0.1], [0.82, 0.3, -0.07], [0.95, 0.2, 0.03]].map(([y, r, x], i) => t(ball(r, 8, 4), m => m.y > y * h ? 0x4cc774 : 0x228a4e, [Math.cos(a + i * 2) * x, y * h, Math.sin(a + i * 2) * x], [0, i, 0], [1, 0.74, 1]))];
-// Baum mit Gesicht, Blick nach +z: dicker Stamm mit Astnase und breitem Lachen, darüber die Krone
-const gesichtsbaum = [t(Dreh([[0.46, -0.08], [0.31, 0.12], [0.27, 0.45], [0.31, 0.85], [0.2, 1.2]], 10), STAMM), ...kreis(5, 0.36, (x, w, a) => t(Kegel(0.1, 0.36, 5), BORKE, [x, 0.02, w], [Math.sin(a) * 1.2, 0, -Math.cos(a) * 1.2]), 0.3),
+// Hohler Baumriese, Blick nach +z: dicker Stamm mit einer Höhle, in der eine Laterne hängt, Baumpilze und Moos, darüber die Krone
+const baumriese = [t(Dreh([[0.46, -0.08], [0.31, 0.12], [0.27, 0.45], [0.31, 0.85], [0.2, 1.2]], 10), STAMM), ...kreis(5, 0.36, (x, w, a) => t(Kegel(0.1, 0.36, 5), BORKE, [x, 0.02, w], [Math.sin(a) * 1.2, 0, -Math.cos(a) * 1.2]), 0.3),
   ...[[0, 1.78, -0.1, 0.42, 2], [-0.36, 1.42, -0.08, 0.36, 4], [0.36, 1.44, -0.08, 0.36, 0]].map(([x, y, w, r, i]) => t(ball(r, 8, 5), m => m.y > y ? HERBST[i][1] : HERBST[i][0], [x, y, w], [0, x * 5, 0])),
-  t(ball(0.1, 7, 4), 0xe8743a, [0, 0.67, 0.31]),
-  ...[-1, 1].map(q => t(kasten(0.22, 0.06, 0.06), 0x6b3a20, [q * 0.15, 1.04, 0.27], [0, 0, -q * 0.22])), t(kappe(0.21, 1.25, 10, 1), 0x5a1a35, [0, 0.4, 0.13], [0, 0, 0], [1.1, 0.72, 1]), t(kappe(0.13, 1.1, 7, 1), 0xff6f80, [0, 0.32, 0.22], [0, 0, 0], [1, 0.45, 1])];
-// Baum, der spazieren geht: Gesicht in der Krone, die Beine sind eigene Teile
+  t(kappe(0.24, 1.25, 12, 2), 0x1c130e, [0, 0.72, 0.09], [0, 0, 0], [0.8, 1.35, 1]), ...kreis(9, 1, (x, y) => t(ball(0.05, 5, 3), BORKE, [x * 0.2, 0.72 + y * 0.32, 0.27])), ...[[0.27, 0.34, 0.14], [0.24, 0.24, 0.2], [-0.29, 0.98, 0.1]].map(([x, y, w]) => t(Rohr(0.09, 0.06, 0.035, 8), 0xc9a878, [x, y, w], [0.1, 0, x > 0 ? -0.15 : 0.15])), t(ball(0.13, 7, 4), 0x56703a, [-0.24, 0.2, 0.2], [0, 0, 0], [1.2, 0.5, 0.8])];
+// Baum, der spazieren geht: Die Wurzeln sind eigene Teile
 const bein = q => [stab([q * 0.07, 0.4, 0], [q * 0.13, 0.08, 0.02], 0.065, 0x7a4526, 4, 0.055), t(kasten(0.2, 0.09, 0.17), 0x5e331f, [q * 0.14 + 0.03, 0.045, 0.04])];
-const wanderer = i => { const [f, f2] = [HERBST[0], HERBST[2], TANNE, HERBST[4], HERBST[3]][i % 5], nadel = i % 5 === 2, y = nadel ? 0.7 : 0.94, w = nadel ? 0.25 : 0.33; return [t(offen(0.1, 0.13, 0.36, 5), BORKE, [0, 0.45, 0]), ...(nadel ? kegelbaum(1, 7, TANNE, 0.28) : [t(ball(0.37, 8, 5), m => m.y > 0.98 ? f2 : f, [0, 0.88, 0], [0, 0.39, 0], [1.08, 1, 0.9])]), ...[-1, 1].flatMap(q => [stab([q * 0.08, 0.5, 0], [q * 0.4, 0.5, 0.12], 0.04, 0x7a4526, 4, 0.03), t(scheibe(0.115, 8), 0xffffff, [q * 0.125, y, w], [-0.12, q * 0.2, 0]), t(scheibe(0.062, 6), AUGE, [q * 0.11, y, w + 0.014], [-0.12, q * 0.2, 0])]), t(new THREE.CircleGeometry(0.1, 5, PI, PI), 0x3a1530, [0, y - 0.13, w + 0.03], [0.1, 0, 0])]; };
+const wanderer = i => { const [f, f2] = [HERBST[0], HERBST[2], TANNE, HERBST[4], HERBST[3]][i % 5], nadel = i % 5 === 2; return [t(offen(0.1, 0.13, 0.36, 5), BORKE, [0, 0.45, 0]), ...(nadel ? kegelbaum(1, 7, TANNE, 0.28) : [t(ball(0.37, 8, 5), m => m.y > 0.98 ? f2 : f, [0, 0.88, 0], [0, 0.39, 0], [1.08, 1, 0.9])]), ...[-1, 1].flatMap(q => [stab([q * 0.08, 0.5, 0], [q * 0.4, 0.5, 0.12], 0.04, 0x7a4526, 4, 0.03)])]; };
 
 export const Wald = richte(-61, (b, s) => {
   const herbst = s >= 5, riesen = s >= 8, gross = s >= 9, zieht = s >= 10, FARBEN = herbst ? HERBST : SOMMER, BLICK = 1.45, wind = riesen ? 0.03 : 0.055;
@@ -89,7 +89,7 @@ export const Wald = richte(-61, (b, s) => {
   // 3 Lagerfeuer auf einer Lichtung
   if (s >= 3) {
     const y = hang(...F); b.matt(huegel(0.3, 0.3, 0xf3dca4, 0.155, ...F, 12), kreis(7, 0.21, (x, w, a) => t(new THREE.OctahedronGeometry(0.075), 0xaab2cc, [F[0] + x, y + 0.03, F[1] + w], [a, a, 0])), [0.4, 1.45, 2.5].map(a => stab([F[0] - Math.cos(a) * 0.19, y + 0.03, F[1] - Math.sin(a) * 0.19], [F[0] + Math.cos(a) * 0.15, y + 0.15, F[1] + Math.sin(a) * 0.15], 0.045, 0x7a4526)));
-    b.dreht(c => c.licht(zunge(0.17, 0.72), zunge(0.11, 0.46, 0.03, 0.13), zunge(0.11, 0.42, 0.03, -0.13), zunge(0.09, 0.32, 0.14, 0)), [F[0], y + 0.04, F[1]], (o, T) => { const f = Math.sin(T * 11) * 0.5 + Math.sin(T * 17.3) * 0.5; o.scale.set(1 - f * 0.07, 1 + f * 0.13, 1 - f * 0.07); o.rotation.set(-0.16 + Math.sin(T * 5) * 0.04, 0, Math.sin(T * 7) * 0.05); });
+    b.dreht(c => c.schein(zunge(0.24, 0.95), zunge(0.13, 0.6, 0.05, 0.12), zunge(0.13, 0.55, 0.03, -0.12)), [F[0], y + 0.04, F[1]], (o, T) => { const f = Math.sin(T * 11) * 0.5 + Math.sin(T * 17.3) * 0.5; o.scale.set(1 - f * 0.07, 1 + f * 0.13, 1 - f * 0.07); o.rotation.set(-0.16 + Math.sin(T * 5) * 0.04, 0, Math.sin(T * 7) * 0.05); });
   }
   // 4 Großer Hirsch, er schaut sich um
   if (s >= 4) b.dreht(c => { c.matt(hirsch); c.dreht(k => k.matt(hirschkopf), [0, 0.92, 0.29], (o, T) => { o.rotation.set(Math.sin(T * 0.9) * 0.07 - 0.12, Math.sin(T * 0.55) * 0.3 + 0.25, Math.sin(T * 0.8) * 0.06); }); }, [H[0], hang(...H) - 0.01, H[1]], o => { o.rotation.set(-0.26, BLICK - 0.7, 0); o.scale.setScalar(gross ? 0.92 : 1.12); });
@@ -110,11 +110,11 @@ export const Wald = richte(-61, (b, s) => {
       e.matt(eule); e.dreht(k => { k.matt(eulenkopf); k.dreht(q => { q.licht(eulenaugen); q.matt(pupillen); }, [0, 0.16, 0], (o, T) => { o.scale.y = T % 3.7 < 0.16 ? 0.12 : 1; }); }, [0, 0.46, 0], (o, T) => { o.rotation.set(-0.3, Math.sin(T * 0.8) * 0.5, Math.sin(T * 0.53) * 0.2); });
     }, [0, 0, 0], (o, T) => { o.rotation.x = -0.12; o.scale.set(1.15, 1.15 + Math.sin(T * 2.2) * 0.03, 1.15); }), [O[0], y + hoch, O[1]], o => { o.rotation.set(-0.2, BLICK - 0.15, 0); });
   }
-  // 9 Baum mit Gesicht: Er winkt mit den Ästen und zwinkert
+  // 9 Hohler Baumriese: Die Äste wiegen sich, in der Höhle brennt Licht
   if (gross) { const y = hang(...G) - 0.02; b.dreht(c => c.dreht(e => {
-    e.matt(gesichtsbaum); e.dreht(k => k.matt(augen(0.14, 0, 0, 0.14, 0.15, 9)), [0, 0.86, 0.2], (o, T) => { o.scale.y = T % 4.3 < 0.16 ? 0.12 : 1; });
-    e.dreht(k => k.matt([-1, 1].map(q => [stab([q * 0.22, 0, 0], [q * 0.56, 0.1, 0.1], 0.075, BORKE, 5, 0.055), stab([q * 0.56, 0.1, 0.1], [q * 0.72, 0.34, 0.14], 0.055, BORKE, 5, 0.03), t(ball(0.15, 6, 4), 0xffd23f, [q * 0.75, 0.42, 0.14])])), [0, 0.55, 0.04], (o, T) => { o.rotation.z = Math.sin(T * 2.4) * 0.2; });
-  }, [0, 0, 0], (o, T) => { o.rotation.set(-0.16, 0, Math.sin(T * 1.2) * 0.05); }), [G[0], y, G[1]], (o, T) => { o.rotation.set(-0.27, BLICK, 0); o.scale.setScalar(1.15); if (zieht) o.position.y = y + Math.abs(Math.sin(T * 2.6)) * 0.05; }); }
+    e.matt(baumriese); e.dreht(k => { k.licht(t(ball(0.07, 8, 5), 0xffc070)); k.matt(stab([0, 0.06, 0], [0, 0.2, -0.04], 0.012, 0x2a2018, 4), t(Rohr(0.05, 0.05, 0.025, 7), 0x6b4a2a, [0, 0.07, 0])); }, [0, 0.74, 0.3], (o, T) => { o.rotation.z = Math.sin(T * 1.3) * 0.2; });
+    e.dreht(k => k.matt([-1, 1].map(q => [stab([q * 0.22, 0, 0], [q * 0.56, 0.1, 0.1], 0.075, BORKE, 5, 0.055), stab([q * 0.56, 0.1, 0.1], [q * 0.72, 0.34, 0.14], 0.055, BORKE, 5, 0.03), t(ball(0.15, 6, 4), 0xffd23f, [q * 0.75, 0.42, 0.14])])), [0, 0.55, 0.04], (o, T) => { o.rotation.z = Math.sin(T * 0.9) * 0.06; });
+  }, [0, 0, 0], (o, T) => { o.rotation.set(-0.16, 0, Math.sin(T * 0.6) * 0.02); }), [G[0], y, G[1]], (o, T) => { o.rotation.set(-0.27, BLICK, 0); o.scale.setScalar(1.15); if (zieht) o.position.y = y + Math.abs(Math.sin(T * 2.6)) * 0.05; }); }
   // 10 Wald geht spazieren: Acht Bäume laufen auf ihren Wurzeln um den ganzen Planeten
   if (zieht) {
     const N = 8, a = ringlage([-15, 0]), g = ringlage([-30, 15]), R = 3.04, G2 = 1.6, lauf = T => -(T - AN) * 0.09, tritt = T => Math.sin(T * 5.2);
@@ -135,7 +135,7 @@ const scheune = [t(kasten(0.6, 0.36, 0.66), ROT, [0, 0.18, 0]), ...[-0.33, 0.33]
 // Kuh mit Blick nach +z, 0,34 hoch, der Kopf hängt am Hals
 const kuh = i => [t(ball(0.12, 8, 5), m => Math.sin(m.x * 19 + i * 2.1) + Math.sin(m.z * 23 + i * 1.3) > 0.8 ? 0x2b2540 : 0xffffff, [0, 0.22, 0], [0, 0, 0], [0.9, 0.88, 1.45]), ...[[-1, 0.11], [1, 0.11], [-1, -0.11], [1, -0.11]].map(([q, w]) => t(offen(0.03, 0.026, 0.17, 4), w > 0 ? 0xffffff : 0x2b2540, [q * 0.06, 0.08, w])), stab([0, 0.27, -0.16], [0.03, 0.12, -0.2], 0.012, 0x2b2540, 4)];
 const kuhkopf = [t(ball(0.078, 7, 4), m => m.x > 0.02 && m.y > 0 ? 0x2b2540 : 0xffffff, [0, 0.01, 0.04], [0, 0, 0], [1, 1, 1.05]), t(ball(0.06, 6, 4), 0xffa9be, [0, -0.03, 0.105], [0, 0, 0], [1.1, 0.75, 0.9]), ...[-1, 1].flatMap(q => [t(scheibe(0.034, 7), 0xffffff, [q * 0.042, 0.038, 0.108], [-0.35, q * 0.35, 0]), t(scheibe(0.02, 6), AUGE, [q * 0.044, 0.038, 0.113], [-0.35, q * 0.35, 0]), t(tuete(0.028, 0.09, 4), 0x2b2540, [q * 0.1, 0.055, 0.02], [0, 0, -q * 1.35]), t(tuete(0.017, 0.065, 4), 0xffe9c4, [q * 0.045, 0.1, 0.03], [0, 0, -q * 0.4])])];
-const kueki = (f = 0xffd84a) => [t(ball(0.1, 6, 4), f, [0, 0.09, 0]), t(ball(0.085, 7, 4), 0xffdf5e, [0, 0.23, 0.01]), t(tuete(0.03, 0.07, 4), ORANGE, [0, 0.215, 0.11], [PI / 2, 0, 0]), ...[-1, 1].map(q => t(new THREE.OctahedronGeometry(0.022), AUGE, [q * 0.042, 0.25, 0.078]))];
+const kueki = (f = KUEKEN) => bewege(sitzer(f), [0, 0, 0], [0, 0, 0], 0.26);
 // Trecker mit Blick nach +z
 const trecker = [t(Kiste(0.15, 0.14, 0.26, 0.05), BLAU, [0, 0.19, 0.12]), t(Kiste(0.21, 0.13, 0.18, 0.05), 0x2467e0, [0, 0.17, -0.08]), t(kasten(0.13, 0.06, 0.02), WEISS, [0, 0.2, 0.255]), stab([0.045, 0.24, 0.18], [0.045, 0.42, 0.18], 0.02, DUNKEL, 5), ...bewege([...kueki(), t(tuete(0.13, 0.05, 8), 0xffe9a8, [0, 0.31, 0]), t(tuete(0.07, 0.12, 7), 0xffe9a8, [0, 0.36, 0]), t(offen(0.062, 0.072, 0.03, 7), ROT, [0, 0.325, 0])], [0, 0.23, -0.05], [0, 0, 0], 1.05), ...[-1, 1].flatMap(q => [t(Rohr(0.14, 0.14, 0.08, 9), 0x2b2540, [q * 0.14, 0.14, -0.1], [0, 0, PI / 2]), t(Rohr(0.075, 0.065, 0.1, 7), ORANGE, [q * 0.14, 0.14, -0.1], [0, 0, PI / 2]), t(Rohr(0.085, 0.085, 0.06, 8), 0x2b2540, [q * 0.11, 0.085, 0.17], [0, 0, PI / 2]), t(Rohr(0.045, 0.04, 0.075, 6), ORANGE, [q * 0.11, 0.085, 0.17], [0, 0, PI / 2])])];
 // Sonnenblume, die Blüte schaut nach +z und etwas nach oben

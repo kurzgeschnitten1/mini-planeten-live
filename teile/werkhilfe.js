@@ -20,7 +20,7 @@ export function ablauf(st, x, n) { if (st.viele > 1 || st.einfach) return 0; con
 
 // ---------- Gemeinsames ----------
 // Eine Figur, die sich nach vorn und hinten lehnen kann: ort trägt Platz und Blickrichtung, wer kippt und hüpft, leib ist der Körper
-export function figur(alles, g, [x, y, z], dreh, hut) { const ort = new THREE.Group(), wer = arbeiter(), leib = wer.children[0]; ort.add(wer); ort.position.set(x, y, z); ort.rotation.y = dreh; ort.scale.setScalar(g); if (hut) { const h = netz(hut); h.position.set(0, 1.62, 0.04); h.scale.setScalar(1.12); leib.add(h); ort.hut = h; } alles.add(ort); return Object.assign(ort, { wer, leib, heim: V(x, y, z) }); }
+export function figur(alles, g, [x, y, z], dreh, hut) { const ort = new THREE.Group(), wer = arbeiter(), leib = wer.children[0]; ort.add(wer); ort.position.set(x, y, z); ort.rotation.y = dreh; ort.scale.setScalar(g); if (hut) { const h = netz(hut); h.position.set(0, 1.62, 0.04); h.scale.setScalar(0.94); leib.add(h); ort.hut = h; } alles.add(ort); return Object.assign(ort, { wer, leib, heim: V(x, y, z) }); }
 export const huepf = (T, hoch = 0.4, tempo = 6) => Math.abs(Math.sin(T * tempo)) * hoch;
 export const freut = (f, T, q, ab = 0.5) => { const k = q > ab ? 1 : 0; f.leib.position.y = k * huepf(T); f.leib.rotation.y = k * 0.4 * Math.sin(T * 3); };
 // Fällt nach hinten um, bleibt kurz liegen und steht wieder auf: 0 steht, 1 liegt

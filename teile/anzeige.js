@@ -7,7 +7,7 @@ import { ueberstand, zier } from './rahmen.js';
 import { Kurzliste, LESEN } from './kurz.js';
 
 // Farben der kleinen Planetenkugel je Zeitalter
-const KUGEL = ['#a9a5cf, #6d6a92', '#b9a5ef, #6b5aa8', '#a8c48a, #5f8f86', '#8ee05c, #2f9a4d', '#8fe0ff, #2f8fd8', '#ffd08a, #c9773a', '#c08bff, #4a2f9a', '#cfeeff, #5fb2e0', '#e0e4ff, #7f8fc8', '#d8c6ff, #7a62d8', '#ffe27a, #d99a1c', '#ffb0c8, #c8507a', '#bff4ff, #5a8fe0', '#d0f0ff, #6fa8d8', '#ffb35c, #b0563a', '#b0fff0, #3aa8b8', '#ffb8f0, #a04fc0', '#fff0a0, #ff9a2e', '#e0a8ff, #6a4fd0', '#ffd6f5, #8a6ae0'], GOLD = '#fff3a8, #f0a01e';
+const KUGEL = ['#9996af, #636179', '#a599c5, #5f5584', '#9bac89, #5f7c77', '#8dbe6f, #3f7e50', '#93c3d6, #417aa6', '#d9bd94, #a1714c', '#a586cb, #403070', '#c2d4de, #699ab5', '#cbcede, #7881a3', '#c0b6d8, #6d5ea4', '#dccb8d, #b28c41', '#d5a6b5, #9c546d', '#b8d7de, #5f7faf', '#c3d6de, #7294b0', '#d2a571, #8a5544', '#afded5, #4c8e97', '#d8aecf, #825295', '#e0d7a7, #cc9050', '#c19fd3, #5e4e9b', '#dec5d8, #7966ac'], GOLD = '#fff3a8, #f0a01e';
 export const kugelfarbe = (alter, stufe = 1) => stufe >= 200 ? GOLD : KUGEL[klemm(alter ?? 0, 0, 19)];
 export const zahl = n => Math.round(n).toLocaleString('de-DE');
 const KRISTALL = '<svg viewBox="0 0 30 34"><path d="M15 0 28 11 15 34 2 11Z" fill="#5ce1ff"/><path d="M15 0 28 11H2Z" fill="#c9f6ff"/><path d="M15 34 10 11h10Z" fill="#2fb4e8"/></svg>';
@@ -21,9 +21,9 @@ const viele = (n, eins, mehr) => `${n} ${n === 1 ? eins : mehr}`, EREIGNIS = {
   Sonnensturm: { f: '#8a3208', g: '#f08a1c', finale: e => viele(e.stand, 'Person hält', 'Leute halten') + ' den Schild', vorbei: 'Ganz schön warm, euren Planeten ist nichts passiert' },
   Schatzschiff: { f: '#6a4a12', g: '#d8a02a', finale: e => viele(e.stand, 'Rakete zieht', 'Raketen ziehen') + ' mit', vorbei: 'Das Seil ist gerissen, eure Kristalle behaltet ihr' },
   Weltraumwal: { f: '#1c3f8a', g: '#4a8ae8', finale: e => viele(e.stand, 'Person füttert', 'Leute füttern') + ' den Wal', vorbei: 'Er hat noch Hunger, eure Kristalle behaltet ihr' },
-  Huhnstart: { f: '#a82a62', g: '#e0508c', laeuft: e => `Schub ${e.stand} von ${e.ziel}`, finale: e => viele(e.leute, 'Person gibt', 'Leute geben') + ' Schub', vorbei: 'Gelandet, danke fürs Schieben' },
+  Huhnstart: { f: '#8a3a1c', g: '#d0703a', laeuft: e => `Schub ${e.stand} von ${e.ziel}`, finale: e => viele(e.leute, 'Person gibt', 'Leute geben') + ' Schub', vorbei: 'Gelandet, danke fürs Schieben' },
   // offen: Hier fehlt nie jemand, es zählt nur, wie viele am Start sind. Huhn und Wolfgang fliegen immer mit, darum zwei mehr
-  Rennen: { f: '#4d2299', g: '#8a4fe6', offen: true, finale: e => `${e.stand + 2} Raketen fliegen um die Wette`, vorbei: '' },
+  Rennen: { f: '#28406e', g: '#5a86c8', offen: true, finale: e => `${e.stand + 2} Raketen fliegen um die Wette`, vorbei: '' },
   'Händler': { f: '#8a4f14', g: '#8a4f14', laeuft: () => 'alles ein Viertel billiger' },
 }, GUT = 'Geschafft! Extra-Kristalle für alle, die dabei waren', GUTAN = 'Geschafft! Extrapunkte für alle, die dabei waren', RING = 2 * Math.PI * 52, RANG = { stufe: ['Die höchsten Stufen', n => 'Stufe ' + n], funde: ['Die meisten Fundstücke', n => viele(n, 'Fund', 'Funde')], fluege: ['Die meisten Flüge', n => viele(n, 'Flug', 'Flüge')], woche: ['Fleißig seit Montag', n => viele(n, 'Tat', 'Taten')] };
 const siegt = x => x ? `${x.wer === 'huhn' ? 'Das Huhn' : x.wer ? 'Wolfgang' : x.name} gewinnt das Rennen` : '';

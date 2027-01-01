@@ -8,8 +8,9 @@ export const WEISS = 0xf4f6ff, GOLD = 0xffc21f, ROT = 0xe8344e, ORANGE = 0xff7a2
 // Zufall, der immer gleich bleibt, und eine Runde von 0 bis 1, die sich v mal je Sekunde wiederholt
 export const los = i => { const x = Math.sin(i * 127.1 + 3.7) * 43758.5453; return x - Math.floor(x); };
 export const umlauf = (T, v, ab = 0) => (((T - AN) * v + ab) % 1 + 1) % 1;
-export const augen = (x, y, z, g, f = NACHT) => [-1, 1].map(q => t(scheibe(g, 8), f, [q * x, y, z]));
-export const laecheln = (r, y, z, f = NACHT) => t(new THREE.TorusGeometry(r, r * 0.22, 4, 8, PI), f, [0, y, z], [0, 0, PI]);
+export const augen = (x, y, z, g, f = NACHT) => [-1, 1].map(q => t(scheibe(g, 8), f === 0xffffff || f === 0xfdfbf5 ? 0x23252f : f, [q * x, y, z]));
+// Früher ein lachender Mund. Im Film-Look lacht nichts mehr, was kein Lebewesen mit eigenem Gesicht ist: Es bleibt ein Punkt, den niemand sieht
+export const laecheln = (r, y, z, f = NACHT) => t(Dreiecke([[[0, y, z - 0.02], [0.001, y, z - 0.02], [0, y + 0.001, z - 0.02]]]), f);
 export const feld = punkte => { const f = new THREE.Shape(); punkte.forEach(([x, y], i) => f[i ? 'lineTo' : 'moveTo'](x, y)); return new THREE.ShapeGeometry(f); };
 export const note = f => [t(Kugel(0.13, 0), f, [0, 0, 0], [0, 0, 0.4], [1.25, 0.95, 0.7]), t(kasten(0.05, 0.5, 0.05), f, [0.13, 0.26, 0]), t(kasten(0.24, 0.13, 0.05), f, [0.23, 0.46, 0], [0, 0, -0.4])];
 // n Dinge steigen von ort auf und verschwinden wieder

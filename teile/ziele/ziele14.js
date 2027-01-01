@@ -3,7 +3,7 @@ import { THREE, V, t, Kugel, Rohr, Kegel, Kiste, bewege, PI } from '../bausteine
 import { kasten } from '../grundlagen.js';
 import { richtung } from '../bausatz.js';
 import { weich } from '../huhn.js';
-import { KUEKEN, NACHT, SCHNABEL, kopf, mal, scheibe, stab, zylinder } from '../figuren.js';
+import { KUEKEN, NACHT, SCHNABEL, kopf, mal, scheibe, stab, zylinder, knirps } from '../figuren.js';
 import { rohrform, tuete } from '../bauten/hilfe.js';
 import { GOLD, ROT, brocken, feld, laecheln, los, steigt, umlauf } from '../zutaten.js';
 import { grund, welle } from '../welten/welten01.js';
@@ -12,7 +12,7 @@ import { drehe, funkelt, kueken, passt, ring, stand, steht, stelle } from '../we
 
 const HOLZ = 0x9a5f38, GELB = 0xffd23f, STAHL = 0xc9d2ee, KUPFER = 0xe08a4a;
 // Augen aus Weiß und Pupille, schaut nach +z. schielt: Pupillen nach innen oder außen, hoch: nach oben oder unten
-const kuller = (x, y, z, r, { schielt = 0, hoch = 0, f = NACHT } = {}) => [-1, 1].flatMap(q => [t(scheibe(r, 10), 0xffffff, [q * x, y, z], [-0.08, q * 0.3, 0], [1, 1.12, 1]), t(scheibe(r * 0.52, 8), f, [q * (x - schielt * r), y + hoch * r, z + 0.016], [-0.08, q * 0.3, 0], [1, 1.12, 1])]);
+const kuller = (x, y, z, r, { schielt = 0, hoch = 0 } = {}) => [-1, 1].map(q => t(Kugel(r * 0.5, 1), 0x0c0e15, [q * (x - schielt * r * 0.3), y + hoch * r * 0.3, z - r * 0.14], [0, q * 0.3, 0], [0.95, 1.12, 0.7]));
 // Blitz mit Körper, 1,8 hoch, vorn hell und an den Seiten dunkler
 const ZACK = [[0.12, 0.9], [-0.42, -0.02], [-0.06, -0.02], [-0.22, -0.9], [0.46, 0.2], [0.1, 0.2], [0.38, 0.9]];
 const zacke = (tief = 0.16, rund = 0.035) => { const f = new THREE.Shape(); ZACK.forEach(([x, y], i) => f[i ? 'lineTo' : 'moveTo'](x, y)); return new THREE.ExtrudeGeometry(f, { depth: tief, bevelEnabled: true, bevelThickness: rund, bevelSize: rund, bevelSegments: 1 }).translate(0, 0, -tief / 2); };
@@ -25,19 +25,19 @@ const pauke = () => [drehe([[0.08, 0.02], [0.4, 0.1], [0.62, 0.34], [0.68, 0.62]
 const paukenwolke = (c, hoch = 0, weit = 1) => {
   const takt = (T, q) => Math.max(0, Math.sin(T * 5 + (q > 0 ? 0 : PI))) ** 0.8; c.glanz(pauke()); c.matt(t(scheibe(0.66, 16), 0xfff0d0, [0, 0.64, 0], [-PI / 2, 0, 0]), mal(3, i => stab([Math.sin(i * 2.094) * 0.5, 0.3, Math.cos(i * 2.094) * 0.5], [Math.sin(i * 2.094) * 0.62, -0.2, Math.cos(i * 2.094) * 0.62], 0.05, 0x6a4030, 5)));
   c.dreht(d => {
-    d.matt(bausch([[0, 1.62, -0.25, 0.6], [0.62, 1.48, -0.3, 0.46], [-0.62, 1.48, -0.3, 0.46], [0.34, 2.0, -0.35, 0.46], [-0.3, 2.06, -0.35, 0.5], [1.02, 1.34, -0.3, 0.3], [-1.02, 1.34, -0.3, 0.3]], 0x9a92f0, 0x6a60cc, 0x463c9c), kuller(0.21, 1.78, 0.3, 0.14, { hoch: -0.25 }), [-1, 1].map(q => t(kasten(0.24, 0.06, 0.05), 0x2b2360, [q * 0.23, 2.0, 0.27], [0, q * 0.3, -q * 0.28])), [-1, 1].map(q => t(scheibe(0.09, 8), 0xff8fc0, [q * 0.4, 1.56, 0.24], [0.05, q * 0.7, 0])));
-    d.dreht(e => e.matt(t(new THREE.CircleGeometry(0.19, 12, PI, PI), NACHT), t(scheibe(0.09, 8), 0xff6f86, [0, -0.1, 0.006], [0, 0, 0], [1.1, 0.7, 1])), [0, 1.62, 0.36], (o, T) => { o.scale.y = 0.6 + 0.6 * Math.max(takt(T, 1), takt(T, -1)); });
+    d.matt(bausch([[0, 1.62, -0.25, 0.6], [0.62, 1.48, -0.3, 0.46], [-0.62, 1.48, -0.3, 0.46], [0.34, 2.0, -0.35, 0.46], [-0.3, 2.06, -0.35, 0.5], [1.02, 1.34, -0.3, 0.3], [-1.02, 1.34, -0.3, 0.3]], 0x9a92f0, 0x6a60cc, 0x463c9c));
+
   }, [0, hoch, 0], (o, T) => { o.position.y = hoch + Math.abs(Math.sin(T * 5)) * 0.09; o.rotation.z = Math.sin(T * 5) * 0.05; });
   for (const q of [-1, 1]) c.dreht(d => d.matt(t(Kugel(0.17, 1), 0x9a92f0), stab([0, 0, 0], [-q * 0.62, -0.34, 0.12], 0.04, 0xffd9a0, 5), t(Kugel(0.13, 1), GELB, [-q * 0.66, -0.36, 0.13])), [q * 0.98, 1.1 + hoch, 0.2], (o, T) => { o.rotation.z = -q * takt(T, q) * 0.75; o.position.y = 1.1 + hoch + takt(T, q) * 0.2; });
   for (const q of [-1, 1]) c.dreht(d => d.licht(blitz(0xffe83a, 0.5)), [q * 1.0, 0.45, 0.25], (o, T) => { const u = Math.min(0.2, umlauf(T, 5 / 6.2832, 0.02)); o.visible = u < 0.2; o.position.x = q * (0.9 + u * 1.4) * weit; o.rotation.z = q * 1.0; o.scale.setScalar((0.8 + u * 2) * weit); });
 };
 // Küken im Regenmantel mit Gummistiefeln, 1,3 hoch
-const regenkueken = f => [drehe([[0.42, 0.12], [0.4, 0.32], [0.24, 0.78], [0, 0.84]], 9, m => m.y < 0.2 ? 0xffffff : f), t(Kugel(0.37, 1), f, [0, 0.98, -0.06]), t(Kugel(0.3, 1), KUEKEN, [0, 0.97, 0.1]), t(Kegel(0.09, 0.2, 4), SCHNABEL, [0, 0.92, 0.44], [PI / 2, 0, 0]), ...[-1, 1].flatMap(q => [t(scheibe(0.05, 7), NACHT, [q * 0.13, 1.02, 0.385], [-0.1, q * 0.35, 0]), t(Kugel(0.14, 0), GELB, [q * 0.17, 0.07, 0.06], [0, 0, 0], [1, 0.9, 1.4]), t(Kegel(0.12, 0.42, 4), f, [q * 0.4, 0.52, 0.08], [-0.3, 0, q * 0.7])]), ...mal(2, i => t(Kugel(0.045, 0), GELB, [0, 0.38 + i * 0.2, 0.4 - i * 0.1]))];
+const regenkueken = f => bewege(knirps(f), [0, 0, 0], [0, 0, 0], 0.62);
 const frosch = c => {
   const G = 0x4fd06a, D = 0x2fa850; c.matt(t(Kugel(0.36, 1), m => m.z > 0.2 && m.y < 0.34 ? 0xf4f0a0 : G, [0, 0.28, 0], [0, 0, 0], [1.05, 0.9, 0.9]), t(Kugel(0.33, 1), m => m.y < 0.56 && m.z > 0.1 ? 0xf4f0a0 : G, [0, 0.64, 0.06], [0, 0, 0], [1.25, 0.72, 1]), [-1, 1].flatMap(q => [t(Kugel(0.14, 1), G, [q * 0.2, 0.88, 0.08]), t(Kugel(0.17, 0), D, [q * 0.36, 0.12, 0.16], [0, 0, q * 0.3], [1.1, 0.8, 1.6]), t(kasten(0.2, 0.05, 0.28), G, [q * 0.42, 0.0, 0.4], [0, q * 0.4, 0])]), kuller(0.2, 0.89, 0.215, 0.095, { schielt: -0.2 }), t(new THREE.TorusGeometry(0.2, 0.022, 4, 10, PI), 0x1f6a3a, [0, 0.66, 0.375], [0.1, 0, PI], [1, 0.55, 1]));
 };
 // ---------- Ballonwelt ----------
-const BUNT = [0xff4f6e, 0xffc93a, 0x3f9dff, 0xff8ad0, 0xff8a3a, 0xffffff, 0x9b6cf0];
+const BUNT = [0xb0483e, 0xc89a48, 0x4a7ab0, 0xb87898, 0xb8683c, 0xe0e4ea, 0x7a68a8];
 const HAUT = [[0.1, -1.3], [0.04, -1.15], [0.36, -0.95], [0.72, -0.6], [0.95, -0.12], [0.98, 0.3], [0.8, 0.7], [0.45, 0.95], [0, 1.05]];
 // Ballon um den Punkt ort, g: Halbmesser. Der Knoten sitzt 1,3 g tiefer
 const ballon = (c, f, ort, g = 0.4, n = 10) => { c.glanz(bewege([drehe(HAUT, n, f)], ort, [0, los(ort[0] * 9 + g) * 3, 0], g)); c.licht(bewege([t(scheibe(0.17, 7), 0xffffff, [-0.4, 0.5, 0.83], [-0.5, -0.46, 0], [0.75, 1.5, 1])], ort, [0, 0, 0], g)); };
@@ -45,7 +45,7 @@ const traube = (c, von, l) => l.forEach(([x, y, z, g, f]) => { ballon(c, f, [x, 
 // Ein Berg, der samt Erde aus dem Boden gerissen ist und sich selbst darüber wundert. Mitte auf 0, Gipfel auf 1,5
 const berg = c => {
   const form = ([r, y], a, j, k) => { const m = r * (1 + (los(j * 5 + k) - 0.45) * 0.24); return [Math.cos(a) * m, y + (los(j + k * 3) - 0.5) * 0.08, Math.sin(a) * m]; };
-  c.matt(drehe([[0, -0.85], [0.3, -0.6], [0.74, -0.22], [1.0, 0], [0.8, 0.4], [0.56, 0.8], [0.32, 1.2], [0, 1.5]], 11, m => m.y < -0.08 ? (Math.floor(m.x * 6 + m.z * 4) % 2 ? 0x8a5a3c : 0xa06c48) : m.y > 0.98 + 0.18 * Math.sin(Math.atan2(m.z, m.x) * 4) ? 0xffffff : m.y < 0.1 ? 0x6fd06a : Math.floor((Math.atan2(m.z, m.x) + 7) * 1.75 + m.y * 2) % 2 ? 0x7f88c2 : 0x949dd6, form), kuller(0.2, 0.52, 0.72, 0.15, { hoch: -0.42 }), t(scheibe(0.09, 9), NACHT, [0, 0.24, 0.86], [-0.2, 0, 0], [1, 1.25, 1]), [-1, 1].map(q => t(kasten(0.2, 0.05, 0.05), 0x4a4f86, [q * 0.23, 0.78, 0.62], [0, 0, -q * 0.35])), mal(4, i => stab([Math.cos(i * 1.57 + 0.6) * 0.35, -0.55, Math.sin(i * 1.57 + 0.6) * 0.35], [Math.cos(i * 1.57 + 0.6) * 0.5, -0.95 - los(i) * 0.2, Math.sin(i * 1.57 + 0.6) * 0.5], 0.03, 0x6a4430, 4)));
+  c.matt(drehe([[0, -0.85], [0.3, -0.6], [0.74, -0.22], [1.0, 0], [0.8, 0.4], [0.56, 0.8], [0.32, 1.2], [0, 1.5]], 11, m => m.y < -0.08 ? (Math.floor(m.x * 6 + m.z * 4) % 2 ? 0x8a5a3c : 0xa06c48) : m.y > 0.98 + 0.18 * Math.sin(Math.atan2(m.z, m.x) * 4) ? 0xffffff : m.y < 0.1 ? 0x6fd06a : Math.floor((Math.atan2(m.z, m.x) + 7) * 1.75 + m.y * 2) % 2 ? 0x7f88c2 : 0x949dd6, form), mal(4, i => stab([Math.cos(i * 1.57 + 0.6) * 0.35, -0.55, Math.sin(i * 1.57 + 0.6) * 0.35], [Math.cos(i * 1.57 + 0.6) * 0.5, -0.95 - los(i) * 0.2, Math.sin(i * 1.57 + 0.6) * 0.5], 0.03, 0x6a4430, 4)));
 };
 // Auf jedem Stachel ein Korken, damit nichts platzt
 const igel = c => {
@@ -93,7 +93,7 @@ export const WELTEN = {
   // Der Planet ist selbst ein Ballon. Ein Berg, ein Baum und ein Nashorn hängen in der Luft, ein Igel trägt Korken, damit nichts platzt
   'Ballonwelt': w => {
     const b = w.fest, PUNKTE = [[-20, 4, 0.2], [14, 14, 0.24], [-46, -28, 0.26], [6, -26, 0.22], [44, -16, 0.24], [66, 22, 0.22], [-76, 4, 0.24], [-12, -58, 0.26], [36, -54, 0.24], [-18, 40, 0.16], [88, -22, 0.22], [60, 62, 0.2], [-60, 56, 0.2], [180, 10, 0.3], [130, -20, 0.28], [-130, -10, 0.28]].map(([l, br, r]) => [richtung([l, br]), r]);
-    b.glanz(grund(v => v.y < -0.72 ? 0x2cc0a8 : 0x3fd9bd, () => 0, 7, 0.02), PUNKTE.map(([p, r]) => t(new THREE.SphereGeometry(3.014, 18, 2, 0, 6.2832, 0, r).applyQuaternion(new THREE.Quaternion().setFromUnitVectors(V(0, 1, 0), p)), 0xfff2a0)), drehe([[0.42, -3.66], [0.16, -3.34], [0.14, -3.12], [0.7, -2.86]], 12, 0x24b39c)); b.matt(t(rohrform([[0, -3.4, 0], [0.25, -3.75, 0.1], [-0.15, -4.15, 0.1], [0.2, -4.6, 0], [0.1, -4.9, 0]], 0.035, 14, 4), 0xffffff));
+    b.glanz(grund(v => v.y < -0.72 ? 0x33605c : 0x447a72, () => 0, 7, 0.02), PUNKTE.map(([p, r]) => t(new THREE.SphereGeometry(3.014, 18, 2, 0, 6.2832, 0, r).applyQuaternion(new THREE.Quaternion().setFromUnitVectors(V(0, 1, 0), p)), 0xb8a878)), drehe([[0.42, -3.66], [0.16, -3.34], [0.14, -3.12], [0.7, -2.86]], 12, 0x24b39c)); b.matt(t(rohrform([[0, -3.4, 0], [0.25, -3.75, 0.1], [-0.15, -4.15, 0.1], [0.2, -4.6, 0], [0.1, -4.9, 0]], 0.035, 14, 4), 0xffffff));
     // Der Berg hängt über dem Loch, aus dem er kommt
     b.matt(stelle([t(scheibe(0.78, 14), 0x4a3050, [0, 0.03, 0], [-PI / 2, 0, 0]), ring(0.8, 0.09, 0xa06c48, [0, 0.02, 0], [PI / 2, 0, 0], 14, 4)], -50, 26, 0.95, 0, 1));
     steht(w, c => c.dreht(d => { berg(d); traube(d, [0, 1.42, 0], [[-0.6, 2.2, 0.05, 0.36, BUNT[0]], [0.6, 2.16, 0.02, 0.35, BUNT[1]], [0.0, 2.48, -0.1, 0.4, BUNT[2]], [-0.3, 2.02, 0.42, 0.29, BUNT[4]], [0.32, 2.0, 0.4, 0.28, BUNT[3]]]); }, [0, 0.8, 0], (o, T) => { o.position.y = 0.8 + Math.sin(T * 1.3) * 0.12; o.rotation.z = Math.sin(T * 0.9) * 0.06; }), -53, 28, 0.88, 0, 0.42, 0.25, 0.8);
@@ -112,7 +112,7 @@ export const WELTEN = {
     }, -38, -8, 0.95, 0, 0.42, 0.15, 0.2);
     [[-60, -31, 0.95, BUNT[3]], [-26, -45, 0.85, BUNT[2]], [27, -42, 0.95, BUNT[4]], [62, -30, 0.95, BUNT[0]]].forEach(([l, br, g, f], i) => steht(w, c => ballonblume(c, f, i), l, br, g, 0, 0.42, 0, 0.3));
     steigt(b, 5, [0.3, 1.6, 2.4], (c, i) => ballon(c, BUNT[(i * 2 + 1) % 7], [0, 0, 0], 0.15, 7), 3.0, 0.14, 1.6);
-    w.luft = [0xc8fff0, 0.95];
+    w.luft = [0xa8d8cc, 0.9];
   },
 };
 
@@ -170,7 +170,7 @@ export const FUNDE = {
   // Hält den kleinen Ballon für den Grund
   'Schwebender Stein': passt(0.86, -0.08, b => {
     b.dreht(c => {
-      c.matt(bewege([brocken(0.46, 0x8d94c0, 3)], [0, -0.12, 0], [0, 0, 0], 1)); c.matt([-1, 1].map(q => t(new THREE.TorusGeometry(0.075, 0.022, 4, 8, PI), NACHT, [q * 0.17, -0.06, 0.455], [0, q * 0.25, 0])), laecheln(0.1, -0.2, 0.475), [-1, 1].map(q => t(scheibe(0.055, 7), 0xffa0b8, [q * 0.31, -0.17, 0.42], [0, q * 0.5, 0])), stab([0, 0.2, 0], [0.06, 0.52, 0.02], 0.014, 0xffffff, 4), t(Kugel(0.05, 0), 0xffffff, [0, 0.21, 0.02]));
+      c.matt(bewege([brocken(0.46, 0x8d94c0, 3)], [0, -0.12, 0], [0, 0, 0], 1)); c.matt([-1, 1].map(q => t(new THREE.TorusGeometry(0.075, 0.022, 4, 8, PI), NACHT, [q * 0.17, -0.06, 0.455], [0, q * 0.25, 0])), laecheln(0.1, -0.2, 0.475), stab([0, 0.2, 0], [0.06, 0.52, 0.02], 0.014, 0xffffff, 4), t(Kugel(0.05, 0), 0xffffff, [0, 0.21, 0.02]));
       c.dreht(d => ballon(d, 0xff4f6e, [0, 0.23, 0], 0.17, 9), [0.06, 0.52, 0.02], (o, T) => { o.rotation.z = Math.sin(T * 2.2) * 0.22; });
     }, [0, 0.06, 0], (o, T) => { o.position.y = 0.06 + Math.sin(T * 1.7) * 0.09; o.rotation.z = Math.sin(T * 1.1) * 0.07; });
     b.matt(t(Rohr(0.62, 0.7, 0.08, 12), 0x5f659c, [0, -0.78, 0]), t(scheibe(0.44, 12), 0x3f4478, [0, -0.735, 0], [-PI / 2, 0, 0], [1.1, 0.9, 1])); for (const i of [0, 1, 2]) b.dreht(c => c.matt(brocken(0.075, 0xa9b0d8, i + 5)), [0, 0, 0], (o, T) => { const a = T * 0.8 + i * 2.094; o.position.set(Math.cos(a) * 0.62, -0.44 + Math.sin(T * 1.9 + i) * 0.06, Math.sin(a) * 0.4); o.rotation.set(T, T * 0.7, 0); });

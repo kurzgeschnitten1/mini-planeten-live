@@ -1,6 +1,7 @@
 // Ein Planet zum Drehen, für die Webseite: eine Leinwand, ein Planet, ziehen mit Finger oder Maus. Dreht sich langsam von allein weiter
 // und rechnet nur, solange man ihn sieht. Der Himmel dahinter kommt von der Seite, die Leinwand ist durchsichtig.
 import { THREE, V } from './bausteine.js';
+import { filmton } from './film.js';
 import { lampen } from './grundlagen.js';
 import { AN } from './bausatz.js';
 import { Planet, planetenvorrat, vorbauen } from './planet.js';
@@ -15,7 +16,7 @@ export { ordne };
 export class Schau {
   // schild(ort, dahinter): bekommt bei jedem Bild, wo der gewählte Bau auf der Leinwand steht (in Bildpunkten der Seite), oder null
   constructor(leinwand, { ruhig = false, schild = () => {} } = {}) {
-    this.c = leinwand; this.ruhig = ruhig; this.schild = schild; const r = this.r = new THREE.WebGLRenderer({ canvas: leinwand, antialias: true, alpha: true }); r.setClearColor(0, 0); r.shadowMap.enabled = true; r.shadowMap.type = THREE.PCFShadowMap; r.toneMapping = THREE.NeutralToneMapping; r.toneMappingExposure = 1.04;
+    this.c = leinwand; this.ruhig = ruhig; this.schild = schild; const r = this.r = new THREE.WebGLRenderer({ canvas: leinwand, antialias: true, alpha: true }); r.setClearColor(0, 0); r.shadowMap.enabled = true; r.shadowMap.type = THREE.PCFShadowMap; filmton(r);
     this.s = new THREE.Scene(); lampen(this.s, 7.5); this.lichter = this.s.children.slice(0, 3); this.tag = this.zielTag = 1; this.k = new THREE.PerspectiveCamera(30, 1, 1, 90); this.teller = new THREE.Group(); this.s.add(this.teller);
     this.gier = -18; this.nick = GRUND; this.schwung = 0; this.zielGier = null; this.zielNick = GRUND; this.kipp = this.zielKipp = 0; this.T = AN; this.da = 0; this.p = null; this.wahl = null; this.weit = 1; this.punkte = Math.min(2, globalThis.devicePixelRatio || 1); this.langsam = 0; this.sicht = true; this.auftrag = 0; this.mass = { r: 4.4, hoch: 4.4, mitte: 0.7 }; this.fern = null; this.mitte = 0.7;
     this.greife(); this.messe(); new ResizeObserver(() => this.messe()).observe(leinwand); new IntersectionObserver(l => { this.sicht = l.at(-1).isIntersecting; if (this.sicht) this.los(); }).observe(leinwand); this.los();

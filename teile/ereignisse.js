@@ -17,7 +17,7 @@ import { Blick, BUNTHELL, BUNTMATT, FEUER, NULL, Namen, Strahlen, WORT, chatwort
 import { alienAuftakt, alienFinale, alienSammeln } from './alienangriff.js';
 import { rennAuftakt, rennFinale, rennSammeln } from './rennen.js';
 import { sturmAuftakt, sturmFinale, sturmSammeln, walAuftakt, walFinale, walSammeln, wrackAuftakt, wrackFinale, wrackSammeln } from './neueereignisse.js';
-import { Herde, andenken, grosserBrocken, huhnrakete, komet, marktstand, medaille, meteor, modell, publikum, rampe, schwindel, sternchen, traumstern, treppchen, zugraketen } from './ereignisdinge.js';
+import { Herde, WIE, andenken, grosserBrocken, huhnrakete, komet, marktstand, medaille, meteor, modell, publikum, rampe, schwindel, sternchen, traumstern, treppchen, zugraketen } from './ereignisdinge.js';
 
 export { reihenfolge };
 export const EHRUNG = [12.8, 7.4, 3.6, 1.7, 1.2];                                    // Sekunde, in der Platz 1, 2, 3, 4, 5 bekannt wird
@@ -96,7 +96,7 @@ function* sternschnuppenFinale(m, w) {
   const wer = new Map(leute.map(q => [q.e.nr, q])), liste = reihenfolge(E.dabei, 1.3, ENDE - 2.4, { weit: 1.5 }).map((s, i) => ({ ...s, i })), linie = F.l.map(() => 0), fuelle = Math.max(0, EP - liste.length), FLUG = 1.05, p = V(0, 0, 0), a = V(0, 0, 0), z = new THREE.Quaternion();
   const ort = (i, k, aus) => { const [x, y] = platz(i); return B.punkt(MITTE[0] + x * HALB[0] * k, MITTE[1] - y * HALB[1] * k, tief, aus); }, dazu = s => { const [x, y] = platz(s.i); namen.rein(s.q, MITTE[0] + x * HALB[0], MITTE[1] - y * HALB[1] - 42, s.ab + FLUG - 0.15, klemm((ENDE - 3) / Math.max(1, liste.length) * 4, 1.3, 2.3)); }; liste.forEach(dazu);
   // Leuchtende Fläche des Sternbilds
-  const form = new THREE.Shape(F.p.slice(0, F.f).map(([x, y]) => new THREE.Vector2(x, y))), flaeche = eigen(new THREE.Mesh(new THREE.ShapeGeometry(form), new THREE.MeshBasicMaterial({ color: 0x5a7cff, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide }))); flaeche.quaternion.copy(B.dreh); flaeche.position.copy(B.punkt(...MITTE, tief + 0.6)); g.add(flaeche);
+  const form = new THREE.Shape(F.p.slice(0, F.f).map(([x, y]) => new THREE.Vector2(x, y))), flaeche = eigen(new THREE.Mesh(new THREE.ShapeGeometry(form), new THREE.MeshBasicMaterial({ color: 0x5a7cff, transparent: true, opacity: 0, toneMapped: false, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide }))); flaeche.quaternion.copy(B.dreh); flaeche.position.copy(B.punkt(...MITTE, tief + 0.6)); g.add(flaeche);
   const toene = partitur([[0.3, 'fund', { staerke: 0.3 }], ...(E.geschafft ? [[ENDE, 'zeitalter', { staerke: 0.9 }], [ENDE + 1.6, 'kristall'], [ENDE + 2.3, 'kristall']] : [[ENDE, 'gabe_nett', { staerke: 0.7 }]])]); let da = false;
   return { g, wo: 0, himmel: NACHTBLAU, akte: [[0.2, 'staunen'], [ENDE, E.geschafft ? 'feier' : 'freude']], mit(q) { if (w.T > ENDE - 1.6) return; if (liste.length >= 60 && (uebernimmt(liste, namen, q, w.T) || liste.length >= MAX)) return; const s = { q: { nr: q.nr, name: q.name, vip: q.vip }, ab: dazwischen(liste, w.T + 0.1, ENDE - 1.2), i: liste.length }; liste.push(s); dazu(s); }, schritt(T, dt) {
     toene(T); w.dunkel(0.55); strahlen.leer(); B.kamera(w, T); const nach = T - ENDE, k = E.geschafft ? 1 + 0.05 * plopp(nach / 0.6) * (nach > 0 ? 1 : 0) : misch(1, 0.66, weich(-0.2, 0.9, nach)), hell = nach > 0 ? 1 : 0; let n = 0; const steht = Array(EP).fill(0);
@@ -115,7 +115,7 @@ function* sternschnuppenFinale(m, w) {
 }
 
 // ---------- Komet ----------
-const EISHIMMEL = [0x0c1a58, 0x2b57c8, 0x8fe0ff, 0.55, 0.85], ZUGFARBEN = [0xff4fb0, 0xffc928, 0xff7a2f, 0x7bff9a, 0x9b7bff, 0xff5a5a], EISFUNKEN = [0xffffff, 0xbdf3ff, 0x7fdcff];
+const EISHIMMEL = [0x0c1a58, 0x2b57c8, 0x8fe0ff, 0.55, 0.85], ZUGFARBEN = [0x4a86a8, 0xc89a48, 0xb8683c, 0x6a9a70, 0x7a6ea8, 0xb04a3c], EISFUNKEN = [0xffffff, 0xbdf3ff, 0x7fdcff];
 const glitzer = (w, p, dt, viel = 40) => { if (Math.random() < dt * viel) w.fx.wirf(p, V(wuerfel(-1.2, 1.2), wuerfel(-1.2, 1.2), 0), { farbe: wahl(EISFUNKEN), leben: wuerfel(0.6, 1.2), gross: wuerfel(0.25, 0.5), fall: 0.3 }); };
 function* kometAuftakt(m, w) {
   const g = new THREE.Group(), B = new Blick(), leute = yield* zuschauer(m, g, B), k = komet(), wort = chatwort(g, B, m.ereignis.wort), p = V(0, 0, 0); g.add(k.g); yield;
@@ -335,13 +335,13 @@ function* fernrohrFinale(m, w) {
 const BUEHNE = [0x120a3e, 0x4a2a9e, 0xb07cff, 0.4, 0.85];
 function* siegerehrung(m, w) {
   const g = new THREE.Group(), B = new Blick(), E = m.ereignis, HOCHS = [3.5, 2.2, 1.3], podest = treppchen(HOCHS), t = new THREE.Group(), p = V(0, 0, 0), sieger = []; t.add(podest); g.add(t); yield; const tief = B.weit, S = B.mass(1), FUSS = 1405, MASS = 0.94;
-  const ziffer = [1, 2, 3].map((n, i) => { const s = schrift3d(String(n), { hoch: 1.25, tief: 0.14, schichten: 4, oben: '#8a4be0', unten: '#4a1f96' }); s.position.set([0, -4, 4][i], HOCHS[i] * 0.5 + 0.1, 1.66); t.add(s); return s; }), frage = [0, 1, 2].map(i => { const s = schrift3d('?', { hoch: 1.7, tief: 0.4 }), q = new THREE.Group(); q.add(s); g.add(q); return q; });
+  const ziffer = [1, 2, 3].map((n, i) => { const s = schrift3d(String(n), { hoch: 1.25, tief: 0.14, schichten: 4, oben: '#ffe9c4', unten: '#8a5420' }); s.position.set([0, -4, 4][i], HOCHS[i] * 0.5 + 0.1, 1.66); t.add(s); return s; }), frage = [0, 1, 2].map(i => { const s = schrift3d('?', { hoch: 1.7, tief: 0.4 }), q = new THREE.Group(); q.add(s); g.add(q); return q; });
   for (const [i, e] of m.stationen.slice(0, 3).entries()) { yield* vorbauen(e.bild); const q = new Planet(e.bild, { still: true, eng: true }); q.schritt(AN); const med = medaille(i); med.traverse(o => { o.castShadow = false; }); g.add(q.g, med);          // Ihr Schatten läge wie ein Fleck auf dem Treppchen
     sieger.push({ e, p: q, med, wert: E.plaetze[i], s: [0.54, 0.43, 0.42][i] * gruppenmass(e.bild), ab: EHRUNG[i] }); yield; }
   // Goldener Schein hinter dem ersten Platz, sonst geht ein dunkler Planet vor der dunklen Bühne unter
   const schein = eigen(hof(4.3, 0xffc21f, true)); schein.stark(0); g.add(schein);
   // Zwei Scheinwerfer
-  const licht = [0xfff0b8, 0xffb8ec].map((f, i) => { const geo = new THREE.CylinderGeometry(0.12, 2.1, 15, 20, 8, true); geo.translate(0, -7.5, 0); const y = geo.attributes.position, c = new Float32Array(y.count * 3); for (let j = 0; j < y.count; j++) c.fill((1 + y.getY(j) / 15) ** 1.6, j * 3, j * 3 + 3); geo.setAttribute('color', new THREE.BufferAttribute(c, 3)); const o = eigen(new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ color: f, vertexColors: true, transparent: true, opacity: 0.1, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide }))); o.position.copy(B.punkt(i ? 1010 : 70, 560, tief + 4)); o.renderOrder = 3; g.add(o); return o; });
+  const licht = [0xfff0b8, 0xffb8ec].map((f, i) => { const geo = new THREE.CylinderGeometry(0.12, 2.1, 15, 20, 8, true); geo.translate(0, -7.5, 0); const y = geo.attributes.position, c = new Float32Array(y.count * 3); for (let j = 0; j < y.count; j++) c.fill((1 + y.getY(j) / 15) ** 1.6, j * 3, j * 3 + 3); geo.setAttribute('color', new THREE.BufferAttribute(c, 3)); const o = eigen(new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ color: f, vertexColors: true, transparent: true, opacity: 0.1, toneMapped: false, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide }))); o.position.copy(B.punkt(i ? 1010 : 70, 560, tief + 4)); o.renderOrder = 3; g.add(o); return o; });
   const toene = partitur([[0.6, 'tafel'], [EHRUNG[2], 'gabe_nett', { staerke: 0.8 }], [EHRUNG[1], 'gabe_nett', { staerke: 0.9, tempo: 1.12 }], [EHRUNG[0] - 2.5, 'spannung'], [EHRUNG[0], 'fanfare'], [EHRUNG[0] + 0.05, 'knall1', { staerke: 0.6 }], [EHRUNG[0] + 0.9, 'knall3', { staerke: 0.5 }], [EHRUNG[0] + 1.6, 'kristall']]), ort = V(0, 0, 0), nah = new Blick(), da = [], q3 = new THREE.Quaternion(), volk = publikum(REIHEN.length, BUNTMATT), volkDreh = REIHEN.map(() => new THREE.Quaternion()); g.add(volk.g);
   return { g, wo: 0, himmel: BUEHNE, akte: [[0.6, 'staunen'], [EHRUNG[2], 'freude'], [EHRUNG[1], 'freude'], [EHRUNG[0], 'feier']], schritt(T, dt) {
     toene(T); const u = weich(0, 0.9, T); lege(t, B, 540, misch(1900, FUSS, u), tief, 73.8 * MASS, p); const E0 = EHRUNG[0], fein = weich(E0 - 1.4, E0 + 0.6, T);
@@ -365,4 +365,4 @@ export const EREIGNISSE = {
   Sonnensturm: { auftakt: sturmAuftakt, sammeln: sturmSammeln, finale: sturmFinale }, Schatzschiff: { auftakt: wrackAuftakt, sammeln: wrackSammeln, finale: wrackFinale }, Weltraumwal: { auftakt: walAuftakt, sammeln: walSammeln, finale: walFinale },
   'Händler': { auftakt: haendlerAuftakt }, Huhnstart: { auftakt: huhnstartAuftakt, finale: huhnstartFinale }, Siegerehrung: { auftakt: siegerehrung, finale: siegerehrung }, Fernrohr: { bau: fernrohrBau, finale: fernrohrFinale },
 };
-export function* ereignis(m, w) { const f = EREIGNISSE[m.was]?.[m.teil]; if (!f) throw new Error(`Für ${m.was} (${m.teil}) gibt es noch kein Bild`); return yield* f(m, w); }
+export function* ereignis(m, w) { const f = EREIGNISSE[m.was]?.[m.teil]; if (!f) throw new Error(`Für ${m.was} (${m.teil}) gibt es noch kein Bild`); WIE.folge = m.ereignis.folge ?? 0; return yield* f(m, w); }

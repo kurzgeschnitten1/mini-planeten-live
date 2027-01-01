@@ -5,13 +5,13 @@ import { kasten } from '../grundlagen.js';
 import { AN } from '../bausatz.js';
 import { klemm, misch, weich } from '../huhn.js';
 import { punkt, wicht, mitHut, zylinder } from '../figuren.js';
-import { ROT, GELB, WEISS, ORANGE, DUNKEL, BLAU, TUERKIS, ROSA, LILA, CREME, AUGE, kreis, reihe, offen, tuete, ball, scheibe, kappe, stab, augen, richte, hang, huegel, band, stell, bahnlage, aufBahn, kreise, wort } from './hilfe.js';
+import { ROT, GELB, WEISS, ORANGE, DUNKEL, BLAU, TUERKIS, ROSA, LILA, CREME, AUGE, kreis, reihe, offen, tuete, ball, scheibe, kappe, stab, augen, richte, hang, huegel, band, stell, bahnlage, aufBahn, kreise, lichtfinger, wort } from './hilfe.js';
 
 const SCHEIN = 0xffe27a, GLAS = 0x9fe4ff;
 const pingpong = u => { const k = ((u % 1) + 1) % 1; return k < 0.5 ? weich(0.06, 0.44, k) : 1 - weich(0.56, 0.94, k); };
 
 // ---------- Wohnturm ----------
-const ETAGE = [0xff7f5c, 0xffc24a, 0x35b7a4, 0xff8fb8, 0x6f8cff];
+const ETAGE = [0xb4684c, 0xc0a06a, 0x5f8680, 0x94727c, 0x6a7ca4];
 const haeuschen = (w, d) => [t(Kiste(0.34, 0.24, 0.3, 0.03), w, [0, 0.12, 0]), t(Kegel(0.31, 0.24, 4), d, [0, 0.35, 0], [0, PI / 4, 0]), t(kasten(0.08, 0.14, 0.02), 0x7a4a2b, [0, 0.08, 0.155]), t(kasten(0.05, 0.14, 0.05), 0xd9d3e6, [0.1, 0.4, -0.04])];
 export const Wohnturm = richte(-14, (b, s) => {
   const hoch = s >= 7, dreh = s >= 8, muetze = s >= 10, B = 0.62, n = s === 1 ? 2 : hoch ? 10 : 5, e = s === 1 ? 0.27 : hoch ? 0.158 : 0.19, y0 = 0.12, H = y0 + n * e, win = i => dreh ? i * PI / 18 : 0, R = dreh ? 0.55 : 0.49;
@@ -33,26 +33,22 @@ export const Wohnturm = richte(-14, (b, s) => {
   // 3 Rutsche vom Dach: einmal außen herum, vorne kommt man an
   if (s >= 3) {
     const bahn = u => { const a = 1.02 - u * 5.3; return [Math.cos(a) * (R + 0.02), misch(H + 0.02, 0.13, u), Math.sin(a) * (R + 0.02)]; }; b.matt(t(Schlauch(Array.from({ length: 20 }, (_, i) => bahn(i / 19)), 0.07, 38), s >= 8 ? 0xff5d8a : 0xffc928), t(Rohr(0.17, 0.19, 0.09, 9), 0x3f8cff, [bahn(1)[0] + 0.12, 0.1, bahn(1)[2] + 0.03]));
-    b.dreht(c => c.matt(bewege(punkt(0xffe06a), [0, 0.05, 0], [0, 0, 0], 0.19)), bahn(0), (o, T) => { const u = klemm((T * 0.26) % 1 * 1.15 - 0.1), p = bahn(u ** 1.4); o.position.set(...p); o.rotation.y = -(1.02 - u ** 1.4 * 5.3) + PI; });
+    b.dreht(c => c.matt(bewege(punkt(0xe9edf5), [0, 0.05, 0], [0, 0, 0], 0.19)), bahn(0), (o, T) => { const u = klemm((T * 0.26) % 1 * 1.15 - 0.1), p = bahn(u ** 1.4); o.position.set(...p); o.rotation.y = -(1.02 - u ** 1.4 * 5.3) + PI; });
   }
   // 5 Gläserner Aufzug vorne rechts
   if (s >= 5) {
     const [x, w] = muetze ? [0.45, 0.38] : [0.2, dreh ? 0.53 : B / 2 + 0.12]; b.glas(t(offen(0.11, 0.11, H - 0.08, 10), GLAS, [x, H / 2 + 0.05, w])); b.matt(t(Rohr(0.13, 0.13, 0.05, 10), WEISS, [x, H + 0.03, w]), t(Rohr(0.14, 0.14, 0.08, 10), WEISS, [x, 0.1, w]), ...[-0.11, 0.11].map(q => t(kasten(0.02, H - 0.08, 0.02), WEISS, [x + q, H / 2 + 0.05, w])));
     b.dreht(c => { c.licht(t(Rohr(0.085, 0.085, 0.16, 9), ORANGE)); c.matt(t(Rohr(0.092, 0.092, 0.03, 9), DUNKEL, [0, 0.09, 0])); }, [x, 0.24, w], (o, T) => { o.position.y = 0.24 + (H - 0.42) * pingpong(T * 0.13); });
   }
-  // 6 Haus auf dem Haus. Später trägt der Turm eine Mütze, dann zieht es auf die Wolke um
+  // 6 Haus auf dem Haus. Später steht dort der gläserne Saal, dann zieht es auf die Wolke um
   if (s >= 6 && !muetze) { b.matt(bewege(haeuschen(0xfff1d8, 0x3f8cff), [-0.06, H, -0.02], [0, 0, 0], 1.15)); b.licht(bewege([-1, 1].map(q => t(kasten(0.07, 0.07, 0.02), SCHEIN, [q * 0.11, 0.14, 0.153])), [-0.06, H, -0.02], [0, 0, 0], 1.15)); }
   // 9 Wolke ums Dach
   if (s >= 9) b.dreht(c => { c.matt(kreis(9, 0.68, (x, w, a, i) => t(ball([0.23, 0.17, 0.2][i % 3], 8, 5), 0xffffff, [x, [0, 0.05, -0.03][i % 3], w], [0, a, 0], [1.15, 0.72, 1.15]))); if (muetze) { c.matt(bewege(haeuschen(0xfff1d8, 0x3f8cff), [0.72, 0.1, 0.12], [0, 0.4, 0], 1.0)); c.licht(bewege([t(kasten(0.07, 0.07, 0.02), SCHEIN, [0.1, 0.14, 0.153])], [0.72, 0.1, 0.12], [0, 0.4, 0], 1.0)); } }, [0, H - (muetze ? 0.52 : 0.12), 0], (o, T) => { o.rotation.y = muetze ? Math.sin(T * 0.4) * 0.5 : T * 0.25; o.position.y = H - (muetze ? 0.52 : 0.12) + Math.sin(T * 1.1) * 0.03; });
-  // 10 Turm mit Schlafmütze: Oben sitzt ein Kopf, der schläft
+  // 10 Turm mit Leuchtfeuer: gläserner Saal über den Wolken, darüber ein Mast, und zwei Lichtfinger ziehen ihre Kreise
   if (muetze) {
-    b.dreht(c => {
-      c.matt(t(Kiste(0.74, 0.56, 0.7, 0.14), 0xffdba6, [0, 0.26, 0]), ...[-1, 1].flatMap(q => [t(new THREE.TorusGeometry(0.085, 0.02, 4, 8, PI), AUGE, [q * 0.17, 0.3, 0.36], [0, 0, PI]), t(scheibe(0.06, 8), 0xff9fb0, [q * 0.27, 0.17, 0.356])]), t(ball(0.055, 7, 4), 0x7a2f4b, [0.02, 0.13, 0.34], [0, 0, 0], [1, 1.15, 0.5]));
-      c.matt(t(Reif(0.38, 0.09, 14), 0xffffff, [0, 0.55, 0], [PI / 2, 0, 0]));
-      const P = [[0, 0.52, 0], [0.03, 0.78, 0], [0.16, 0.98, 0.02], [0.36, 1.05, 0.05], [0.54, 0.94, 0.09]], D = [0.4, 0.33, 0.24, 0.15, 0.07]; for (let i = 0; i < 4; i++) c.matt(stab(P[i], P[i + 1], D[i], i % 2 ? 0x8fb4ff : 0x3f5fe0, 10, D[i + 1]));
-      c.dreht(k => k.matt(t(ball(0.12, 8, 5), 0xffffff, [0.03, -0.12, 0])), P[4], (o, T) => { o.rotation.z = Math.sin(T * 1.3) * 0.35; });
-    }, [0, H - 0.5, 0], (o, T) => { o.rotation.set(Math.sin(T * 0.9) * 0.05, 0, Math.sin(T * 0.7) * 0.06); o.scale.y = 1 + Math.sin(T * 1.8) * 0.025; });
-    for (const i of [0, 1, 2]) b.dreht(c => c.licht(wort('Z', 0.22, 0xffffff, 0.24, 0.04)), [-0.3, H + 0.3, 0.3], (o, T) => { const u = (T * 0.22 + i / 3) % 1; o.position.set(-0.35 - u * 0.4 + Math.sin(u * 9) * 0.05, H + 0.15 + u * 0.85, 0.3); o.scale.setScalar(Math.max(0.001, (0.5 + u) * Math.min(1, u * 8, (1 - u) * 5))); o.rotation.z = Math.sin(u * 7) * 0.2; });
+    const u = H - 0.48; b.matt(t(Kiste(0.76, 0.07, 0.72, 0.03), 0x5a6472, [0, u, 0]), t(Kiste(0.66, 0.06, 0.62, 0.03), 0xb4becc, [0, u + 0.42, 0]), [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([x, w]) => stab([x * 0.3, u, w * 0.28], [x * 0.27, u + 0.42, w * 0.25], 0.022, 0xb4becc, 5)), t(Kiste(0.4, 0.12, 0.38, 0.03), 0x5a6472, [0, u + 0.51, 0]), t(Rohr(0.1, 0.15, 0.14, 10), 0xa9743c, [0, u + 0.64, 0]), stab([0, u + 0.7, 0], [0, u + 1.24, 0], 0.03, 0xb4becc, 6, 0.01), [0.86, 0.98].map((y, i) => t(Reif(0.07 - i * 0.02, 0.01, 12), 0xa9743c, [0, u + y, 0], [PI / 2, 0, 0])));
+    b.glas(t(kasten(0.54, 0.36, 0.5), GLAS, [0, u + 0.22, 0])); b.licht(kreis(6, 0.16, (x, w) => t(ball(0.026, 6, 4), 0xffdca0, [x, u + 0.34, w])), t(kasten(0.44, 0.012, 0.4), 0xffc98a, [0, u + 0.045, 0]), t(ball(0.022, 6, 4), 0xff5a48, [0, u + 1.25, 0]));
+    b.dreht(c => { c.licht(t(ball(0.075, 9, 6), 0xffe6bf)); c.schein(lichtfinger(1.5, 0.05, 0.2, 0xffd9a0), lichtfinger(1.5, 0.05, 0.2, 0xffd9a0).rotateY(PI)); }, [0, u + 0.77, 0], (o, T) => { o.rotation.set(0.06, T * 0.8, 0); });
   }
 });
 
@@ -78,7 +74,7 @@ export const Kino = richte(3, (b, s) => {
   // 2 Dreißig Klappstühle, in der Mitte bleibt ein Gang
   if (s >= 2) {
     const l = [], da = []; for (let r = 0; r < 5; r++) for (const q of [-1, 1]) for (let k = 0; k < 3; k++) { const x = q * (0.17 + k * 0.165), w = -0.16 + r * 0.17 + k * 0.012; l.push(...stell(klappstuhl, [x, w], -q * k * 0.05)); if ((r * 3 + k * 2 + (q > 0 ? 1 : 0)) % 3 === 0) da.push([x, w, r + k]); }
-    b.matt(l); for (const g of [0, 1]) b.dreht(c => c.matt(da.filter((_, i) => i % 2 === g).map(([x, w, i]) => stell(punkt([0xffe06a, 0xffffff, 0xffa9cf, 0x9fe8c0, 0xa9c8ff][i % 5]), [x, w], PI, 0, 0.17, 0.08))), [0, 0, 0], (o, T) => { o.position.y = Math.max(0, Math.sin(T * 2.6 + g * 2)) * 0.025; });
+    b.matt(l); for (const g of [0, 1]) b.dreht(c => c.matt(da.filter((_, i) => i % 2 === g).map(([x, w, i]) => stell(punkt([0xe9edf5, 0xffffff, 0xffa9cf, 0x9fe8c0, 0xa9c8ff][i % 5]), [x, w], PI, 0, 0.17, 0.08))), [0, 0, 0], (o, T) => { o.position.y = Math.max(0, Math.sin(T * 2.6 + g * 2)) * 0.025; });
   }
   // 3 Filmprojektor links vorne auf drei Beinen, seine Strahlen gehen bis in die Ecken der Leinwand
   if (s >= 3) {
@@ -99,7 +95,7 @@ export const Kino = richte(3, (b, s) => {
   // 7 Roter Teppich mit goldenen Pfosten, zwei feine Gäste kommen an
   if (s >= 7) {
     b.matt(reihe(7, i => { const w = -0.1 + i * 0.19; return t(kasten(0.22, 0.02, 0.2), 0xff3358, [0, hang(0, w) + 0.012, w], [Math.atan(w * 2 / 5.5), 0, 0]); }), [0.7, 1.0].flatMap(w => [-1, 1].map(q => stab([q * 0.2, hang(0.2, w) - 0.03, w], [q * 0.2, hang(0.2, w) + 0.2, w], 0.022, GELB, 5))), [-1, 1].map(q => t(new THREE.TubeGeometry(new THREE.QuadraticBezierCurve3(new THREE.Vector3(q * 0.2, 0.22, 0.7), new THREE.Vector3(q * 0.2, 0.04, 0.85), new THREE.Vector3(q * 0.2, 0.14, 1.0)), 5, 0.018, 4), ROT)));
-    b.dreht(c => c.matt(bewege(mitHut(0xffe06a, zylinder()), [-0.08, 0, 0], [0, PI, 0], 0.14), bewege(wicht(0xffa9cf), [0.08, 0, 0.03], [0, PI, 0], 0.135)), [0, 0, 0.8], (o, T) => { const u = (T * 0.09) % 1, w = 1.05 - u * 0.8; o.position.set(0, hang(0, w) + 0.02 + Math.abs(Math.sin(T * 6)) * 0.015, w); o.scale.setScalar(Math.max(0.001, Math.min(1, u * 8, (1 - u) * 8))); });
+    b.dreht(c => c.matt(bewege(mitHut(0xe9edf5, zylinder()), [-0.08, 0, 0], [0, PI, 0], 0.14), bewege(wicht(0xffa9cf), [0.08, 0, 0.03], [0, PI, 0], 0.135)), [0, 0, 0.8], (o, T) => { const u = (T * 0.09) % 1, w = 1.05 - u * 0.8; o.position.set(0, hang(0, w) + 0.02 + Math.abs(Math.sin(T * 6)) * 0.015, w); o.scale.setScalar(Math.max(0.001, Math.min(1, u * 8, (1 - u) * 8))); });
   }
   // 8 Popcorntüte als Turm, rechts hinten: Oben hüpft das Popcorn
   if (s >= 8) {
@@ -107,7 +103,7 @@ export const Kino = richte(3, (b, s) => {
     b.licht([0.55, 0.85, 1.15].map((y, i) => t(kasten(0.1, 0.11, 0.02), SCHEIN, [x + [0.02, -0.05, 0.05][i], y, w + 0.215 + i * 0.022]))); b.dreht(c => c.matt(reihe(5, i => bewege([korn(0.075)], [Math.cos(i * 2.4) * 0.14, Math.sin(i * 1.7) * 0.06, Math.sin(i * 2.4) * 0.14]))), [x, h + 0.3, w], (o, T) => { o.position.y = h + 0.22 + Math.abs(Math.sin(T * 3.1)) * 0.3; o.rotation.y = T; });
   }
   // 9 Kinosessel heben ab
-  if (s >= 9) for (let i = 0; i < 5; i++) b.dreht(c => { c.matt(bewege([...klappstuhl, ...bewege(punkt([0xffe06a, 0xffffff, 0xffa9cf, 0x9fe8c0, 0xa9c8ff][i]), [0, 0.09, 0], [0, PI, 0], 0.17)], [0, 0, 0], [0, 0, 0], 1.55)); c.licht(t(tuete(0.05, 0.2, 5), 0x7fe9ff, [0, -0.06, 0], [PI, 0, 0])); }, [0, 1.3, 0.3], (o, T) => { const a = T * 0.4 + i * 1.257; o.position.set(Math.cos(a) * 0.72, 0.95 + Math.sin(T * 1.2 + i * 2) * 0.1 + i * 0.05, 0.42 + Math.sin(a) * 0.42); o.rotation.set(0, Math.sin(a) * 0.4, Math.sin(T * 1.6 + i) * 0.12); });
+  if (s >= 9) for (let i = 0; i < 5; i++) b.dreht(c => { c.matt(bewege([...klappstuhl, ...bewege(punkt([0xe9edf5, 0xffffff, 0xffa9cf, 0x9fe8c0, 0xa9c8ff][i]), [0, 0.09, 0], [0, PI, 0], 0.17)], [0, 0, 0], [0, 0, 0], 1.55)); c.licht(t(tuete(0.05, 0.2, 5), 0x7fe9ff, [0, -0.06, 0], [PI, 0, 0])); }, [0, 1.3, 0.3], (o, T) => { const a = T * 0.4 + i * 1.257; o.position.set(Math.cos(a) * 0.72, 0.95 + Math.sin(T * 1.2 + i * 2) * 0.1 + i * 0.05, 0.42 + Math.sin(a) * 0.42); o.rotation.set(0, Math.sin(a) * 0.4, Math.sin(T * 1.6 + i) * 0.12); });
   // 10 Das Monster steigt aus der Leinwand
   if (s >= 10) b.dreht(c => {
     const F = 0x17b3a0, F2 = 0x0f8f86; c.matt(t(ball(0.4, 10, 6), m => m.y < -0.1 && m.z > 0 ? 0xc8f5dc : F, [0, 0, 0], [0, 0, 0], [1.12, 0.86, 1]), t(ball(0.27, 9, 5), m => m.y < -0.02 ? 0xc8f5dc : F, [0, -0.04, 0.3], [0, 0, 0], [1.25, 0.72, 0.9]), t(kappe(0.255, 1.2, 9, 1), 0x6b1733, [0, -0.13, 0.37], [0.35, 0, 0], [1.1, 0.42, 1]), [-0.13, -0.045, 0.045, 0.13].map(x => t(tuete(0.035, 0.08, 4), 0xffffff, [x, -0.065, 0.56 - Math.abs(x) * 0.4], [PI, 0, 0])), [-1, 1].flatMap(q => [t(ball(0.022, 5, 3), AUGE, [q * 0.06, 0.09, 0.53]), t(ball(0.13, 7, 4), F, [q * 0.2, 0.31, 0.16])]), augen(0.2, 0.33, 0.2, 0.125, 0.1, 8), [0, 1, 2].map(i => t(tuete(0.09 - i * 0.012, 0.24 - i * 0.03, 4), GELB, [0, 0.42 - i * 0.09, -0.02 - i * 0.16], [-0.3 - i * 0.4, 0, 0])), [[-0.3, 0.1, 0.22], [0.33, -0.02, 0.2], [0.27, 0.16, 0.16]].map(([x, y, w]) => t(ball(0.05, 5, 3), F2, [x, y, w])));
@@ -196,7 +192,7 @@ export const Flugtaxis = richte(SEITE, (b, s) => {
   if (s >= 10) {
     const lage = (o, T) => { const q = T - AN, a = -0.42 + q * tempo, r = 4.62 + Math.sin(T * 2.2) * 0.08; kreise(o, bahnlage(o, SEITE), a); o.position.set(r, 0, 0).applyQuaternion(o.quaternion); }, dreh = [0, 0, 0];
     b.kreist(c => c.dreht(e => {
-      e.matt(t(ball(0.34, 9, 6), m => m.x < -0.28 ? 0x2b2540 : 0xffffff, [0, 0, 0], [0, 0, 0.12], [1.5, 0.85, 0.85]), stab([0.36, 0.08, 0], [0.72, 0.36, 0], 0.13, 0xffffff, 7, 0.08), t(ball(0.15, 8, 5), 0xffffff, [0.8, 0.42, 0]), stab([0.9, 0.4, 0], [1.42, 0.26, 0], 0.06, ORANGE, 5, 0.012), ...[-1, 1].flatMap(q => [t(ball(0.032, 5, 3), AUGE, [0.87, 0.47, q * 0.115]), stab([-0.42, -0.05, q * 0.1], [-1.0, -0.12, q * 0.12], 0.03, ORANGE, 4)]), t(tuete(0.2, 0.34, 6), 0x7fc8ff, [1.36, -0.02, 0]), t(ball(0.2, 7, 4), 0x7fc8ff, [1.36, -0.26, 0]), ...bewege(wicht(0xffe06a, false), [1.36, -0.27, 0], [0, PI / 2, 0], 0.25), ...karo(0.5, 0.02, 0.292), t(kasten(0.22, 0.12, 0.14), GELB, [0, 0.33, 0])); e.licht(t(kasten(0.26, 0.1, 0.1), 0xffffff, [0, 0.43, 0]));
+      e.matt(t(ball(0.34, 9, 6), m => m.x < -0.28 ? 0x2b2540 : 0xffffff, [0, 0, 0], [0, 0, 0.12], [1.5, 0.85, 0.85]), stab([0.36, 0.08, 0], [0.72, 0.36, 0], 0.13, 0xffffff, 7, 0.08), t(ball(0.15, 8, 5), 0xffffff, [0.8, 0.42, 0]), stab([0.9, 0.4, 0], [1.42, 0.26, 0], 0.06, ORANGE, 5, 0.012), ...[-1, 1].flatMap(q => [t(ball(0.032, 5, 3), AUGE, [0.87, 0.47, q * 0.115]), stab([-0.42, -0.05, q * 0.1], [-1.0, -0.12, q * 0.12], 0.03, ORANGE, 4)]), t(tuete(0.2, 0.34, 6), 0x7fc8ff, [1.36, -0.02, 0]), t(ball(0.2, 7, 4), 0x7fc8ff, [1.36, -0.26, 0]), ...bewege(wicht(0xe9edf5, false), [1.36, -0.27, 0], [0, PI / 2, 0], 0.25), ...karo(0.5, 0.02, 0.292), t(kasten(0.22, 0.12, 0.14), GELB, [0, 0.33, 0])); e.licht(t(kasten(0.26, 0.1, 0.1), 0xffffff, [0, 0.43, 0]));
       for (const q of [-1, 1]) e.dreht(k => k.matt(t(kasten(0.5, 0.05, 0.55), 0xffffff, [0, 0, q * 0.3]), t(kasten(0.44, 0.05, 0.4), 0xffffff, [-0.04, 0, q * 0.74]), ...reihe(4, i => t(kasten(0.1, 0.045, 0.3), 0x2b2540, [-0.2 + i * 0.12, 0, q * 1.0]))), [0.02, 0.16, q * 0.18], (o, T) => { o.rotation.x = -q * (0.1 + Math.sin(T * 4.2) * 0.55); });
     }, dreh, o => { o.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(new THREE.Vector3(0, 1, 0), new THREE.Vector3(1, 0, 0), new THREE.Vector3(0, 0, -1))); }), lage);
   }

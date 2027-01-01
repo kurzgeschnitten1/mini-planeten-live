@@ -3,7 +3,7 @@
 import { THREE, V, PI, t, Kugel, Rohr, Kegel, Kiste, Reif, Dreh, bewege } from './bausteine.js';
 import { klemm, misch } from './huhn.js';
 import { mal, scheibe, stab } from './figuren.js';
-import { Herde, LEUCHTET, SCHEIN, lichtpunkt, modell } from './ereignisdinge.js';
+import { Herde, LEUCHTET, SCHEIN, lichtpunkt, modell, wie } from './ereignisdinge.js';
 import { los } from './zutaten.js';
 
 const einmal = new Map(), form = (k, bau) => { if (!einmal.has(k)) einmal.set(k, bau()); return einmal.get(k); }, GERADE = new THREE.Quaternion(), NULLORT = V(0, 0, 0);
@@ -14,22 +14,22 @@ const schein = (farbe, gross) => { const h = new Herde([[lichtpunkt(), SCHEIN, t
 const GLUT = [0xffc23a, 0xff9a1e, 0xff7414, 0xffdf70, 0xf2560f];
 // Sonne mit Halbmesser 1: brodelnde Haut, am Rand Bögen aus Glut. wut 0 bis 1: So weit schlagen sie aus
 export function sonne() {
-  const g = new THREE.Group(), haut = modell('sturmsonne', b => b.dreht(c => c.licht(t(Kugel(1, 3), m => GLUT[klemm(Math.floor(2.5 + 1.6 * Math.sin(m.x * 5 + m.y * 3) + 1.4 * Math.sin(m.z * 6 - m.y * 4.3)), 0, 4)]), mal(9, i => { const a = i * 2.4, y = -0.7 + i * 0.17, r = Math.sqrt(1 - y * y); return t(Kugel(0.1 + 0.06 * los(i), 0), 0xb8380a, [Math.cos(a) * r * 0.97, y * 0.97, Math.sin(a) * r * 0.97], [0, 0, 0], [1, 0.6, 1]); })), [0, 0, 0], (o, T) => { o.rotation.y = T * 0.16; })),
-    boegen = [0.35, 1.15, 1.75, 2.6, 3.3, 4.05, 4.7, 5.6].map((a, i) => { const o = modell('sonnenbogen:' + i % 3, b => b.licht(t(Reif(0.15 + 0.035 * (i % 3), 0.022 + 0.006 * (i % 3), 9, PI), i % 2 ? 0xff8a24 : 0xffb02e))); o.rotation.z = a - PI / 2; o.position.set(Math.cos(a) * 0.96, Math.sin(a) * 0.96, 0); o.a = i; return o; });
+  const g = new THREE.Group(), haut = modell('sturmsonne', b => b.dreht(c => c.plasma(t(Kugel(1, 4), m => GLUT[klemm(Math.floor(2.5 + 1.6 * Math.sin(m.x * 5 + m.y * 3) + 1.4 * Math.sin(m.z * 6 - m.y * 4.3)), 0, 4)])), [0, 0, 0], (o, T) => { o.rotation.y = T * 0.16; })),
+    boegen = [0.35, 1.15, 1.75, 2.6, 3.3, 4.05, 4.7, 5.6].map((a, i) => { const o = modell('sonnenbogen:' + i % 3, b => b.schein([1, 2.2, 3.6].map((d, k) => t(Reif(0.15 + 0.035 * (i % 3), (0.014 + 0.004 * (i % 3)) * d, 14, PI), [0xffe2a0, 0xff9a3a, 0xa83a10][k])))); o.rotation.z = a - PI / 2; o.position.set(Math.cos(a) * 0.96, Math.sin(a) * 0.96, 0); o.a = i; return o; });
   g.add(schein(0xff7a1e, 2.9), haut, ...boegen);
   return { g, stelle(T, wut = 0.3) { haut.schritt(T); haut.scale.setScalar(1 + 0.025 * wut * Math.sin(T * 9)); for (const o of boegen) { const u = Math.max(0, Math.sin(T * (0.9 + 0.13 * o.a) + o.a * 2.1)); o.scale.set(0.8 + 0.3 * u, 0.1 + u * (0.5 + 1.0 * wut), 1); } } };
 }
-const WELLE = [0xfff2b0, 0xffd04a, 0xff9a24, 0xff6418, 0xd63c16, 0x8f2418];
-// Eine Wand aus Glut, die von oben heranrollt: drei Reihen dicker Ballen, vorn fast weiß, hinten dunkelrot
+const WELLE = [0xffe0a0, 0xffb04a, 0xf08024, 0xc85018, 0x983014, 0x5c1a10], ACHSE = V(0, 0, 1);
+// Eine Wand aus glühendem Gas, die von oben heranrollt: weiche Wolken aus Licht, vorn fast weiß, hinten dunkelrot
 export class Feuerwelle {
-  constructor(je = 23, reihen = 4) { this.je = je; this.n = je * reihen; this.reihen = reihen; this.g = new THREE.Group(); this.h = new Herde([[form('glutballen', () => t(Kugel(1, 1), m => [0xffffff, 0xe6e6e6, 0xf3f3f3, 0xd6d6d6][Math.floor(los(m.x * 9 + m.y * 5 + m.z * 7) * 4)])), LEUCHTET, true]], this.n); this.s = new Herde([[lichtpunkt(), SCHEIN, true]], je); this.g.add(this.s.g, this.h.g); this.p = V(0, 0, 0); this.q = new THREE.Quaternion(); this.e = new THREE.Euler(); }
+  constructor(je = 23, reihen = 4) { this.je = je; this.n = je * reihen; this.reihen = reihen; this.g = new THREE.Group(); this.h = new Herde([[lichtpunkt(), SCHEIN, true]], this.n); this.s = new Herde([[lichtpunkt(), SCHEIN, true]], je); this.g.add(this.s.g, this.h.g); this.p = V(0, 0, 0); this.q = new THREE.Quaternion(); }
   // y: Bildzeile der Vorderkante in der Mitte, hoch: wie dick die Wand ist, stark: 0 weg, 1 voll da. bogen: So viel tiefer hängen die Seiten. loch(x): an dieser Stelle hält sie etwas auf (0 bis 1)
   stelle(B, T, y, { hoch = 150, stark = 1, tief = 32, bogen = 60, loch = null, gross = 1 } = {}) {
     this.g.visible = stark > 0.01; if (!this.g.visible) return; let n = 0;
     for (let r = this.reihen - 1; r >= 0; r--) for (let i = 0; i < this.je; i++) {
       const s = los(i * 3 + r * 41), x = -60 + (i + (r % 2) * 0.5) / (this.je - 1) * 1200 + Math.sin(T * 1.3 + i * 1.9 + r) * 14, m = (x - 540) / 540, roll = Math.sin(x * 0.0105 + T * 1.9 + r * 0.7) * 20 + Math.sin(x * 0.026 - T * 2.6 + r) * 11, auf = loch ? loch(x) : 0;
       const px = (38 + 24 * s + 7 * Math.sin(T * 6 + i * 2.3 + r * 1.7)) * gross * stark * (r ? 1 : 0.84), Y = y + m * m * bogen + roll - 30 * gross - r / (this.reihen - 1) * hoch - auf * 60;
-      this.e.set(T * (0.6 + s), i + r, T * 0.9 + s * 6); B.punkt(x, Y, tief + r * 0.5, this.p); this.h.stell(n++, this.p, this.q.setFromEuler(this.e), B.mass(Math.max(0.1, px), tief + r * 0.5), WELLE[Math.min(5, r + (s > 0.62 ? 1 : 0))]); if (!r) this.s.stell(i, this.p, B.dreh, B.mass(Math.max(0.1, px * 3.4), tief), 0xff7a22);
+      B.punkt(x, Y, tief + r * 0.5, this.p); this.q.setFromAxisAngle(ACHSE, T * 0.4 + s * 6).premultiply(B.dreh); this.h.stell(n++, this.p, this.q, B.mass(Math.max(0.1, px * (2.1 + 0.5 * r)), tief + r * 0.5), WELLE[Math.min(5, r + (s > 0.62 ? 1 : 0))]); if (!r) this.s.stell(i, this.p, B.dreh, B.mass(Math.max(0.1, px * 3.4), tief), 0xff7a22);
     } this.h.fertig(n); this.s.fertig(this.je);
   }
 }
@@ -78,19 +78,21 @@ export const frachtstuecke = (n, matt) => { const g = new THREE.Group(), k = new
 
 // ---------- Weltraumwal ----------
 // Kopf nach +x, rund 9 lang und 4 hoch. Blaue Haut voller Sterne, heller Bauch mit Furchen, auf dem Rücken wachsen Kristalle
-const RUECKEN = [0x1d3a7a, 0x234689, 0x193269], FLANKE = [0x2f5fb0, 0x2b56a2, 0x3568bc], BAUCH = 0xd3e3f5, FURCHE = 0x9db7d8;
+// Fünf Arten, jedes Mal eine andere: [Rücken, Flanke, Bauch, Furche, Kristalle]
+const WALE = [[[0x1c2f4e, 0x22385a, 0x172842], [0x2e4a70, 0x294466, 0x35527a], 0xb8c6d4, 0x8496a8, 0x6fd8f0], [[0x2c2a30, 0x35323a, 0x232127], [0x46424c, 0x3e3b44, 0x514c58], 0xc8c0b4, 0x938b80, 0xffb060], [[0x1f3a38, 0x264644, 0x19302e], [0x355a56, 0x2f524e, 0x3e6660], 0xb4c8b8, 0x80988a, 0x80f0c0], [[0x33284a, 0x3d3058, 0x29203c], [0x524478, 0x493c6a, 0x5c4d84], 0xc4bcd4, 0x8e86a4, 0xb8a0ff], [[0x5a5e66, 0x666a72, 0x4c5058], [0x7c8088, 0x72767e, 0x888c94], 0xd8dce0, 0xa4a8ae, 0x90e0ff]];
+const walart = () => WALE[wie(5)];
 const PROFIL = [[-3.1, 0.55], [-2.4, 0.86], [-1.5, 1.26], [-0.5, 1.64], [0.6, 1.88], [1.6, 1.8], [2.5, 1.42], [3.2, 0.84], [3.55, 0.3], [3.62, 0]], dick = x => { for (let i = 1; i < PROFIL.length; i++) if (x <= PROFIL[i][0]) { const [a, ra] = PROFIL[i - 1], [b, rb] = PROFIL[i]; return misch(ra, rb, klemm((x - a) / (b - a))); } return 0; };
-const walhaut = m => { if (m.y < -0.62) return m.x > -1.6 && Math.floor(m.z * 4.2 + 40) % 2 ? FURCHE : BAUCH; const l = m.y > 0.75 ? RUECKEN : FLANKE; return l[Math.floor(los(m.x * 5 + m.y * 11 + m.z * 3) * 3)]; };
+const walhaut = m => { const [RUECKEN, FLANKE, BAUCH, FURCHE] = walart(); if (m.y < -0.62) return m.x > -1.6 && Math.floor(m.z * 4.2 + 40) % 2 ? FURCHE : BAUCH; const l = m.y > 0.75 ? RUECKEN : FLANKE; return l[Math.floor(los(m.x * 5 + m.y * 11 + m.z * 3) * 3)]; };
 export const MAUL = V(3.0, -0.72, 0.5), BLASLOCH = V(1.25, 1.95, 0);
 export function raumwal(viele = 12) {
-  const g = new THREE.Group(), leib = new THREE.Group(), rumpf = modell('raumwal', b => {
-    b.matt(t(Dreh(PROFIL.map(([x, r]) => [r, x]), 18), walhaut, [0, 0, 0], [0, 0, -PI / 2], [1, 1, 1], 0.025), t(Kugel(1, 2), 0x2b1230, [1.85, -0.62, 0], [0, 0, -0.04], [1.24, 0.3, 1.02]), t(Kegel(0.34, 0.8, 5), RUECKEN[1], [-1.5, 1.5, 0], [0, 0, 0.75]),
-      // Auge, Braue, alte Narben
-      t(Kugel(0.27, 2), 0xf4f7ff, [1.75, -0.05, 1.56], [0, 0, 0], [1, 1, 0.6]), t(Kugel(0.17, 1), 0x0e1433, [1.83, -0.06, 1.69], [0, 0, 0], [1, 1, 0.55]), t(Kugel(0.055, 1), 0xffffff, [1.9, 0.02, 1.79]), t(Kiste(0.78, 0.13, 0.2, 0.05), RUECKEN[2], [1.74, 0.3, 1.58], [0.2, 0, -0.1]), mal(3, i => t(Kiste(0.05, 0.42, 0.05, 0.01), 0x7fa4dd, [0.55 - i * 0.17, 0.5, 1.74 - i * 0.02], [-0.3, 0, 0.35])), t(Reif(0.19, 0.06, 9), RUECKEN[2], [1.25, 1.86, 0], [PI / 2, 0, 0]));
+  const [RUECKEN, FLANKE, BAUCH, FURCHE, LEUCHT] = walart(), ART = wie(5), g = new THREE.Group(), leib = new THREE.Group(), rumpf = modell('raumwal' + ART, b => {
+    b.matt(t(Dreh(PROFIL.map(([x, r]) => [r, x]), 30), walhaut, [0, 0, 0], [0, 0, -PI / 2], [1, 1, 1], 0.025), t(Kugel(1, 2), 0x2b1230, [1.85, -0.62, 0], [0, 0, -0.04], [1.24, 0.3, 1.02]), t(Kegel(0.34, 0.8, 5), RUECKEN[1], [-1.5, 1.5, 0], [0, 0, 0.75]),
+      // Kleines dunkles Auge in einer Falte, alte Narben
+      t(Kugel(0.27, 2), RUECKEN[2], [1.75, -0.05, 1.54], [0, 0, 0], [1.25, 0.85, 0.5]), t(Kugel(0.15, 2), 0x0a0c12, [1.8, -0.06, 1.66], [0, 0, 0], [1.1, 0.95, 0.5]), t(Kugel(0.03, 1), 0xe8f0ff, [1.86, 0.0, 1.74]), mal(3, i => t(Kiste(0.05, 0.42, 0.05, 0.01), FURCHE, [0.55 - i * 0.17, 0.5, 1.74 - i * 0.02], [-0.3, 0, 0.35])), t(Reif(0.19, 0.06, 9), RUECKEN[2], [1.25, 1.86, 0], [PI / 2, 0, 0]));
     b.licht(mal(40, i => { const x = -2.7 + los(i) * 5.2, a = (los(i + 50) - 0.35) * 1.5, r = dick(x) * 1.005, q = i % 2 ? 1 : -1; return t(Kugel(0.025 + 0.035 * los(i + 9), 0), i % 4 ? 0xbfe2ff : 0xfff0b0, [x, r * Math.cos(a), q * Math.abs(r * Math.sin(a))]); }));
-    b.licht([[-0.35, 0.44, 0.1, 0x6fe9ff], [-0.72, 0.6, -0.25, 0x58c8ff], [0.05, 0.3, -0.32, 0x9ff4ff], [-0.95, 0.34, 0.25, 0xb49bff]].map(([x, h, z, f], i) => t(new THREE.ConeGeometry(0.15 + 0.03 * i, h * 1.9, 5), f, [x, dick(x) * 0.96 + h * 0.5, z], [z * 0.8, 0, (x + 0.4) * -0.5])));
-  }), kiefer = modell('walkiefer', b => b.matt(t(Kugel(1, 2), m => m.y > 0.1 ? 0x6b2a48 : Math.floor(m.z * 4.2 + 40) % 2 ? FURCHE : BAUCH, [1.28, -0.16, 0], [0, 0, 0.03], [1.42, 0.5, 1.24], 0.02))), lid = modell('wallid', b => b.matt(t(Kugel(0.31, 2), FLANKE[0], [0, 0, 0], [0, 0, 0], [1, 1, 0.62]))),
-    flosse = [-1, 1].map(q => { const o = modell('walflosse:' + q, b => b.matt(t(Kugel(1, 1), m => Math.abs(m.z) > 2.05 ? BAUCH : RUECKEN[1], [-0.25, -0.1, q * 1.15], [q * 0.14, q * 0.3, 0], [0.6, 0.13, 1.35], 0.03))); o.position.set(0.55, -0.95, q * 1.35); o.seite = q; return o; }), schwanz = new THREE.Group(), fluke = modell('walfluke', b => b.matt([-1, 1].map(q => t(Kugel(1, 1), RUECKEN[q > 0 ? 0 : 1], [-0.45, 0, q * 0.95], [0, q * 0.55, 0], [0.62, 0.12, 1.15], 0.03)), t(Kugel(0.36, 1), RUECKEN[0], [0, 0, 0], [0, 0, 0], [1.3, 0.7, 0.9]))), stiel = modell('walstiel', b => b.matt(t(new THREE.CylinderGeometry(0.58, 0.24, 1.75, 10, 2), walhaut, [-0.8, 0, 0], [0, 0, -PI / 2], [1, 1, 1], 0.03)));
+    b.licht([[-0.35, 0.44, 0.1, LEUCHT], [-0.72, 0.6, -0.25, LEUCHT], [0.05, 0.3, -0.32, LEUCHT], [-0.95, 0.34, 0.25, LEUCHT]].map(([x, h, z, f], i) => t(new THREE.ConeGeometry(0.15 + 0.03 * i, h * 1.9, 5), f, [x, dick(x) * 0.96 + h * 0.5, z], [z * 0.8, 0, (x + 0.4) * -0.5])));
+  }), kiefer = modell('walkiefer' + ART, b => b.matt(t(Kugel(1, 2), m => m.y > 0.1 ? 0x6b2a48 : Math.floor(m.z * 4.2 + 40) % 2 ? FURCHE : BAUCH, [1.28, -0.16, 0], [0, 0, 0.03], [1.42, 0.5, 1.24], 0.02))), lid = modell('wallid' + ART, b => b.matt(t(Kugel(0.2, 2), FLANKE[0], [0, 0, 0], [0, 0, 0], [1, 1, 0.62]))),
+    flosse = [-1, 1].map(q => { const o = modell('walflosse:' + q + ART, b => b.matt(t(Kugel(1, 1), m => Math.abs(m.z) > 2.05 ? BAUCH : RUECKEN[1], [-0.25, -0.1, q * 1.15], [q * 0.14, q * 0.3, 0], [0.6, 0.13, 1.35], 0.03))); o.position.set(0.55, -0.95, q * 1.35); o.seite = q; return o; }), schwanz = new THREE.Group(), fluke = modell('walfluke' + ART, b => b.matt([-1, 1].map(q => t(Kugel(1, 1), RUECKEN[q > 0 ? 0 : 1], [-0.45, 0, q * 0.95], [0, q * 0.55, 0], [0.62, 0.12, 1.15], 0.03)), t(Kugel(0.36, 1), RUECKEN[0], [0, 0, 0], [0, 0, 0], [1.3, 0.7, 0.9]))), stiel = modell('walstiel' + ART, b => b.matt(t(new THREE.CylinderGeometry(0.58, 0.24, 1.75, 10, 2), walhaut, [-0.8, 0, 0], [0, 0, -PI / 2], [1, 1, 1], 0.03)));
   // Leuchtflecken an der Flanke: einer je Person, erst dunkel, nach dem Futter hell
   const reihen = viele <= 9 ? 1 : viele <= 22 ? 2 : viele <= 42 ? 3 : 4, flecke = new Herde([[form('walfleck:' + (viele > 24), () => t(Kugel(1, viele > 24 ? 0 : 1), 0xffffff)), LEUCHTET, true]], viele), hof = new Herde([[lichtpunkt(), SCHEIN, true]], viele), orte = Array.from({ length: viele }, (_, i) => { const r = i % reihen, k = Math.floor(i / reihen), je = Math.ceil(viele / reihen), x = 1.15 - (k + (r % 2) * 0.5) / Math.max(1, je - 0.5) * 3.7, a = (reihen === 1 ? 1.35 : 0.95 + r * (reihen === 2 ? 0.55 : 0.34)), R = dick(x) * 1.02; return V(x, R * Math.cos(a), R * Math.sin(a)); }), fg = reihen > 2 ? 0.085 : 0.115;
   kiefer.position.set(0.95, -0.72, 0); lid.position.set(1.77, -0.03, 1.68); schwanz.position.set(-2.85, 0, 0); fluke.position.set(-1.6, 0, 0); schwanz.add(stiel, fluke); leib.add(rumpf, kiefer, lid, schwanz, ...flosse, hof.g, flecke.g); g.add(leib);
@@ -98,6 +100,6 @@ export function raumwal(viele = 12) {
     // maul 0 zu bis 1 weit offen, auge 0 offen bis 1 zu, dicke 1 normal, schwung: wie kräftig er schlägt, hell(i): 0 bis 1 je Fleck, farbe(i)
     stelle(T, { maul = 0, auge = 0, dicke = 1, schwung = 1, hell = () => 0, farbe = () => 0xffe27a } = {}) {
       const s = Math.sin(T * 1.5 * (0.7 + 0.3 * schwung)) * schwung; kiefer.rotation.z = -0.5 * maul; const zu = Math.max(auge, T % 5.3 < 0.16 ? 1 : 0); lid.scale.set(1, Math.max(0.01, zu), 1); lid.position.y = -0.03 + 0.2 * (1 - zu); lid.visible = zu > 0.05; schwanz.rotation.z = s * 0.2; fluke.rotation.z = Math.sin(T * 1.5 * (0.7 + 0.3 * schwung) - 0.9) * 0.38 * schwung; for (const o of flosse) o.rotation.x = o.seite * (0.82 + Math.sin(T * 1.3 + 0.6) * 0.26 * schwung); leib.scale.set(1, dicke, dicke); leib.rotation.z = s * 0.03;
-      orte.forEach((o, i) => { const h = hell(i), f = h > 0.02 ? farbe(i) : 0x3d5f9f; flecke.stell(i, o, GERADE, fg * (0.75 + 0.5 * h), f); if (viele <= 24) hof.stell(i, o, GERADE, 0.55 * h * (1 + 0.15 * Math.sin(T * 4 + i)) + 0.0001, f); }); flecke.fertig(viele); hof.fertig(viele <= 24 ? viele : 0);
+      orte.forEach((o, i) => { const h = hell(i), f = h > 0.02 ? farbe(i) : FLANKE[2]; flecke.stell(i, o, GERADE, fg * (0.75 + 0.5 * h), f); if (viele <= 24) hof.stell(i, o, GERADE, 0.55 * h * (1 + 0.15 * Math.sin(T * 4 + i)) + 0.0001, f); }); flecke.fertig(viele); hof.fertig(viele <= 24 ? viele : 0);
     } };
 }

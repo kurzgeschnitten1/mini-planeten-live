@@ -77,7 +77,7 @@ export const FUNDE = {
     b.dreht(c => { const l = [], f = []; for (let i = 0; i < n; i++) for (let j = 0; j < m; j++) { const A = p(i, j), B = p(i + 1, j), C = p(i + 1, j + 1), D = p(i, j + 1), k = j === 1 || j === 7 ? 0xffffff : j === 2 || j === 6 ? 0xffd23f : 0x24c0b0; l.push([A, D, B], [B, D, C]); f.push(k, k); } let z = -1; c.matt(t(Dreiecke(l), () => f[++z]), mal(11, i => t(kasten(0.045, 0.11, 0.02), 0xffffff, [-0.33 + i * 0.09, -0.55, 0.03])));
       c.matt(bewege([t(scheibe(0.15, 9), 0xffffff, [0, -0.02, 0], [0, 0, 0], [0.85, 1.25, 1]), t(scheibe(0.105, 8), 0xffffff, [-0.02, -0.2, 0.001]), mal(5, i => t(scheibe(0.05 - i * 0.005, 7), 0xffffff, [-0.12 + i * 0.062, 0.21 - Math.abs(i - 1.2) * 0.02, 0.002]))].flat(9), [0.12, 0.06, 0.1], [0, 0, -0.12], 0.95)); }, [0, 0, 0], (o, T) => { o.rotation.x = Math.sin(T * 1.5) * 0.07; o.scale.z = 1 + Math.sin(T * 2.1) * 0.5; });
     b.matt(t(Rohr(0.88, 0.8, 0.1, 14), 0x6fd06a, [0.03, -0.68, 0]), bewege([t(kasten(0.24, 0.2, 0.2), 0xfff1d8, [0, 0.1, 0]), t(Kegel(0.21, 0.17, 4), ROT, [0, 0.28, 0], [0, PI / 4, 0]), t(kasten(0.06, 0.11, 0.02), 0x7a4a2b, [0, 0.055, 0.105])], [-0.44, -0.63, 0.3])); b.licht(t(kasten(0.05, 0.05, 0.02), 0xffe690, [-0.365, -0.5, 0.405]));
-    b.dreht(c => c.matt(bewege(punkt(0xffe06a), [0, 0, 0], [-0.25, 0.4, 0], 0.17)), [-0.14, -0.63, 0.42], (o, T) => { o.position.y = -0.63 + Math.abs(Math.sin(T * 4)) * 0.05; });
+    b.dreht(c => c.matt(bewege(punkt(0xe9edf5), [0, 0, 0], [-0.25, 0.4, 0], 0.17)), [-0.14, -0.63, 0.42], (o, T) => { o.position.y = -0.63 + Math.abs(Math.sin(T * 4)) * 0.05; });
   },
   // Die Borsten sind sein ganzer Stolz
   'Bürste mit Bart': b => b.dreht(c => {

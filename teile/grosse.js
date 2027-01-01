@@ -12,7 +12,7 @@ import { partitur, LEITER } from './klaenge.js';
 import { zahl } from './anzeige.js';
 // Das Schild steht bei allen dreien fest oben (oben: true), über den großen Buchstaben und weit weg vom Chat
 
-const BUNT = [0xff4fb0, 0x35d6ff, 0xffc928, 0x7bff9a, 0xffffff, 0xff7a2f], FEUER = [0xffe27a, 0xffa02e, 0xff6a2e];
+const BUNT = [0xffce7a, 0xbfe4ff, 0xff9a5a, 0xffffff, 0xd8c49a, 0x8fb8d8], FEUER = [0xffe27a, 0xffa02e, 0xff6a2e];
 export { kurzname };
 // Was ein großes Geschenk gebracht hat, für das Schild. d: das Ding, wenn wirklich eines ausgebaut wurde
 export const gebracht = (tat, d) => d ? beschriftet(d.name, d.text) : tat.ersatz?.length ? 'Schub für die Rakete' : tat.sterne > 0 ? 'ein Meisterstern dazu' : `+${zahl(tat.kristalle)} Kristalle`;
@@ -23,7 +23,7 @@ function* buehnenplanet(m, g) {
   const e = m.stationen[0], tat = e.taten.at(-1), v = tat.vorher, n = tat.nachher, d = tat.ding && (tat.ding.bis > tat.ding.von || andereWelt(tat)) ? tat.ding : null, tausch = d && VERWANDELT[d.name]; yield* vorbauen(v); yield* vorbauen(n);
   const neu = yield* inHaeppchen(n, { ohne: d ? [d.name] : [] }), alt = tausch || n.alter !== v.alter || n.rakete !== v.rakete || tat.ersatz?.length ? yield* inHaeppchen(v) : null; if (alt) g.add(alt.g); g.add(neu.g); const a = d && !tausch && !alt && d.von > 0 ? neu.ding(d.name, d.von) : null, b = d && !tausch ? neu.ding(d.name, d.bis) : null; yield;
   // Bote: Bild des Geschenks, sonst ein Paket
-  const bild = geschenkbild(tat.bild), pk = paket(0xffc21f, 0xe8344e), bote = gruppe(pk); if (bild) bote.add(bild); g.add(bote);
+  const bild = geschenkbild(tat.bild), pk = paket(0x8a6a34, 0xfff0c8), bote = gruppe(pk); if (bild) bote.add(bild); g.add(bote);
   return { e, tat, v, n, neu, alt, bote, wort: gebracht(tat, d), stelle(T, wann, y = 0, z = 0) {
     const nach = T - wann, f = nach > 0 ? misch(0.86, 1, plopp(nach / 0.45)) : 1; if (alt) { alt.g.visible = nach < 0; neu.g.visible = nach >= 0; if (nach < 0) alt.schritt(AN + T); } if (nach >= 0 || !alt) neu.schritt(AN + T); a?.stell(nach < 0 ? 1 : 0); a?.schritt(AN + T); b?.stell(nach > 0 ? plopp((nach - 0.05) / 0.5) : 0); b?.schritt(AN + T);
     for (const p of [neu, alt]) if (p) { p.g.position.set(0, y, z); p.g.scale.setScalar(p === neu ? f / reichweite(n) : 1 / reichweite(v)); } if (bild) { const gut = bild.textur.image && !bild.textur.kaputt; bild.visible = gut; pk.visible = !gut; }

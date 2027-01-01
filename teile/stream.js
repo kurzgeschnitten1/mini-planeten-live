@@ -1,5 +1,6 @@
 // Das Programm der Streamseite: hört auf den Dienst, baut Szenen im Hintergrund, spielt sie ab und meldet zurück.
 import { THREE } from './bausteine.js';
+import { FILM, Nachbild, filmton } from './film.js';
 import { Huhn, klemm } from './huhn.js';
 import { Wolf } from './wolf.js';
 import { GROSS, PLATZ, Studio } from './studio.js';
@@ -31,8 +32,8 @@ function sicher(wobei, f, dann) { try { return f(); } catch (e) { schief = true;
 function neuLaden(warum, abstand = 120000) { if (AUSSEN) { if (performance.now() > 60000) setTimeout(() => location.reload(), 300); return performance.now() > 60000; } const t = performance.timeOrigin + performance.now(); try { if (t - (+sessionStorage.getItem('mp-neu') || 0) < abstand) return false; sessionStorage.setItem('mp-neu', String(t)); } catch { return false; } post('fehler', { text: 'Die Seite lädt sich neu: ' + warum, art: 'hinweis' }); setTimeout(() => location.reload(), 300); return true; }
 
 const r = new THREE.WebGLRenderer({ canvas: document.querySelector('#c'), antialias: true, powerPreference: 'high-performance' }); let fein = 1; const aufloesung = () => { r.setPixelRatio(q.has('px') ? +q.get('px') : klemm((STUDIO ? 1 : Math.min(innerWidth / 1080, innerHeight / 1920)) * (devicePixelRatio || 1), 0.45, AUSSEN?.fein ?? 1) * fein); r.setSize(1080, 1920, false); }; aufloesung(); addEventListener('resize', aufloesung);
-r.shadowMap.enabled = true; r.shadowMap.type = THREE.PCFShadowMap; r.shadowMap.autoUpdate = false; r.toneMapping = THREE.NeutralToneMapping; r.toneMappingExposure = 1.04; r.localClippingEnabled = true; r.autoClear = false; r.setScissorTest(true);
-const st = new Studio(r), h = new Huhn(), w = new Wolf({ seite: -1 }), bl = new Blenden(), welt = new Welt(), an = new Anzeige(wo), sp = new Schauspiel({ huhn: h, wolf: w, studio: st, anzeige: an }); const hinweis = text => post('fehler', { text, art: 'hinweis' }), ton = sp.ton = klaenge.ton = new Ton({ hinweis, ...(AUSSEN ? { quelle: AUSSEN.ton } : {}) }), musik = new Musik({ ton, hinweis, ...(AUSSEN ? { fremd: true, liste: async () => ({ eigene: false, stuecke: [1, 2, 3, 4].map(n => `./klaenge/musik${n}.ogg`) }) } : { liste: () => fetch('/bild/musik').then(a => a.json()) }) }); ton.ladeKlaenge(Object.keys(KLAENGE)); setInterval(() => musik.schritt().catch(f => fehler('Musik', f)), 500); for (const [f, ort] of [[h, PLATZ.huhn], [w, PLATZ.wolf]]) { f.g.scale.setScalar(GROSS); f.ort.set(...ort); st.s.add(f.g); }
+r.shadowMap.enabled = true; r.shadowMap.type = THREE.PCFShadowMap; r.shadowMap.autoUpdate = false; filmton(r); r.localClippingEnabled = true; r.autoClear = false; r.setScissorTest(true);
+const nachbild = new Nachbild(r), st = new Studio(r), h = new Huhn(), w = new Wolf({ seite: -1 }), bl = new Blenden(), welt = new Welt(), an = new Anzeige(wo), sp = new Schauspiel({ huhn: h, wolf: w, studio: st, anzeige: an }); const hinweis = text => post('fehler', { text, art: 'hinweis' }), ton = sp.ton = klaenge.ton = new Ton({ hinweis, ...(AUSSEN ? { quelle: AUSSEN.ton } : {}) }), musik = new Musik({ ton, hinweis, ...(AUSSEN ? { fremd: true, liste: async () => ({ eigene: false, stuecke: [1, 2, 3, 4].map(n => `./klaenge/musik${n}.ogg`) }) } : { liste: () => fetch('/bild/musik').then(a => a.json()) }) }); ton.ladeKlaenge(Object.keys(KLAENGE)); setInterval(() => musik.schritt().catch(f => fehler('Musik', f)), 500); for (const [f, ort] of [[h, PLATZ.huhn], [w, PLATZ.wolf]]) { f.g.scale.setScalar(GROSS); f.ort.set(...ort); st.s.add(f.g); }
 
 // ---------- Szenen: eine läuft, die nächste entsteht nebenher in kleinen Stücken ----------
 // Licht und Himmel gehen reihum. Der Dienst zählt (lauf), damit alle Seiten dasselbe zeigen
@@ -126,11 +127,11 @@ function schritt(dt) {
 function zeichne() {
   // Der Weltraum bekommt in jedem Bild neue Schatten (0,1 bis 0,3 ms). Sonst liegen Planeten, die schnell wegrücken, jedes zweite Bild in ihrem eigenen alten Schatten und flackern. Im Studio (1,5 ms) reicht jedes zweite
   nr++; const schatten = sparen < 1;
-  sicher('Studio', () => { h.stelle(); w.stelle(); st.stelle(); r.setViewport(0, 1344, 1080, 576); r.setScissor(0, 1344, 1080, 576); r.clear(); r.shadowMap.needsUpdate = schatten && nr % 2 === 0; r.render(st.s, st.k); });
-  regie.spielt(() => { r.setViewport(0, 0, 1080, 1344); r.setScissor(0, 0, 1080, 1344); r.clear(); r.shadowMap.needsUpdate = schatten; r.render(welt.s, welt.k); }); sicher('Blende', () => { bl.stelle(); if (bl.lauf) { r.clearDepth(); r.render(bl.s, bl.k); } }, blendeWeg);
+  sicher('Studio', () => { h.stelle(); w.stelle(); st.stelle(); r.setViewport(0, 1344, 1080, 576); r.setScissor(0, 1344, 1080, 576); r.clear(); r.shadowMap.needsUpdate = schatten && nr % 2 === 0; st.male(r); if (schatten) nachbild.zeichne(0, 1344, 1080, 576, 0.4, 0.35); });
+  regie.spielt(() => { r.setViewport(0, 0, 1080, 1344); r.setScissor(0, 0, 1080, 1344); r.clear(); r.shadowMap.needsUpdate = schatten; FILM.zeit.value = welt.T; r.render(welt.s, welt.k); if (schatten) nachbild.zeichne(0, 0, 1080, 1344); }); sicher('Blende', () => { bl.stelle(); if (bl.lauf) { r.clearDepth(); r.render(bl.s, bl.k); } }, blendeWeg);
   const l = bl.lauf, u = l ? l.t / l.dauer : 0, namen = regie.spielt(() => regie.jetzt?.sz.schilder(welt.T), []) ?? []; sicher('Schilder', () => an.schilder(namen, welt.k, !!l && u > 0.12 && u < 0.72)); sicher('Untertitel', () => an.untertitel(h, w)); sicher('Zeile', () => an.zeichneZeile());
 }
-sicher('Vorwärmen', () => waerme({ r, st, welt, bl })); let vorab = null; sicher('Vorwärmen', () => { vorab = waermeAnzeige(wo); });
+sicher('Vorwärmen', () => waerme({ r, st, welt, bl, nachbild })); let vorab = null; sicher('Vorwärmen', () => { vorab = waermeAnzeige(wo); });
 let reihum = 0, gezeigt = false; const takt = new Takt(dt => {
   if (steht) return; if (ziel && ziel.id === regie.jetzt?.m.id) dt *= tempo(ziel.T + (performance.now() - ziel.um) / 1000 - regie.T); if (AUSSEN && !gezeigt && regie.jetzt && regie.T > 0) { gezeigt = true; AUSSEN.zeigen(); } const a = performance.now(); schief = false; schritt(dt); zeichne(); const weg = performance.now() - a; rechnen += (weg - rechnen) * 0.1; regie.bau(regie.jetzt ? klemm(30 - weg, 3, 12) : 30);
   reihum = schief ? reihum + 1 : 0; if (reihum > 900 && neuLaden('Ein Fehler kam eine halbe Minute lang in jedem Bild wieder.')) reihum = 0;

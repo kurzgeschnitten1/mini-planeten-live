@@ -1,6 +1,7 @@
 // Zeitalter 5, Insel im Meer: Strand, Wasserfall, Hafen, Leuchtturm.
 // Jeder Bau ist eine Funktion (b, s): b ist der Bausatz, s die Ausbaustufe 1 bis 10. Maße: siehe bauten.js
-import { THREE, z, neueSaat, V, PI, t, Kugel, Rohr, Kegel, Dreh, Dreiecke, bewege } from '../bausteine.js';
+import { THREE, z, neueSaat, V, PI, t, Kugel, Rohr, Kegel, Dreh, Dreiecke, bewege, strahl as feuerstrahl } from '../bausteine.js';
+import { knirps } from '../figuren.js';
 import { kasten } from '../grundlagen.js';
 import { klemm, weich } from '../huhn.js';
 import { AN } from '../bausatz.js';
@@ -14,7 +15,7 @@ const stab = (a, b, r, f, n = 5, r2 = r) => { const d = V(...b).sub(V(...a)); re
 // Schlauch mit wechselnder Dicke, r bekommt 0 bis 1
 const wurst = (p, r, n = 12, k = 7) => { const w = new THREE.CatmullRomCurve3(p.map(q => V(...q))), g = new THREE.TubeGeometry(w, n, 1, k), a = g.attributes.position; for (let i = 0; i <= n; i++) { const m = w.getPointAt(i / n), q = r(i / n); for (let j = 0; j <= k; j++) { const x = i * (k + 1) + j; a.setXYZ(x, m.x + (a.getX(x) - m.x) * q, m.y + (a.getY(x) - m.y) * q, m.z + (a.getZ(x) - m.z) * q); } } return g; };
 // Augenpaar mit Blick nach +z, hoch: wie weit es nach oben schaut
-const augen = (x, y, w, r, hoch = 0.3, n = 8) => [-1, 1].flatMap(q => [t(kappe(r, 1.45, n, 2), 0xffffff, [q * x, y, w], [-hoch, q * 0.15, 0]), t(kappe(r * 1.07, 0.7, n, 1), AUGE, [q * x, y, w], [-hoch - 0.08, -q * 0.12, 0])]);
+const augen = (x, y, w, r, hoch = 0.3, n = 8) => [-1, 1].flatMap(q => [t(kappe(r, 1.45, n, 2), 0x15161d, [q * x, y, w], [-hoch, q * 0.15, 0]), t(kappe(r * 1.07, 0.7, n, 1), AUGE, [q * x, y, w], [-hoch - 0.08, -q * 0.12, 0])]);
 // Dreiecke, die alle nach oben schauen: für Wellen, Blätter und Flächen auf dem Boden
 const haut = (l, f, streu = 0) => t(Dreiecke(l.map(([a, b, c]) => (b[2] - a[2]) * (c[0] - a[0]) - (b[0] - a[0]) * (c[2] - a[2]) < 0 ? [a, c, b] : [a, b, c])), f, [0, 0, 0], [0, 0, 0], [1, 1, 1], streu);
 // Dreiecke, die alle von der Mitte m weg schauen: für Rümpfe und andere runde Körper
@@ -40,7 +41,7 @@ const flaeche = (p, f, hoch = 0.17, m = [0, 0], tief = 0.26, streu = 0) => { con
 // Auf den Boden stellen: ort [x, z], dreh: Blickrichtung, neig: im Bild nach oben lehnen, gross
 const stell = (teile, [x, w], dreh = 0, neig = 0, gross = 1, hoch = 0.17) => bewege(teile.flat(4), [x, hang(x, w, hoch), w], [-neig, dreh, 0], gross);
 // Küken mit wenigen Dreiecken, 2 hoch, Blick nach +z
-const mini = [t(ball(0.74), 0xffd84a, [0, 0.72, 0], [0, 0, 0], [1, 0.92, 0.95]), t(ball(0.58, 8, 5), 0xffe06a, [0, 1.58, 0.08]), t(Kegel(0.13, 0.4, 4), 0xffb52e, [0, 2.2, 0], [-0.4, 0, 0]), ...[-1, 1].map(q => t(Kugel(0.13, 0), AUGE, [q * 0.24, 1.6, 0.53])), t(Kegel(0.17, 0.36, 4), 0xff8f1f, [0, 1.42, 0.7], [PI / 2, 0, 0], [1.2, 1, 1])];
+const mini = knirps();
 
 // ---------- Strand ----------
 // Streifen über ein Profil gespannt: profil als [z, y], b breit, je Farbe ein Streifen
@@ -57,9 +58,9 @@ const eimer = [t(offen(0.17, 0.12, 0.26, 8), ROT, [0, 0.13, 0]), t(scheibe(0.155
 // Palmwedel aus der Mitte nach +x, hängt vorne durch
 const wedel = (l, b, f, fall = 0.42) => { const p = [[0.02, 0, 0.35], [0.32, 0.14, 1], [0.68, 0.02, 0.85], [1, -fall, 0]], d = []; for (let i = 0; i < 3; i++) for (const q of [-1, 1]) { const [a, h, w] = p[i], [c, k, v] = p[i + 1], e = (x, y, u) => [x * l, y * l - 0.3 * u * b, q * u * b], m = (x, y) => [x * l, y * l, 0]; d.push([m(a, h), m(c, k), e(c, k, v)], [m(a, h), e(c, k, v), e(a, h, w)]); } return haut(d, f); };
 const krone = (l, b, n = 7) => [...Array.from({ length: n }, (_, i) => wedel(l * (i % 2 ? 0.92 : 1), b, i % 2 ? 0x27a34e : 0x45c85f).rotateY(i / n * 6.283)), ...[0, 1, 2].map(i => t(Kugel(0.09, 0), 0x7a4526, [Math.cos(i * 2.1) * 0.1, -0.08, Math.sin(i * 2.1) * 0.1]))];
-// Fackel, 1 hoch: helle Stange mit Schale. Die Flamme ist ein eigenes Teil: Rot und Orange sind halbe Schalen, vorne offen, darin steckt der helle Kern
+// Fackel, 1 hoch: helle Stange mit Schale. Die Flamme ist ein eigenes Teil
 const fackel = [stab([0, -0.35, 0], [0, 0.52, 0], 0.06, 0xf0c270, 5, 0.075), t(offen(0.19, 0.09, 0.18, 7), 0x8a3f1c, [0, 0.58, 0]), t(offen(0.205, 0.195, 0.06, 7), GELB, [0, 0.66, 0])];
-const zunge = (r, h, f, n, ab, weit) => { const g = new THREE.LatheGeometry([[r * 0.6, 0], [r, h * 0.26], [r * 0.82, h * 0.5], [r * 0.4, h * 0.78], [0, h]].map(q => new THREE.Vector2(...q)), n, ab, weit), p = g.attributes.position; for (let i = 0; i < p.count; i++) { const y = p.getY(i); p.setXYZ(i, p.getX(i) + Math.sin(y * 5) * y * 0.05, y, p.getZ(i) - Math.sin(y * 5) * y * 0.12); } return t(g, f); }, flamme = [zunge(0.27, 0.95, 0xff4326, 5, 3.4, PI), zunge(0.2, 0.7, 0xff9a1c, 5, 3.4, PI), zunge(0.115, 0.44, 0xfff08a, 6, 0, 2 * PI)];
+const flamme = [feuerstrahl({ r: 0.27, h: 1.15, n: 8, auf: true, wind: 0.06 })];
 // Krabbe mit Blick nach +z, 1 breit: runder Panzer, große Augen auf Stielen, beide Scheren in der Luft
 const krabbe = f => [t(ball(0.24, 8, 4), m => m.y < 0.12 ? 0xffb07e : f, [0, 0.18, 0], [0, 0.39, 0], [1.25, 0.8, 1]), t(kappe(0.1, 1.2, 7, 1), 0x7a1030, [0, 0.17, 0.17], [0.1, 0, 0], [1.1, 0.45, 1]), ...[-1, 1].flatMap(q => [stab([q * 0.1, 0.28, 0.08], [q * 0.12, 0.44, 0.1], 0.035, f, 4), t(ball(0.105, 6, 4), 0xffffff, [q * 0.12, 0.5, 0.1]), t(kappe(0.114, 0.72, 7, 1), AUGE, [q * 0.12, 0.5, 0.1], [-0.2, -q * 0.15, 0]), stab([q * 0.26, 0.2, 0.02], [q * 0.44, 0.4, 0.02], 0.045, f, 4), t(new THREE.SphereGeometry(0.16, 7, 3, 0.55, 5.18).rotateX(PI / 2), f, [q * 0.46, 0.55, 0.02], [0, 0, 0.35 * -q + PI / 2], [1, 1, 0.7]), ...[-1, 1].map(p => stab([q * 0.22, 0.12, p * 0.1], [q * 0.42, -0.02, p * 0.2], 0.04, 0xc42436, 3, 0.02))])];
 // Limobude mit Blick nach +z: gestreifte Markise, auf dem Dach ein großes Glas mit Strohhalm und Zitronenscheibe
@@ -93,7 +94,7 @@ export const Strand = richte(-40, (b, s) => {
   // 4 Schiefe Palme
   if (s >= 4) b.dreht(c => { c.matt(bewege([t(wurst([[0, -0.06, 0], [-0.14, 0.34, 0.02], [-0.24, 0.76, -0.1], [-0.2, 1.14, -0.36]], u => 0.09 - 0.035 * u, 8, 6), m => Math.floor(m.y * 9 + 9) % 2 ? 0xc4854f : 0x96592e), ...bewege(krone(0.64, 0.18), [-0.2, 1.15, -0.37], [-0.35, 0, 0.1])], [0, 0, 0], [0, 0, 0], ende ? 0.8 : voll ? 0.88 : 1)); }, [PA[0], hang(...PA, LAND), PA[1]], (o, T) => { o.rotation.set(Math.sin(T * 1.1) * 0.03 - (ende ? 0.3 : 0), 0, Math.sin(T * 0.8) * 0.04); });
   // 5 Brennende Fackeln am Rand
-  if (s >= 5) FA.forEach(([x, w], i) => { const g = voll ? 0.62 : 0.95, y = hang(x, w, LAND), nx = w < 0 ? -0.7 : 0.3, nz = w < 0 ? 0 : 0.2; b.dreht(c => { c.matt(fackel); c.dreht(k => k.licht(flamme), [0, 0.6, 0], (o, T) => { const f = Math.sin(T * 9 + i * 2) * 0.5 + Math.sin(T * 14.3 + i) * 0.5; o.scale.set(1 - f * 0.08, 1 + f * 0.14, 1 - f * 0.08); o.rotation.z = Math.sin(T * 6 + i) * 0.09; }); }, [x, y, w], o => { o.rotation.set(nx, 0, nz); o.scale.setScalar(g); }); });
+  if (s >= 5) FA.forEach(([x, w], i) => { const g = voll ? 0.62 : 0.95, y = hang(x, w, LAND), nx = w < 0 ? -0.7 : 0.3, nz = w < 0 ? 0 : 0.2; b.dreht(c => { c.matt(fackel); c.dreht(k => k.schein(flamme), [0, 0.6, 0], (o, T) => { const f = Math.sin(T * 9 + i * 2) * 0.5 + Math.sin(T * 14.3 + i) * 0.5; o.scale.set(1 - f * 0.08, 1 + f * 0.14, 1 - f * 0.08); o.rotation.z = Math.sin(T * 6 + i) * 0.09; }); }, [x, y, w], o => { o.rotation.set(nx, 0, nz); o.scale.setScalar(g); }); });
   // 6 Volleyballnetz auf einem Feld mit blauen Linien: Zwei Küken spielen sich den Ball zu
   if (voll) {
     const [x, w, g] = FELD, y = hang(x, w, LAND), l = 0.42 * g, d = 0.38 * g, feld = q => bewege(q.flat(4), [x, y, w], [0, KUESTE, 0], g);

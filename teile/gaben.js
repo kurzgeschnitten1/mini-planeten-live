@@ -1,35 +1,38 @@
 // Geschenke unter 99 Münzen an einer Station. Die großen Auftritte ab 99 Münzen stehen in grosse.js.
-// klein: Bis zu fünf Geschenke schweben an Herzballons herab und platzen vor dem Planeten zu Herzen und Kristallen auf.
+// klein: Bis zu fünf Geschenke schweben an Wetterballons aus Folie herab und springen vor dem Planeten zu Glut und Kristallen auf.
 // nett:  Ein Küken bringt das Paket im Flitzer, vorne platzt es groß auf, dann fliegt das Geschenk dorthin, wo sich am Planeten etwas verändert.
 // fall:  In Gruppen, wenn viele Planeten im Bild stehen, fällt nur das Paket vom Himmel.
 // Im Geschenkregen (ab 99 Münzen, mehrere warten) kommt es statt im Flitzer als Komet und schlägt vor dem Planeten ein. Blitz und Wackeln macht die Szene.
 // x.auf: Augenblick, in dem das Geschenk aufplatzt. x.burst oder x.wechsel[0].zeit: Augenblick, in dem das Neue da ist.
-import { THREE, V, PI, t, netz, gruppe, glanz, Rohr, Reif, Dreh, Kiste, Dreiecke, kueken } from './bausteine.js';
+import { THREE, V, PI, t, netz, gruppe, glanz, licht, Kegel, Kugel, Rohr, Reif, Dreh, Kiste, kueken } from './bausteine.js';
 import { klemm, misch, weich, wuerfel } from './huhn.js';
 import { plopp, arbeiter, kasten, glas } from './grundlagen.js';
-import { reihe, stange, herz } from './dingteile.js';
+import { reihe, stange } from './dingteile.js';
 import { welle } from './funken.js';
 import { LEITER } from './klaenge.js';
 
-export const paket = (f = 0xff5fb0, band = 0xffe27a) => netz([t(Kiste(1.1, 0.9, 1.1, 0.08), f), t(Kiste(1.2, 0.26, 1.2, 0.06), f, [0, 0.5, 0]), t(kasten(0.24, 1.2, 1.24), band, [0, 0.06, 0]), t(kasten(1.24, 1.2, 0.24), band, [0, 0.06, 0]), t(Reif(0.22, 0.08, 14), band, [-0.2, 0.82, 0], [0, 0.5, 0.5]), t(Reif(0.22, 0.08, 14), band, [0.2, 0.82, 0], [0, -0.5, -0.5])]);
-export const PAKETFARBEN = [[0x4fd2ff, 0xffffff], [0xff5fb0, 0xffe27a], [0x9b5cff, 0xffc928], [0xffc21f, 0xe8344e], [0xe8344e, 0xffe27a]];
+// Frachtbehälter: Stahlkiste mit Kantenschutz, Spannbändern und einem leuchtenden Streifen ringsum. f: Blech, band: Spannbänder und Licht
+export const paket = (f = 0x56616f, band = 0xffb45a) => gruppe(netz([t(Kiste(1.1, 0.98, 1.1, 0.06), f), t(Kiste(1.2, 0.2, 1.2, 0.05), 0x2c333e, [0, 0.5, 0]), t(Kiste(1.2, 0.2, 1.2, 0.05), 0x2c333e, [0, -0.46, 0]), [-1, 1].flatMap(q => [-1, 1].map(w => t(kasten(0.17, 1.1, 0.17), 0x2c333e, [q * 0.53, 0.02, w * 0.53]))), [-1, 1].map(q => t(kasten(0.13, 1.16, 1.25), band, [q * 0.24, 0.04, 0])), t(Rohr(0.05, 0.05, 0.5, 6), 0xb9c2cf, [0, 0.72, 0], [0, 0, PI / 2]), [-1, 1].map(q => t(kasten(0.06, 0.16, 0.08), 0xb9c2cf, [q * 0.22, 0.65, 0]))].flat(2), glanz), netz([t(kasten(1.16, 0.06, 1.16), band, [0, 0.3, 0]), t(kasten(1.16, 0.06, 1.16), band, [0, -0.28, 0])], licht));
+export const PAKETFARBEN = [[0x56616f, 0x8fd8ff], [0x6a5348, 0xffb45a], [0x3f4f5f, 0xffc96a], [0x8a6a34, 0xfff0c8], [0x7a342c, 0xffd08a]];
 export const flitzer = () => { const h = new THREE.Mesh(new THREE.SphereGeometry(0.62, 16, 7, 0, 6.2832, 0, PI / 2), glas); h.position.y = 0.12; return gruppe(netz([t(Dreh([[0, -0.3], [0.7, -0.18], [1.1, 0.02], [0.72, 0.16], [0, 0.18]], 20), m => m.y > 0.03 ? 0xf4f6ff : 0xff7a2f), t(Reif(1.02, 0.07, 26), 0xffc928, [0, 0.03, 0], [PI / 2, 0, 0]), t(Rohr(0.3, 0.2, 0.2, 10), 0x3a3478, [0, -0.32, 0])]), netz(kueken(0.9)), h); };
 const laden = new THREE.TextureLoader(), bilder = new Map();
 // Das Bild des Geschenks aus TikTok, immer vor allem anderen zu sehen. Fehlt es, zeigt der Auftritt ein Paket
-export const geschenkbild = url => { if (!url) return null; let x = bilder.get(url); if (!x) { x = laden.load(url, undefined, undefined, () => { x.kaputt = true; }); x.colorSpace = THREE.SRGBColorSpace; bilder.set(url, x); if (bilder.size > 60) { const [k, y] = bilder.entries().next().value; bilder.delete(k); y.dispose(); } } const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: x, transparent: true, depthTest: false, toneMapped: false })); s.renderOrder = 12; s.textur = x; return s; };
+/* Etwas gedämpft, sonst überstrahlt das Nachleuchten (film.js) helle Geschenke */ export const geschenkbild = url => { if (!url) return null; let x = bilder.get(url); if (!x) { x = laden.load(url, undefined, undefined, () => { x.kaputt = true; }); x.colorSpace = THREE.SRGBColorSpace; bilder.set(url, x); if (bilder.size > 60) { const [k, y] = bilder.entries().next().value; bilder.delete(k); y.dispose(); } } const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: x, color: 0xbcbcbc, transparent: true, depthTest: false, toneMapped: false })); s.renderOrder = 12; s.textur = x; return s; };
 const gut = b => !!b && !!b.textur.image && !b.textur.kaputt;
 const schickt = m => `schickt ${m.stand > 1 ? m.stand + ' mal ' : ''}${m.geschenk}`;
 
-const ROT = [0xff3f6e, 0xff7ab0, 0xffc928, 0x57c8ff, 0xb58bff], ROSA = [0xff5d8a, 0xff9bd2, 0xffffff, 0xffe27a];
+const FOLIE = [0xdfe4ee, 0xd08a4a, 0xe2b45a, 0x8fa9c4, 0xb9bfca], ROSA = [0xffb45a, 0xffe6b8, 0xffffff, 0xff8a3a];
 // Strahlenkranz hinter dem Geschenk
-const KRANZ = Dreiecke(reihe(12, (i, a) => [[0, 0, 0], [Math.cos(a - 0.13), Math.sin(a - 0.13), 0], [Math.cos(a + 0.13), Math.sin(a + 0.13), 0]])), KRANZSTOFF = new THREE.MeshBasicMaterial({ color: 0xfff1a8, transparent: true, opacity: 0.55, depthTest: false, depthWrite: false, side: THREE.DoubleSide, toneMapped: false });
+// Gegenlicht hinter dem Geschenk: weiche, ungleiche Strahlen wie in einer Linse, dazu ein schmaler Lichtstreif quer. Außen läuft alles ins Dunkle aus
+export const KRANZ = new THREE.PlaneGeometry(3, 3), KRANZSTOFF = new THREE.ShaderMaterial({ transparent: true, depthTest: false, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide, toneMapped: false, uniforms: { f: { value: new THREE.Color(0xffb866) } }, vertexShader: 'varying vec2 q; void main() { q = uv * 2. - 1.; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }',
+  fragmentShader: `varying vec2 q; uniform vec3 f; void main() { float r = length(q), a = atan(q.y, q.x), s = .5 + .5 * sin(a * 7.) * sin(a * 3. + 1.3) + .35 * sin(a * 13. + .7) * sin(a * 5.), aus = smoothstep(1., .15, r); float h = exp(-r * 4.2) * .5 + pow(max(0., s), 2.6) * .3 * aus * aus + exp(-abs(q.y) * 60.) * .0; gl_FragColor = vec4(mix(f, vec3(1., .95, .86), exp(-r * 7.)) * h * aus, 1.); }` });
 
 // Ein Geschenk als Bild, solange es das Bild gibt, sonst als Paket
 function gabe(m, farben) { const o = new THREE.Group(), pk = paket(...farben), bild = geschenkbild(m.bild); o.add(pk); if (bild) o.add(bild); o.stell = k => { const b = gut(bild); o.visible = k > 0.001; if (bild) { bild.visible = b; bild.scale.setScalar(Math.max(0.001, k)); } pk.visible = !b; pk.scale.setScalar(Math.max(0.001, k * 0.52)); }; o.imBild = () => gut(bild); o.neige = w => { if (bild) bild.material.rotation = w; pk.rotation.z = w; }; return o; }
 
 export function klein(st, x, wort) {
   const m = x.m, N = Math.round(klemm(m.stand ?? 1, 1, 5)), auf = x.auf - x.ab, ende = x.d, regen = {}, l = [], stand0 = m.stand ?? 1, gross = [1.9, 1.6, 1.45, 1.25, 1.15][N - 1];
-  for (let i = 0; i < N; i++) { const q = i - (N - 1) / 2, o = gabe(m, PAKETFARBEN[0]), ballon = netz([herz(ROT[i], [0, 1.72, 0], [0, 0, 0], 0.62), stange(0.018, 0.95, 0xffffff, [0, 0.72, 0])], glanz); o.add(ballon); st.g.add(o); l.push({ o, ballon, i, x: q * [0, 1.9, 1.6, 1.4, 1.25][N - 1], y: 1.85 - Math.abs(q) ** 1.5 * 0.3, z: 4.2 - Math.abs(q) * 0.25, spaet: i * 0.08 }); }
+  for (let i = 0; i < N; i++) { const q = i - (N - 1) / 2, o = gabe(m, PAKETFARBEN[0]), ballon = netz([t(Kugel(0.66, 2), FOLIE[i], [0, 1.78, 0], [0, 0, 0], [1, 1.12, 1]), t(Reif(0.655, 0.03, 20), 0x3a4250, [0, 1.74, 0], [PI / 2, 0, 0]), t(Kegel(0.13, 0.2, 8), 0x3a4250, [0, 1.0, 0]), stange(0.018, 0.5, 0xb9c2cf, [0, 0.68, 0])], glanz); o.add(ballon); st.g.add(o); l.push({ o, ballon, i, x: q * [0, 1.9, 1.6, 1.4, 1.25][N - 1], y: 1.85 - Math.abs(q) ** 1.5 * 0.3, z: 4.2 - Math.abs(q) * 0.25, spaet: i * 0.08 }); }
   const wer = arbeiter(), h = st.steh(wer, st.platz('ARBEIT'), 0.95, 0.1), ort = V(0, 0, 0);
   return u => {
     for (const e of l) {
@@ -51,7 +54,7 @@ function imFlitzer(st, farben, auf, MITTE) {
     const f = klemm((u - los) / fallzeit); weg.getPoint(0.5, HER); HER.y -= 1.2; pk.visible = fl.visible && u < auf; if (u < los) pk.position.copy(fl.position).add(ort.set(0, -1.2, 0)); else pk.position.lerpVectors(HER, MITTE, f * f); pk.children[0].visible = u < los; pk.rotation.set(0.12, u * 1.6, Math.sin(u * 6) * 0.1 + f * 0.3); st.klingt('n', Math.max(0.1, los * 0.75), u, 'flitzer');
   };
 }
-const FEUER = [0xffe27a, 0xffa02e, 0xff6a2e], BUNT = [0xffd75e, 0xff9bd2, 0x8fe6ff, 0xffffff];
+const FEUER = [0xffe27a, 0xffa02e, 0xff6a2e], BUNT = [0xffc46a, 0xff8a3a, 0xbfe4ff, 0xffffff];
 // Als Komet: aus der Tiefe des Alls im Bogen nach vorn, mit Funkenschweif
 function alsKomet(st, m, farben, auf, MITTE) {
   const o = gabe(m, farben), P = [V(9.5, 8.6, -16), V(-5.5, 9.0, 5), MITTE], fx = st.b.fx, ort = V(0, 0, 0), vor = V(0, 0, 0), bahn = (p, aus) => aus.copy(P[0]).multiplyScalar((1 - p) ** 2).addScaledVector(P[1], 2 * p * (1 - p)).addScaledVector(P[2], p * p); st.g.add(o); let rest = 0;
@@ -64,7 +67,7 @@ function alsKomet(st, m, farben, auf, MITTE) {
 function einschlag(st, kl, o) {
   st.hoer('einschlag'); const fx = st.b.fx, kf = st.b.kf; if (!fx) return; const n = kl > 2 ? 250 : 190, v = V(0, 0, 0), p = V(0, 0, 0);
   for (let i = 0; i < n; i++) { const y = 1 - 2 * (i + 0.5) / n, k = Math.sqrt(1 - y * y), a = i * 2.39996, heiss = i % 4 === 0; v.set(Math.cos(a) * k, y, Math.sin(a) * k); p.copy(o).addScaledVector(v, 1.7); fx.wirf(p, v.clone().multiplyScalar(heiss ? wuerfel(4, 7) : wuerfel(9, 14)), { farbe: heiss ? FEUER[i % 3] : BUNT[i % 4], leben: heiss ? wuerfel(0.6, 1) : wuerfel(1, 1.6), gross: heiss ? wuerfel(0.6, 0.9) : wuerfel(0.35, 0.6), fall: heiss ? 1.6 : 3 }); }
-  for (let i = 0; i < 46; i++) kf?.wirf(o, V(wuerfel(-5, 5), wuerfel(3, 10), wuerfel(-1, 4)), { g: wuerfel(0.8, 1.6), leben: wuerfel(1.8, 3), fall: wuerfel(3.6, 5), farbe: ROT[i % 5], dreh: wuerfel(3, 9) });
+  for (let i = 0; i < 46; i++) kf?.wirf(o, V(wuerfel(-5, 5), wuerfel(3, 10), wuerfel(-1, 4)), { g: wuerfel(0.8, 1.6), leben: wuerfel(1.8, 3), fall: wuerfel(3.6, 5), farbe: BUNT[i % BUNT.length], dreh: wuerfel(3, 9) });
 }
 const KNALLER = [[0.55, -4.0, 2.4, 0x35d6ff, 'kugel', 'knall1'], [1.0, 4.1, 3.4, 0xff4fb0, 'ring', 'knall2'], [1.5, -3.6, 6.0, 0x7bff9a, 'kugel', 'knall3'], [2.0, 3.9, 6.2, 0xffc928, 'weide', 'knall1']];
 

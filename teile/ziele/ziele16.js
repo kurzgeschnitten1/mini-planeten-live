@@ -16,7 +16,7 @@ const FARBEN = [[0xfff6b0, 0xffc93a, 0xff8a3a], [0xffe0f4, 0xff8ad0, 0xd45ae8], 
 // Komet, fliegt nach -x: Kopf auf 0, der Schweif weht nach +x. l: Länge des Schweifs
 const komet = (c, [a, b, d], l = 1.6, r = 0.2, fein = 1) => { c.licht(t(Kugel(r, fein), a), t(Kegel(r * 0.96, l, 7), b, [l / 2 + r * 0.15, 0, 0], [0, 0, -PI / 2]), mal(3, i => t(Kegel(r * 0.4, l * (0.62 - i * 0.1), 4), i === 1 ? a : d, [l * (0.36 - i * 0.03), (i - 1) * r * 0.85, (i % 2) * r * 0.7], [0, 0, -PI / 2 + (i - 1) * 0.12]))); };
 // Kopf eines Kometen mit Gesicht nach +z, 1,1 breit
-const kometkopf = (f, wach = true) => [t(Kugel(0.5, 1), f), wach ? kuller(0.17, 0.08, 0.46, 0.115) : zu(0.18, 0.07, 0.46, 0.085), laecheln(0.11, -0.1, 0.49), [-1, 1].map(q => t(scheibe(0.07, 7), 0xff8a8a, [q * 0.32, -0.08, 0.41], [0, q * 0.6, 0]))];
+const kometkopf = (f, wach = true) => [t(Kugel(0.5, 1), f), wach ? kuller(0.17, 0.08, 0.46, 0.115) : zu(0.18, 0.07, 0.46, 0.085), laecheln(0.11, -0.1, 0.49)];
 // Eine Strähne aus Gliedern, jede hängt an der vorigen: weht nach +y
 const straehne = (c, f, n, r, l, i = 0, v = 3) => { const glied = (d, k) => { d.matt(t(Rohr(r * (1 - (k + 1) / n) + 0.012, r * (1 - k / n) + 0.012, l, 6), f[k % f.length], [0, l / 2, 0])); if (k < n - 1) d.dreht(e => glied(e, k + 1), [0, l * 0.94, 0], (o, T) => { o.rotation.set(Math.sin(T * v - k * 0.9 + i) * 0.12, 0, Math.sin(T * v * 0.8 - k * 0.8 + i) * 0.2); }); }; glied(c, 0); };
 // ---------- Asteroidenburg ----------
@@ -160,7 +160,7 @@ export const FUNDE = {
     b.dreht(c => {
       c.glanz(drehe([[0, -0.44], [0.24, -0.4], [0.42, -0.24], [0.52, 0.0], [0.5, 0.02]], 15, 0xc9d2ee), drehe([[0, -0.4], [0.22, -0.36], [0.39, -0.22], [0.5, 0.02]].reverse(), 15, 0x9aa3cf), t(rohrform([[0.46, -0.02, 0], [0.58, 0.3, 0], [0.62, 0.75, 0], [0.6, 1.1, 0], [0.48, 1.24, 0], [0.38, 1.14, 0]], 0.05, 16, 6), 0xc9d2ee)); c.matt(t(Rohr(0.075, 0.075, 0.4, 8), ROT, [0.615, 0.78, 0], [0, 0, 0.0]));
       c.dreht(d => { d.glanz(t(scheibe(0.47, 16), 0xff9a3a, [0, 0, 0], [-PI / 2, 0, 0])); d.matt([[-0.2, 0.12, 0xff6a3a], [0.16, 0.2, 0x63cf74], [0.02, -0.16, 0xff6a3a], [0.26, -0.08, 0xfff0c0], [-0.28, -0.14, 0x63cf74], [-0.02, 0.3, 0xfff0c0]].map(([x, z, f], i) => t(i % 3 === 2 ? Kugel(0.065, 0) : Rohr(0.065, 0.065, 0.05, 8), f, [x, 0.02, z], [0.15, 0, 0.1]))); }, [0, -0.07, 0], (o, T) => { o.rotation.set(Math.sin(T * 2.4) * 0.06, 0, Math.cos(T * 2.4) * 0.06); });
-      c.dreht(d => d.matt(bewege([...kueken(0xffffff).slice(0, 2), ...[-1, 1].map(q => t(scheibe(0.055, 7), NACHT, [q * 0.17, 0.72, 0.335], [-0.1, q * 0.4, 0])), t(Rohr(0.27, 0.27, 0.16, 10), 0xffffff, [0, 0.98, 0]), [[0, 1.2, 0, 0.23], [-0.18, 1.14, 0, 0.19], [0.18, 1.14, 0, 0.19]].map(([x, y, z, r]) => t(Kugel(r, 1), 0xf4f6ff, [x, y, z]))].flat(9), [0, 0, 0], [0, 0, 0], 0.5)), [-0.24, -0.02, 0.18], (o, T) => { o.position.y = -0.2 + Math.sin(T * 2.4) * 0.03; o.rotation.z = 0.12 + Math.sin(T * 2.4) * 0.1; });
+      c.dreht(d => d.matt(bewege([...kueken(0xffffff), ...[-1, 1].map(q => t(scheibe(0.055, 7), NACHT, [q * 0.17, 0.72, 0.335], [-0.1, q * 0.4, 0])), t(Rohr(0.27, 0.27, 0.16, 10), 0xffffff, [0, 0.98, 0]), [[0, 1.2, 0, 0.23], [-0.18, 1.14, 0, 0.19], [0.18, 1.14, 0, 0.19]].map(([x, y, z, r]) => t(Kugel(r, 1), 0xf4f6ff, [x, y, z]))].flat(9), [0, 0, 0], [0, 0, 0], 0.5)), [-0.24, -0.02, 0.18], (o, T) => { o.position.y = -0.2 + Math.sin(T * 2.4) * 0.03; o.rotation.z = 0.12 + Math.sin(T * 2.4) * 0.1; });
     }, [-0.1, -0.38, 0], (o, T) => { o.rotation.set(0.32, 0.22 + Math.sin(T * 0.9) * 0.12, Math.sin(T * 1.8) * 0.05); });
     steigt(b, 4, [0.05, -0.2, 0.1], (c, i) => c.glas(t(Kugel(0.13 + (i % 2) * 0.05, 1), 0xffffff)), 0.9, 0.35, 0.16);
   }),
@@ -190,7 +190,7 @@ export const DENKMAELER = {
     b.matt(drehe([[0.5, -0.12], [0.56, 0], [0.76, 0.66], [0.8, 0.68]], 14, m => m.y > 0.5 ? 0xf08a50 : 0xd96f3c), t(Rohr(0.86, 0.82, 0.2, 14), 0xf08a50, [0, 0.72, 0]), t(Rohr(0.74, 0.74, 0.04, 12), 0x5a3a34, [0, 0.81, 0]), t(Rohr(0.86, 0.92, 0.1, 14), 0xffffff, [0, -0.1, 0]));
     b.matt([0.12, 2.75].map(a => bewege(blattwerk(), [0, 0.8, 0], [0, a, 0])));
     b.dreht(c => {
-      c.licht(t(Kugel(0.56, 2), m => m.y > 0.2 ? 0xffe680 : m.y > -0.2 ? 0xffd040 : 0xffb030)); c.matt(kuller(0.2, 0.08, 0.53, 0.14, { hoch: 0.25 }), laecheln(0.13, -0.13, 0.56), [-1, 1].map(q => t(scheibe(0.085, 8), 0xff8a5a, [q * 0.36, -0.1, 0.45], [0, q * 0.65, 0])));
+      c.licht(t(Kugel(0.56, 2), m => m.y > 0.2 ? 0xffe680 : m.y > -0.2 ? 0xffd040 : 0xffb030)); c.matt(kuller(0.2, 0.08, 0.53, 0.14, { hoch: 0.25 }), laecheln(0.13, -0.13, 0.56));
       [[-0.36, 0.3, 0.62, 5], [-0.16, 0.46, 0.24, 6], [0.06, 0.5, -0.06, 7], [0.26, 0.42, -0.34, 6], [0.42, 0.24, -0.72, 5]].forEach(([x, y, a, n], i) => c.dreht(d => straehne(d, i % 2 ? [0xffb03a, 0xff8a3a, 0xff6a5a] : [0xffd84a, 0xffb03a, 0xff9a3a], n, 0.21, 0.23, i * 1.1, 2.6), [x, y, -0.1], (o, T) => { o.rotation.set(-0.1, 0, a + Math.sin(T * 1.7 + i) * 0.06); }));
     }, [0, 1.3, 0], (o, T) => { o.rotation.z = Math.sin(T * 1.5) * 0.07; o.position.y = 1.3 + Math.sin(T * 3) * 0.025; });
     // Gießt lieber mit Sternenstaub

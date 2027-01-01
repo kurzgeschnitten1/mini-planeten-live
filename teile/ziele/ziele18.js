@@ -1,5 +1,5 @@
 // Zeitalter 18 (Sonnensystem): Doppelsonne und Supernova. Regeln und Maße wie in welten/welten01.js, funde/funde01.js und funde/denkmal01.js
-import { THREE, V, t, Dreiecke, Kugel, Rohr, Kegel, Kiste, bewege, PI } from '../bausteine.js';
+import { THREE, V, t, Dreiecke, Kugel, Rohr, Kegel, Kiste, bewege, strahl as feuerstrahl, PI } from '../bausteine.js';
 import { kasten } from '../grundlagen.js';
 import { richtung } from '../bausatz.js';
 import { klemm, weich } from '../huhn.js';
@@ -7,15 +7,15 @@ import { KUEKEN, NACHT, kopf, mal, scheibe, stab } from '../figuren.js';
 import { offen, rohrform } from '../bauten/hilfe.js';
 import { GOLD, ROT, blatt, brocken, feld, laecheln, los, umlauf } from '../zutaten.js';
 import { grund, welle } from '../welten/welten01.js';
-import { FUNKEL, aufrecht, drehe, fluegel, funkelt, kueken, kuller, passt, ring, stand, stelle, steht, stern, sternform, strom, zu } from '../welten/helfer.js';
+import { FUNKEL, aufrecht, drehe, fluegel, funkelt, kueken, kuller, passt, ring, schimmer, stand, stelle, steht, stern, sternform, strom, zu } from '../welten/helfer.js';
 
 const HOLZ = 0x9a5f38, TUERKIS = 0x22c3b6;
-// Sonne mit Gesicht, schaut nach +z. Der Strahlenkranz dreht sich von allein
-const sonne = (c, r, [hell, mitte, dunkel, strahl], { n = 12, v = 0.5, lacht = false, gesicht = null } = {}) => {
-  c.licht(t(Kugel(r, 2), m => m.y > r * 0.42 ? hell : m.y > -r * 0.3 ? mitte : dunkel)); c.matt(lacht ? zu(r * 0.33, r * 0.12, r * 0.93, r * 0.14, NACHT, false) : kuller(r * 0.32, r * 0.14, r * 0.93, r * 0.2, gesicht ?? {}), laecheln(r * 0.24, -r * 0.14, r * 0.98), [-1, 1].map(q => t(scheibe(r * 0.13, 9), 0xff7a5a, [q * r * 0.62, -r * 0.16, r * 0.78], [0, q * 0.68, 0])));
-  c.dreht(d => d.licht(mal(n, i => { const a = i / n * 6.2832, l = i % 2 ? 0.3 : 0.46; return t(Kegel(r * 0.17, r * l, 4), i % 2 ? strahl : mitte, [Math.cos(a) * r * (1.1 + l / 2), Math.sin(a) * r * (1.1 + l / 2), -r * 0.12], [0, 0, a - PI / 2]); })), [0, 0, 0], (o, T) => { o.rotation.z = T * v; });
+// Sonne. Der Strahlenkranz aus Ausbrüchen dreht sich langsam
+const sonne = (c, r, [hell, mitte, dunkel, strahl], { n = 12, v = 0.5 } = {}) => {
+  c.plasma(t(Kugel(r, 4), m => m.y > r * 0.42 ? hell : m.y > -r * 0.3 ? mitte : dunkel)); c.schein(schimmer(r * 2.3, strahl, [0, 0, -r * 0.3], 36));
+  c.dreht(d => d.schein(mal(n, i => { const a = i / n * 6.2832, l = 0.55 + 0.75 * los(i + n); return bewege([feuerstrahl({ f: 0xff6a1f, kern: 0xffd9a0, r: r * 0.13, h: r * l, n: 5, auf: true, huellen: 2, stark: 0.8, wind: 0.08 })], [Math.cos(a) * r * 0.97, Math.sin(a) * r * 0.97, -r * 0.1], [0, 0, a - PI / 2]); })), [0, 0, 0], (o, T) => { o.rotation.z = T * v * 0.25; });
 };
-const GELBE = [0xfff08a, 0xffd83a, 0xffb52a, 0xffe98a], ROSANE = [0xffc6a0, 0xff8f7a, 0xff6a86, 0xffd0b0];
+const GELBE = [0xffc45a, 0xffb040, 0xff9a30, 0xffb060], ROSANE = [0xff8a5a, 0xff6a3c, 0xe84a2a, 0xff7a4a];
 // Kamel, schaut nach +x: zwei Höcker, zwei Hüte
 const kamel = (c, i = 0) => {
   const F = 0xc98a48, D = 0xa86c34; c.matt(t(Kugel(0.44, 1), F, [0, 0.86, 0], [0, 0, 0], [1.35, 0.8, 0.8]), [-1, 1].map(q => t(Kugel(0.27, 1), F, [q * 0.27, 1.2, 0], [0, 0, 0], [0.85, 1.05, 0.8])), [-1, 1].flatMap(q => [t(Rohr(0.32, 0.32, 0.04, 10), q > 0 ? 0xff7ab8 : 0x5fe0e8, [q * 0.27, 1.46, 0], [0, 0, -q * 0.12]), t(Rohr(0.15, 0.19, 0.17, 9), q > 0 ? 0xff9acb : 0x9ff0f4, [q * 0.28, 1.55, 0], [0, 0, -q * 0.12])]));
@@ -44,8 +44,8 @@ export const WELTEN = {
     b.glanz(stelle([t(new THREE.SphereGeometry(3.0, 22, 3, 0, 6.2832, 0, 0.3), m => m.length() > 0 && Math.hypot(m.x, m.z) < 0.5 ? 0x5fe6e6 : 0x36d2d8, [0, -2.99, 0])], -34, -27, 1, 0, 1));
     // Die beiden Sonnen und ihr Ball
     const nicken = (T, ab) => { const u = umlauf(T, 0.24, ab); return Math.sin(klemm(u / 0.12) * PI) * 0.2; };
-    w.frei(c => sonne(c, 1.08, GELBE, { gesicht: { seit: 0.3, hoch: 0.12 } }), (o, T) => { o.position.set(-2.95 + nicken(T, 0) * 0.5, 2.85 + Math.sin(T * 0.9) * 0.08 + nicken(T, 0), -1.3); o.rotation.set(-0.22, 0.22, Math.sin(T * 0.9) * 0.06); });
-    w.frei(c => sonne(c, 0.86, ROSANE, { n: 10, v: -0.65, gesicht: { seit: -0.3, hoch: 0.2 } }), (o, T) => { o.position.set(4.0 - nicken(T, 0.5) * 0.4, 1.05 + Math.sin(T * 0.9 + 2) * 0.08 + nicken(T, 0.5), -0.9); o.rotation.set(-0.2, -0.22, Math.sin(T * 0.9 + 2) * 0.06); });
+    w.frei(c => sonne(c, 1.08, GELBE), (o, T) => { o.position.set(-2.82 + nicken(T, 0) * 0.5, 2.85 + Math.sin(T * 0.9) * 0.08 + nicken(T, 0), -1.3); o.rotation.set(-0.22, 0.22, Math.sin(T * 0.9) * 0.06); });
+    w.frei(c => sonne(c, 0.86, ROSANE, { n: 10, v: -0.65 }), (o, T) => { o.position.set(3.36 - nicken(T, 0.5) * 0.4, 1.35 + Math.sin(T * 0.9 + 2) * 0.08 + nicken(T, 0.5), -0.9); o.rotation.set(-0.2, -0.22, Math.sin(T * 0.9 + 2) * 0.06); });
     w.frei(c => c.matt(t(Kugel(0.34, 2), m => [ROT, 0xffffff, 0x3f8cff, 0xffffff, 0x35c27a, 0xffffff][Math.floor((Math.atan2(m.z, m.x) + PI) / 6.2833 * 6) % 6])), (o, T) => { const u = umlauf(T, 0.24, 0), k = u < 0.5 ? u * 2 : 2 - u * 2; o.position.set(-1.75 + k * 4.7, 3.1 - k * 1.35 + Math.sin(k * PI) * 1.05, -1.35); o.rotation.set(0.4, T * 1.5, -k * 9); });
     // Steine mit zwei Schatten. Der eine fällt nach rechts, der andere nach links
     const schatten = (l, br, g, weit = 1) => [[17, -13, 0xd48fc0], [-19, -9, 0x8aa6ee]].forEach(([x, y, f], i) => { const F = strom([[l, br, 3.02, 0.2 * g], [l + x * 0.55 * weit, br + y * 0.55 * weit, 3.02, 0.24 * g], [l + x * weit, br + y * weit, 3.02, 0.13 * g]], 8); b.matt(F.band(1, 0.035 + i * 0.012, () => f, { m: 2 })); });
@@ -78,14 +78,12 @@ export const WELTEN = {
   // Der Stern platzt vor Lachen. Seine Schale fliegt bei jedem Lacher ein Stück weiter weg und kommt zurück
   'Supernova': w => {
     const b = w.fest, VORN = V(0, 0.16, 1).normalize(), OBEN = V(0.2, 0.92, 0.34).normalize(), N = 25, KEIME = Array.from({ length: N }, (_, i) => { const y = 1 - (i + 0.5) / N * 2, a = i * 2.39996, q = Math.sqrt(1 - y * y); return V(Math.cos(a) * q, y, Math.sin(a) * q); });
-    const platten = schale(7, (m, i) => { if (m.angleTo(OBEN) < 0.62 + 0.07 * Math.sin(m.x * 9 + m.z * 7)) return 'oben'; if (m.angleTo(VORN) < 0.8) return null; let k = 0, d = 9; KEIME.forEach((s, j) => { const x = s.angleTo(m); if (x < d) { d = x; k = j; } }); return KEIME[k].angleTo(VORN) < 0.62 || KEIME[k].angleTo(OBEN) < 0.55 ? null : k; }, 3, 2.62, m => { const x = los(Math.round(m.x * 5) + Math.round(m.y * 7) * 3 + Math.round(m.z * 6) * 5); return x > 0.66 ? 0x7a56d8 : x > 0.3 ? 0x6442c0 : 0x5236a6; }, m => m.length() > 2.9 ? 0xffb43a : m.length() > 2.7 ? 0xff8f3a : 0xffd86a);
+    const platten = schale(7, (m, i) => { if (m.angleTo(OBEN) < 0.62 + 0.07 * Math.sin(m.x * 9 + m.z * 7)) return 'oben'; if (m.angleTo(VORN) < 0.8) return null; let k = 0, d = 9; KEIME.forEach((s, j) => { const x = s.angleTo(m); if (x < d) { d = x; k = j; } }); return KEIME[k].angleTo(VORN) < 0.62 || KEIME[k].angleTo(OBEN) < 0.55 ? null : k; }, 3, 2.62, m => { const x = los(Math.round(m.x * 5) + Math.round(m.y * 7) * 3 + Math.round(m.z * 6) * 5); return x > 0.66 ? 0x5a4a48 : x > 0.3 ? 0x483c3e : 0x362e34; }, m => m.length() > 2.9 ? 0xff7a24 : m.length() > 2.7 ? 0xff9a3a : 0xffd08a);
     for (const { k, matt, licht } of platten) if (k === 'oben') { b.matt(matt); b.licht(licht); } else w.frei(c => { c.matt(matt); c.licht(licht); }, (o, T) => { const s = KEIME[k], d = 0.1 + 0.52 * lacht(T - 0.02 * (k % 5)) + 0.18 * (0.5 + 0.5 * Math.sin(T * 1.3 + k * 1.7)); o.position.copy(s).multiplyScalar(d); o.rotation.set(Math.sin(T * 1.3 + k) * 0.03, Math.sin(T * 1.1 + k * 2) * 0.03, 0); });
-    // Der Kern mit dem Gesicht
-    w.frei(c => { c.licht(t(Kugel(2.5, 4), m => { const a = m.clone().normalize().angleTo(VORN); return a < 0.5 ? 0xfff6b8 : a < 0.82 ? 0xffe468 : a < 1.15 ? 0xffc63a : 0xff9a3a; })); c.dreht(d => {
-      d.matt([-1, 1].map(q => t(new THREE.TorusGeometry(0.36, 0.085, 5, 12, PI), 0x4a1f5c, [q * 0.8, 0.26, 2.4], [-0.1, q * 0.34, 0])), t(new THREE.CircleGeometry(0.78, 18, PI, PI), 0x7a1840, [0, -0.02, 2.51], [0.06, 0, 0], [1, 1.12, 1]), t(new THREE.CircleGeometry(0.46, 14), 0xff6f8a, [0, -0.62, 2.475], [0.2, 0, 0], [1, 0.48, 1]), t(kasten(1.36, 0.17, 0.03), 0xffffff, [0, -0.1, 2.525], [0.06, 0, 0]), [-1, 1].map(q => t(scheibe(0.24, 11), 0xff9a5a, [q * 1.27, -0.16, 2.15], [0, q * 0.55, 0]))); }, [0, 0, 0], (o, T) => { const k = lacht(T); o.rotation.set(-0.12 - k * 0.05, 0, Math.sin(T * 1.1) * 0.05); o.scale.setScalar(1 + k * 0.012); });
-      for (const q of [-1, 1]) for (const i of [0, 1]) c.dreht(d => d.licht(t(Kugel(0.13, 0), 0x8fe4ff, [0, 0, 0], [0, 0, 0], [0.85, 1.25, 0.8])), [0, 0, 0], (o, T) => { const u = umlauf(T, 0.62, i * 0.5 + (q > 0 ? 0.2 : 0)); o.position.set(q * (1.2 + u * 1.7), 0.5 + u * 1.5 - u * u * 2.5, 2.25 + u * 0.3); o.rotation.z = -q * (0.9 + u); o.scale.setScalar(Math.max(0.001, 1.1 * Math.min(1, u * 7, (1 - u) * 4))); }); }, (o, T) => { const k = lacht(T); o.scale.setScalar(1 + k * 0.022); });
+    // Der Kern: brodelt und atmet
+    w.frei(c => { c.plasma(t(Kugel(2.5, 5), m => { const a = m.clone().normalize().angleTo(VORN); return a < 0.6 ? 0xffe0a8 : a < 1.15 ? 0xffb860 : 0xff8a3a; })); c.schein(schimmer(3.9, 0xff8a3a, [0, 0, 0], 40)); }, (o, T) => { const k = lacht(T); o.scale.setScalar(1 + k * 0.022); });
     // Bunte Wolken rasen nach außen, dazwischen Strahlen und Funken
-    const F = [0xff6fc8, 0xa27bff, 0x4fe0e6, 0xffc84a, 0xff8f6a, 0x7fb4ff];
+    const F = [0xb8603a, 0x6a7488, 0x3f8a98, 0xd09a4a, 0xa84a34, 0x6f8fb8];
     for (let i = 0; i < 24; i++) { const a = i * 2.39996 + 0.3, z = -0.9 + los(i) * 1.1, d = V(Math.cos(a), Math.sin(a), z).normalize(); if (d.y > 0.55 && d.z > -0.2) d.z = -0.7; w.frei(c => c.matt(t(Kugel(0.5, 1), F[i % 6], [0, 0, 0], [i, i * 2, 0], [1, 0.82, 0.9]), t(Kugel(0.33, 0), F[i % 6], [0.36, 0.16, 0.05]), t(Kugel(0.27, 0), F[(i + 1) % 6], [-0.34, -0.08, 0.1])), (o, T) => { const u = umlauf(T, 0.2, i * 0.618); o.position.copy(d).multiplyScalar(2.7 + u * 1.85); o.rotation.z = a + T * 0.2; o.scale.setScalar(Math.max(0.001, (0.62 + u * 0.72) * Math.min(1, u * 6, (1 - u) * 3.2))); }); }
     for (const k of [0, 1, 2]) w.frei(c => c.licht(mal(16, i => { const a = i / 16 * 6.2832 + k * 0.13, z = -0.55 + los(i + k * 16) * 0.5, d = V(Math.cos(a), Math.sin(a), z).normalize(), q = new THREE.Euler().setFromQuaternion(new THREE.Quaternion().setFromUnitVectors(V(0, 1, 0), d), 'ZYX'); return [t(Kegel(0.05, 0.62, 4), F[(i + k) % 6], d.clone().multiplyScalar(3.35).toArray(), [q.x, q.y, q.z]), i % 2 ? [] : t(FUNKEL, 0xffffff, d.clone().multiplyScalar(3.85).toArray(), [0, 0, i], [0.2, 0.2, 1])]; }).flat(9)), (o, T) => { const u = umlauf(T, 0.5, k / 3); o.scale.setScalar(0.72 + u * 0.5); o.visible = u > 0.05 && u < 0.9; });
     // Rechts sitzt das Publikum. Bei jedem Lacher fliegen ihm die Federn nach hinten
@@ -132,7 +130,7 @@ export const FUNDE = {
     b.glanz(t(Rohr(0.74, 0.5, 0.09, 18), 0xffffff, [0, -0.84, 0]), t(new THREE.RingGeometry(0.52, 0.6, 22, 1), 0x3f8cff, [0, -0.79, 0], [-PI / 2, 0, 0])); b.matt(t(kasten(0.62, 0.02, 0.62), 0xff9ac0, [0, -0.785, 0], [0, 0.5, 0]));
     b.dreht(c => {
       const F = m => m.y > 0.3 ? 0xc4742a : (Math.round(Math.atan2(m.z, m.x) * 2.55) % 2 ? 0xe0953f : 0xd4853a); c.matt(drehe([[0.24, -0.74], [0.3, -0.5], [0.31, 0.1], [0.27, 0.42], [0.15, 0.6], [0, 0.65]], 16, F)); for (const [q, y, h] of [[-1, -0.12, 0.3], [1, -0.3, 0.42]]) c.matt(t(rohrform([[q * 0.24, y, 0], [q * 0.46, y, 0], [q * 0.58, y + 0.12, 0], [q * 0.58, y + h, 0]], 0.125, 9, 8), (m => m.y > y + h - 0.12 ? 0xc4742a : 0xe0953f)), t(Kugel(0.127, 1), 0xc4742a, [q * 0.58, y + h, 0]));
-      c.matt(t(Kugel(0.17, 1), 0xffe6b8, [0.27, 0.47, 0.06]), t(Kugel(0.13, 0), 0xffe6b8, [0.14, 0.62, 0.08]), mal(22, i => { const a = i * 2.4, y = -0.6 + i * 0.05; return y > 0.32 && Math.sin(a) > 0.2 ? [] : t(kasten(0.05, 0.05, 0.04), 0xffffff, [Math.sin(a) * 0.315, y, Math.cos(a) * 0.315], [0.3, a, i]); }), kuller(0.115, 0.0, 0.3, 0.085, { hoch: 0.2 }), laecheln(0.07, -0.16, 0.325), [-1, 1].map(q => t(scheibe(0.045, 7), 0xff8a5a, [q * 0.2, -0.13, 0.265], [0, q * 0.6, 0])));
+      c.matt(t(Kugel(0.17, 1), 0xffe6b8, [0.27, 0.47, 0.06]), t(Kugel(0.13, 0), 0xffe6b8, [0.14, 0.62, 0.08]), mal(22, i => { const a = i * 2.4, y = -0.6 + i * 0.05; return y > 0.32 && Math.sin(a) > 0.2 ? [] : t(kasten(0.05, 0.05, 0.04), 0xffffff, [Math.sin(a) * 0.315, y, Math.cos(a) * 0.315], [0.3, a, i]); }), kuller(0.115, 0.0, 0.3, 0.085, { hoch: 0.2 }), laecheln(0.07, -0.16, 0.325));
     }, [0, 0, 0], (o, T) => { o.rotation.set(0, Math.sin(T * 0.9) * 0.3, Math.sin(T * 1.8) * 0.04); });
     for (let i = 0; i < 4; i++) b.dreht(c => c.matt(t(kasten(0.06, 0.05, 0.05), 0xd4853a)), [0, 0, 0], (o, T) => { const u = umlauf(T, 0.5, i / 4); o.position.set(0.3 + i * 0.07, 0.42 - u * 1.18, 0.24); o.rotation.set(T * 5, T * 3, 0); o.scale.setScalar(Math.max(0.001, Math.min(1, u * 8, (1 - u) * 5))); });
   }),

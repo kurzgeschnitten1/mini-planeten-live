@@ -1,5 +1,5 @@
 // Gemeinsames Werkzeug für Reisewelten: Ströme, Dinge, die darauf treiben, Figuren, die zur Kamera schauen, Funkelsterne
-import { THREE, V, t, Dreiecke, Kegel, PI } from '../bausteine.js';
+import { THREE, V, t, Dreiecke, Kegel, Kugel, Rohr, PI } from '../bausteine.js';
 import { klemm } from '../huhn.js';
 import { richtung } from '../bausatz.js';
 import { KUEKEN, NACHT, mal, punkt, scheibe } from '../figuren.js';
@@ -42,12 +42,12 @@ export const schimmer = (r, farbe, ort = [0, 0, 0], n = 20) => { const g = t(new
 export const passt = (gross, hoch, bau) => b => b.dreht(bau, [0, hoch, 0], o => { o.scale.setScalar(gross); });
 // Drehkörper aus freien Punkten: form(Profilpunkt, Winkel, Reihe, Spalte) gibt die Ecke
 export const drehe = (profil, n, farbe, form = ([r, y], a) => [Math.cos(a) * r, y, Math.sin(a) * r]) => { const l = [], p = (j, k) => form(profil[j], k % n / n * 6.2832, j, k % n); for (let j = 0; j < profil.length - 1; j++) for (let k = 0; k < n; k++) { const A = p(j, k), B = p(j, k + 1), C = p(j + 1, k + 1), D = p(j + 1, k); if (profil[j][0] > 0.001) l.push([A, D, B]); if (profil[j + 1][0] > 0.001) l.push([B, D, C]); } return t(Dreiecke(l), farbe); };
-// Weiße Kulleraugen mit Pupille, Blick zur Seite (seit) oder nach oben (hoch), das rechte Auge darf größer sein (zweit)
-export const kuller = (x, y, z, r, { hoch = 0, seit = 0, f = NACHT, zweit = 1 } = {}) => [-1, 1].flatMap(q => { const g = q > 0 ? zweit : 1; return [t(scheibe(r * g, 10), 0xffffff, [q * x, y, z], [-0.08, q * 0.3, 0], [1, 1.12, 1]), t(scheibe(r * 0.52 * g, 8), f, [q * x + seit * r, y + hoch * r, z + 0.016], [-0.08, q * 0.3, 0], [1, 1.12, 1])]; });
+// Augen eines Wesens: zwei dunkle, glatte Perlen, Blick zur Seite (seit) oder nach oben (hoch)
+export const kuller = (x, y, z, r, { hoch = 0, seit = 0 } = {}) => [-1, 1].map(q => t(Kugel(r * 0.56, 1), 0x0c0e15, [q * x * 1.05 + seit * r * 0.3, y + hoch * r * 0.3, z - r * 0.12], [0, q * 0.3, 0], [0.9, 1.15, 0.7]));
 // Geschlossene Augen: schlafend nach unten gebogen, lachend nach oben
 export const zu = (x, y, z, r, f = NACHT, schlaf = true) => [-1, 1].map(q => t(new THREE.TorusGeometry(r, r * 0.26, 4, 7, PI), f, [q * x, y, z], [-0.1, q * 0.3, schlaf ? PI : 0]));
-// Kleines Küken mit Augen, 1,1 hoch, und seine Flügel
-export const kueken = (f = KUEKEN, wach = true) => [...punkt(f), ...(wach ? [-1, 1].map(q => t(scheibe(0.055, 7), NACHT, [q * 0.17, 0.72, 0.335], [-0.1, q * 0.4, 0])) : zu(0.17, 0.74, 0.35, 0.06))], fluegel = (f = 0xffc21f) => [-1, 1].map(q => t(Kegel(0.12, 0.4, 3), f, [q * 0.4, 0.55, 0.04], [0, 0, q * 0.6]));
+// Kleiner Astronaut, 1 hoch, und seine Arme
+export const kueken = (f = KUEKEN) => punkt(f), fluegel = (f = KUEKEN) => [-1, 1].map(q => t(Rohr(0.055, 0.075, 0.36, 4), f, [q * 0.32, 0.42, 0.06], [0, 0, q * 0.7]));
 // Stern: als Fläche oder mit Körper
 export const sternform = (r, innen = 0.46, n = 5) => feld(mal(n * 2, i => { const a = i * PI / n, q = i % 2 ? r * innen : r; return [[Math.sin(a) * q, Math.cos(a) * q]]; }));
 export const stern = (r, f, d = 0.06, innen = 0.46) => [t(sternform(r, innen), f, [0, 0, d / 2]), t(sternform(r, innen), f, [0, 0, -d / 2], [0, PI, 0]), ...mal(10, i => { const p = k => { const a = k * PI / 5, q = k % 2 ? r * innen : r; return [Math.sin(a) * q, Math.cos(a) * q]; }, [a, b] = p(i), [c, e] = p(i + 1); return t(Dreiecke([[[a, b, d / 2], [a, b, -d / 2], [c, e, d / 2]], [[c, e, d / 2], [a, b, -d / 2], [c, e, -d / 2]]]), f); })];

@@ -11,7 +11,7 @@ import { zahnrad } from '../welten/welten02.js';
 import { drehe, funkelt, kueken, passt, ring, stand, steht, stelle } from '../welten/helfer.js';
 
 const HOLZ = 0x9a5f38, STAHL = 0xc9d2ee, DUNKELSTAHL = 0x6f78ab, ROST = 0xb5643a, MESSING = 0xf0b43c, KUPFER = 0xe08a4a;
-const kuller = (x, y, z, r, { hoch = 0, seit = 0, zweit = 1, f = NACHT } = {}) => [-1, 1].flatMap(q => { const g = q > 0 ? r * zweit : r; return [t(scheibe(g, 10), 0xffffff, [q * x, y, z], [-0.08, q * 0.2, 0], [1, 1.1, 1]), t(scheibe(g * 0.5, 8), f, [q * x + seit * g, y + hoch * g, z + 0.016], [-0.08, q * 0.2, 0], [1, 1.1, 1])]; });
+const kuller = (x, y, z, r, { hoch = 0, seit = 0 } = {}) => [-1, 1].map(q => t(Kugel(r * 0.5, 1), 0x0c0e15, [q * x + seit * r * 0.3, y + hoch * r * 0.3, z - r * 0.14], [0, q * 0.2, 0], [0.95, 1.12, 0.7]));
 const feder = (r, h, n, d, f, je = 9) => t(rohrform(mal(n * je + 1, i => { const a = i / je * 6.2832; return [[Math.cos(a) * r, i / (n * je) * h, Math.sin(a) * r]]; }), d, n * je, 4), f);
 const mutter = (r, f) => [t(new THREE.TorusGeometry(r * 0.78, r * 0.3, 4, 6), f, [0, 0, 0], [PI / 2, 0, 0], [1, 1.1, 1])];
 // Schlankes Zahnrad aus einem Stück, schaut nach +z
@@ -162,7 +162,7 @@ export const FUNDE = {
   // Muss zweimal am Tag geölt werden
   'Schnurrbart aus Zahnrädern': b => {
     b.dreht(c => {
-      c.matt(t(Kugel(0.58, 2), 0xffdcb0, [0, 0.1, -0.3], [0, 0, 0], [0.95, 1.12, 0.85]), t(Rohr(0.2, 0.3, 0.34, 8), 0xffdcb0, [0, -0.62, -0.3]), t(Rohr(0.42, 0.48, 0.14, 9), HOLZ, [0, -0.8, -0.3]), [-1, 1].map(q => t(new THREE.TorusGeometry(0.085, 0.024, 4, 8, PI), NACHT, [q * 0.21, 0.27, 0.155], [-0.2, q * 0.3, PI])), t(Kugel(0.13, 1), 0xffb890, [0, 0.12, 0.2]), [-1, 1].map(q => t(scheibe(0.075, 8), 0xff9a90, [q * 0.36, 0.08, 0.1], [-0.05, q * 0.65, 0])));
+      c.matt(t(Kugel(0.58, 2), 0xffdcb0, [0, 0.1, -0.3], [0, 0, 0], [0.95, 1.12, 0.85]), t(Rohr(0.2, 0.3, 0.34, 8), 0xffdcb0, [0, -0.62, -0.3]), t(Rohr(0.42, 0.48, 0.14, 9), HOLZ, [0, -0.8, -0.3]), [-1, 1].map(q => t(new THREE.TorusGeometry(0.085, 0.024, 4, 8, PI), NACHT, [q * 0.21, 0.27, 0.155], [-0.2, q * 0.3, PI])), t(Kugel(0.13, 1), 0xffb890, [0, 0.12, 0.2]));
       [[0.2, -0.13, 0.185, 10, MESSING, 1], [0.48, -0.17, 0.145, 8, KUPFER, -1.25], [0.69, -0.06, 0.11, 7, 0xffe07a, 1.6], [0.8, 0.12, 0.08, 6, MESSING, -2.1]].forEach(([x, y, r, n, f, v], i) => { for (const q of [-1, 1]) c.dreht(d => d.glanz(rad(r, 0.08, f, n)), [q * x, y, 0.27 - i * i * 0.028], (o, T) => { o.rotation.set(0, q * i * 0.16, q * v * T * 1.4); }); });
     }, [0, 0.06, 0], (o, T) => { o.rotation.set(0, Math.sin(T * 0.9) * 0.28, Math.sin(T * 2) * 0.03); });
   },

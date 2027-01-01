@@ -4,7 +4,7 @@ import { THREE, V, PI, t, Kiste, Rohr, Dreh, Dreiecke, bewege } from '../baustei
 import { kasten } from '../grundlagen.js';
 import { AN } from '../bausatz.js';
 import { klemm, misch, weich } from '../huhn.js';
-import { wicht, KUEKEN } from '../figuren.js';
+import { wicht, KUEKEN, aufKopf } from '../figuren.js';
 import { feld, note } from '../zutaten.js';
 import { ROT, GELB, ORANGE, TUERKIS, ROSA, LILA, GRUEN, AUGE, kreis, reihe, offen, tuete, ball, scheibe, rohrform, stab, augen, runde, versetzt, namenszug } from './hilfe.js';
 
@@ -18,15 +18,15 @@ const bogen = (r, unten, mitte, n = 12, ry = r) => [[-r, unten], [r, unten], ...
 const rahmen = (r, unten, mitte, d, n = 22, k = 6, ry = r) => rohrform([[r, unten, 0], [r, (unten + mitte) / 2, 0], ...bogen(r, unten, mitte, 10, ry).slice(2).map(([x, y]) => [x, y, 0]), [-r, (unten + mitte) / 2, 0], [-r, unten, 0]], d, n, k);
 const kroenchen = (f = GOLD) => [t(offen(0.35, 0.3, 0.2, 10), f, [0, 0.1, 0]), ...kreis(5, 0.32, (x, w, a, i) => [t(tuete(0.13, 0.26, 4), f, [x, 0.3, w], [0, -a, 0], [0.6, 1, 1]), t(okta(0.075), [ROT, TUERKIS][i % 2], [x, 0.46, w])], PI / 2)];
 const mund = (r, y, w, d = 0.22) => t(torus(r, r * d, 8, 3, PI), AUGE, [0, y, w], [0, 0, PI]);
-// Kleiner Planet mit Gesicht, Halbmesser 0,5 um die Mitte, dazu Ring und Krone wie der große
-const planetchen = (ring = true, krone = true) => [t(ball(0.5, 13, 8), m => Math.sin(m.x * 7 + 1) * Math.cos(m.y * 6) + Math.sin(m.z * 5 + m.y * 4) * 0.7 > 0.25 ? 0x86e86a : 0x62b8ff), ...augen(0.17, 0.09, 0.39, 0.13, 0.15, 8), mund(0.11, -0.1, 0.485), ...[-1, 1].map(q => t(ball(0.06, 6, 3), 0xff8fb0, [q * 0.3, -0.07, 0.4], [0, 0, 0], [1, 0.7, 0.4])), ...(ring ? [t(new THREE.RingGeometry(0.64, 0.86, 22).rotateX(-PI / 2), m => Math.hypot(m.x, m.y, m.z) > 0.75 ? 0xffb0dc : 0xb48cff, [0, 0, 0], [0.3, 0, -0.3])] : []), ...(krone ? bewege(kroenchen(), [0, 0.38, -0.02], [0, 0, 0], 0.9) : [])];
+// Kleiner Planet, Halbmesser 0,5 um die Mitte, dazu Ring und Krone wie der große
+const planetchen = (ring = true, krone = true) => [t(ball(0.5, 13, 8), m => Math.sin(m.x * 7 + 1) * Math.cos(m.y * 6) + Math.sin(m.z * 5 + m.y * 4) * 0.7 > 0.25 ? 0x6f9a58 : 0x3f7aa8), ...(ring ? [t(new THREE.RingGeometry(0.64, 0.86, 22).rotateX(-PI / 2), m => Math.hypot(m.x, m.y, m.z) > 0.75 ? 0xd8c4a2 : 0x94826c, [0, 0, 0], [0.3, 0, -0.3])] : []), ...(krone ? bewege(kroenchen(), [0, 0.38, -0.02], [0, 0, 0], 0.9) : [])];
 // Vierzackiger Glitzerstern, flach nach +z
 const glitzer = (g, f = 0xffffff) => t(feld([0, 1, 2, 3].flatMap(i => { const a = i * PI / 2; return [[Math.sin(a) * g, Math.cos(a) * g], [Math.sin(a + PI / 4) * g * 0.3, Math.cos(a + PI / 4) * g * 0.3]]; })), f);
 
 // ---------- Sonnenthron ----------
 // Samtkissen: weiches Viereck mit spitzen Ecken und zwei Goldquasten vorn, Mitte bei 0
 const kissen = (w, h, f, tief = w) => { const g = new THREE.SphereGeometry(1, 16, 5), p = g.attributes.position; for (let i = 0; i < p.count; i++) { const x = p.getX(i), y = p.getY(i), u = p.getZ(i), a = Math.atan2(u, x), e = (Math.cos(a) ** 4 + Math.sin(a) ** 4) ** -0.25, q = Math.hypot(x, u); p.setXYZ(i, x * e * w / 2, y * h / 2 * (1 - 0.35 * q * Math.abs(Math.sin(2 * a))), u * e * tief / 2); } return [t(g, f), ...[-1, 1].flatMap(q => [t(ball(0.07, 6, 4), GOLD, [q * w * 0.44, 0, tief * 0.44]), t(tuete(0.075, 0.2, 6), GOLD, [q * w * 0.45, -0.12, tief * 0.45])])]; };
-const koenig = [...wicht(0xffffff), ...bewege(kroenchen(), [0, 1.46, 0.04])], strahl = (r, lang, breit, a, f, w = 0) => t(tuete(breit, lang, 4), f, [Math.cos(a) * (r + lang / 2), Math.sin(a) * (r + lang / 2), w], [0, 0, a - PI / 2], [1, 1, 0.5]);
+const koenig = [...wicht(0xffffff), ...aufKopf(bewege(kroenchen(), [0, 1.52, 0.04]))], strahl = (r, lang, breit, a, f, w = 0) => t(tuete(breit, lang, 4), f, [Math.cos(a) * (r + lang / 2), Math.sin(a) * (r + lang / 2), w], [0, 0, a - PI / 2], [1, 1, 0.5]);
 const FELL = 0xffb23f, MAEHNE = 0xd9542a;
 const loewe = { leib: [t(ball(0.31, 9, 5), FELL, [0, 0.31, -0.08], [0, 0, 0], [0.9, 1.1, 0.95]), t(ball(0.2, 7, 4), 0xffe3a8, [0, 0.32, 0.13], [0, 0, 0], [0.95, 1.1, 0.8]), ...[-1, 1].flatMap(q => [t(ball(0.11, 6, 3), FELL, [q * 0.15, 0.07, 0.28], [0, 0, 0], [1, 0.75, 1.4]), t(ball(0.14, 6, 3), FELL, [q * 0.27, 0.12, 0.06], [0, 0, 0], [0.8, 0.9, 1.3])]), t(rohrform([[0.18, 0.12, -0.25], [0.42, 0.16, -0.2], [0.46, 0.4, -0.12], [0.4, 0.58, -0.1]], 0.045, 5, 3), FELL), t(ball(0.11, 5, 3), MAEHNE, [0.4, 0.64, -0.1])],
   kopf: [t(zacken(0.46, 0.36, 0.18, 9), MAEHNE, [0, 0, -0.04], [PI / 2, 0, 0]), t(ball(0.27, 9, 5), FELL, [0, 0, 0.06], [0, 0, 0], [1.05, 0.95, 0.9]), t(ball(0.13, 7, 4), 0xfff1d8, [0, -0.09, 0.28], [0, 0, 0], [1.3, 0.85, 0.8]), t(ball(0.05, 5, 3), AUGE, [0, -0.03, 0.39], [0, 0, 0], [1.3, 0.9, 0.8]), ...[-1, 1].map(q => t(ball(0.09, 5, 3), FELL, [q * 0.23, 0.24, 0.06])), ...augen(0.115, 0.07, 0.24, 0.078, 0.1, 6)] };
@@ -71,7 +71,7 @@ export const Sonnenthron = (b, s) => {
       c.glanz([-1, 1].flatMap(q => [stab([q * 0.76, 0.6, 0.3], [q * 0.76, B, 0.3], 0.045, GOLD, 6), stab([q * 0.76, 0.6, -0.8], [q * 0.76, B, -0.8], 0.045, GOLD2, 4), t(ball(0.09, 6, 4), HELL, [q * 0.76, 0.66, 0.3])]));
       c.glanz(t(Dreh([[0.98, 0], [0.7, 0.2], [0.36, 0.33], [0, 0.42]], 14), m => Math.floor((Math.atan2(m.z, m.x) + 2 * PI + PI / 14) / (PI / 7)) % 2 ? 0xffa928 : 0xffd84a, [0, B - 0.01, -0.25], [0, 0, 0], [1, 1, 0.8]), t(torus(0.98, 0.045, 16, 3), HELL, [0, B, -0.25], [PI / 2, 0, 0], [1, 1, 0.8]), t(ball(0.1, 7, 4), HELL, [0, B + 0.48, -0.25]));
       c.matt(kreis(14, 0.98, (x, u, a, i) => [t(new THREE.CircleGeometry(0.22, 6, PI, PI), i % 2 ? SAMT : 0xff5a72, [x, B, w(u)], [0, PI / 2 - a, 0])], PI / 2));
-      c.dreht(d => { d.licht(reihe(9, i => strahl(0.15, 0.24, 0.08, i / 8 * PI, 0xff7a2a))); d.matt(t(ball(0.2, 9, 4), 0xfff0a0, [0, 0, 0.02], [0, 0, 0], [1, 1, 0.5]), augen(0.07, 0.03, 0.1, 0.045, 0.1, 6), mund(0.05, -0.04, 0.12)); }, [0, B + 0.05, 0.56], (o, T) => { o.scale.setScalar(1.05 + sin(T, 2.2) * 0.06); });
+      c.dreht(d => { d.licht(reihe(9, i => strahl(0.15, 0.24, 0.08, i / 8 * PI, 0xff7a2a))); d.licht(t(ball(0.2, 9, 4), 0xffe2a0, [0, 0, 0.02], [0, 0, 0], [1, 1, 0.5])); }, [0, B + 0.05, 0.56], (o, T) => { o.scale.setScalar(1.05 + sin(T, 2.2) * 0.06); });
     }
   };
   // Er dreht sich langsam hin und her. 9 Eine Schildkröte trägt alles
@@ -171,11 +171,11 @@ const rumpf = (L, B, H, farben, { bug = 0.3, heck = 0.2, n = 12, deck = 0xd9a066
   return { p, oben, breit, teile: [...farben.map((f, j) => t(Dreiecke([...reihe(n, i => viereck(p(i / n, V0[j]), p(i / n, V0[j + 1]), p((i + 1) / n, V0[j + 1]), p((i + 1) / n, V0[j]))), ...viereck(p(0, V0[j], -1), p(0, V0[j + 1], -1), p(0, V0[j + 1]), p(0, V0[j]))]), f)), t(Dreiecke(reihe(n, i => { const e = (u, q) => { const [x, y, w] = p(u, 0, q); return [x, y - senk, w * 0.98]; }; return viereck(e(i / n, 1), e((i + 1) / n, 1), e((i + 1) / n, -1), e(i / n, -1)); })), deck), t(Dreiecke(reihe(n, i => { const [x, y, w] = p(i / n, 0, -1), [x2, y2, w2] = p((i + 1) / n, 0, -1); return viereck([x, y - senk, w * 0.97], [x2, y2 - senk, w2 * 0.97], [x2, y2 + senk * 0.5, w2], [x, y + senk * 0.5, w]); })), farben[0])] };
 };
 // Segeltuch: hängt von y = 0 bis -h, bläht sich nach +z. blaeh: wie weit an der Stelle u, v. aufTuch legt eine flache Form (Mitte des Tuchs ist 0/-h/2) darauf
-const blaeh = (u, v) => Math.sin(PI * klemm(u)) * (0.3 + 0.7 * Math.sin(PI * klemm(0.08 + v * 0.84))), REGENBOGEN = [0xff4f6a, 0xff9a2a, 0xffdf3a, 0x4fd06a, 0x3fa8ff, 0xa06aff];
+const blaeh = (u, v) => Math.sin(PI * klemm(u)) * (0.3 + 0.7 * Math.sin(PI * klemm(0.08 + v * 0.84))), REGENBOGEN = [0xb8484c, 0xc47a36, 0xcfae4a, 0x5a9460, 0x42789e, 0x74589c];
 const tuch = (w, h, bauch, nu = 6, nv = 6, oben = 0.86) => { const p = (i, j) => { const u = i / nu, v = j / nv; return [(u - 0.5) * w * (oben + (1 - oben) * v), -h * v + Math.sin(PI * u) * h * 0.07 * v, bauch * blaeh(u, v)]; }; return Dreiecke(reihe(nu * nv, k => { const i = k % nu, j = Math.floor(k / nu); return [[p(i, j), p(i, j + 1), p(i + 1, j)], [p(i + 1, j), p(i, j + 1), p(i + 1, j + 1)]]; })); };
 const aufTuch = (g, w, h, bauch, vor, dreh = 0) => { const a = (g.index ? g.toNonIndexed() : g).rotateZ(dreh), p = a.attributes.position; for (let i = 0; i < p.count; i++) { const y = p.getY(i) - h / 2; p.setXYZ(i, p.getX(i), y, bauch * blaeh(p.getX(i) / w + 0.5, -y / h) + p.getZ(i) + vor); } return a; };
-// Lachende Sonne auf dem Tuch
-const sonnengesicht = (r, w, h, b) => [t(aufTuch(feld(reihe(24, i => { const a = i / 24 * 2 * PI, q = i % 2 ? 1.12 : 1.55; return [[Math.sin(a) * r * q, Math.cos(a) * r * q]]; })), w, h, b, 0.03), 0xff8a1f), t(aufTuch(scheibe(r, 18), w, h, b, 0.05), 0xffd21f), ...[-1, 1].flatMap(q => [t(aufTuch(scheibe(r * 0.17, 8).scale(1, 1.3, 1).translate(q * r * 0.36, r * 0.2, 0), w, h, b, 0.075), AUGE), t(aufTuch(scheibe(r * 0.06, 5).translate(q * r * 0.36 + r * 0.05, r * 0.29, 0), w, h, b, 0.09), 0xffffff), t(aufTuch(scheibe(r * 0.16, 7).scale(1, 0.7, 1).translate(q * r * 0.62, -r * 0.16, 0), w, h, b, 0.075), 0xff9a4a)]), t(aufTuch(new THREE.RingGeometry(r * 0.32, r * 0.44, 10, 1, PI, PI).translate(0, -r * 0.08, 0), w, h, b, 0.075), AUGE)];
+// Goldene Sonne auf dem Tuch
+const sonnenbild = (r, w, h, b) => [t(aufTuch(feld(reihe(24, i => { const a = i / 24 * 2 * PI, q = i % 2 ? 1.12 : 1.55; return [[Math.sin(a) * r * q, Math.cos(a) * r * q]]; })), w, h, b, 0.03), 0xc97a24), t(aufTuch(scheibe(r, 18), w, h, b, 0.05), 0xe2b048), t(aufTuch(new THREE.RingGeometry(r * 0.72, r * 0.82, 20, 1), w, h, b, 0.075), 0xa86a1c), t(aufTuch(new THREE.RingGeometry(r * 0.3, r * 0.37, 16, 1), w, h, b, 0.075), 0xa86a1c)];
 // Riesentuch aus Strahlen in allen Farben, von der Mitte bis zum Rand
 const strahlentuch = (w, h, b) => { const rand = reihe(24, i => { const k = i % 24; return [k < 8 ? [-w / 2 + w * k / 8, h / 2] : k < 12 ? [w / 2, h / 2 - h * (k - 8) / 4] : k < 20 ? [w / 2 - w * (k - 12) / 8, -h / 2] : [-w / 2, -h / 2 + h * (k - 20) / 4]]; }); return rand.map((A, i) => { const B = rand[(i + 1) % 24], q = (P, f) => [P[0] * f, P[1] * f, 0]; return t(aufTuch(Dreiecke([0.28, 0.52, 0.76].flatMap(f => { const g = f + 0.24; return [[q(A, f), q(B, f), q(A, g)], [q(B, f), q(B, g), q(A, g)]]; })), w, h, b, 0), REGENBOGEN[i % 6]); }); };
 // Dreieckiges Vorsegel zwischen drei Punkten
@@ -192,21 +192,21 @@ export const Sonnensegel = (b, s) => {
   b.dreht(c => {
     c.matt(R.teile, stab([L * 0.72, 0.05, 0], [spriet, 0.42, 0], 0.045, HOLZ, 5, 0.03), t(ball(0.07, 6, 3), GOLD, [spriet, 0.43, 0]), [0.2, 0.36, 0.52, 0.68].map(u => { const [x, y, w] = R.p(u, 0.36, 1, 0.012); return t(scheibe(0.075, 8), LEUCHT, [x, y, w]); }));
     // Kapitän am Heck
-    if (s < 10) c.matt(bewege([...wicht(0xffffff), ...bewege(kapitaensmuetze, [0, 1.12, 0.04], [0, 0, -0.12])], [-L * 0.74, 0.02, 0.12], [0, 0.25, 0], 0.4));
+    if (s < 10) c.matt(bewege([...wicht(0xffffff), ...aufKopf(bewege(kapitaensmuetze, [0, 1.12, 0.04], [0, 0, -0.12]))], [-L * 0.74, 0.02, 0.12], [0, 0.25, 0], 0.4));
     if (!gross) {
       // 1 Goldenes Tuch am Mast, 2 rotes Vorsegel, 3 Ausguck mit Küken
       const H = s >= 3 ? 2.62 : 2.5; c.matt(stab([-0.12, -0.05, 0], [-0.12, H, 0], 0.055, HOLZ, 6, 0.04)); segel(c, -0.12, 2.22, 1.62, 1.6, 0.08, stoff(1.62, 1.6));
       if (s < 3) c.dreht(d => d.matt(t(feld([[0, 0], [0.55, -0.13], [0, -0.26]]), ROT)), [-0.12, H, 0], (o, T) => { o.rotation.y = sin(T, 3) * 0.4; });
       if (s >= 2) c.dreht(d => d.matt(t(vorsegel([0.02, 2.2, 0], [spriet - 0.04, 0.46, 0], [0.62, 0.42, 0], 0.34), m => Math.floor(m.y * 3.4) % 2 ? 0xff5a4a : ROT)), [0, 0, 0.04], (o, T) => { o.scale.z = 1 + 0.4 * sin(T, 1.7, 1.2); });
     } else if (s < 9) {
-      // 4 Drei hohe Masten mit je zwei Segeln, 5 vorn ein großes mit Sonnengesicht, 8 alle in allen Farben
+      // 4 Drei hohe Masten mit je zwei Segeln, 5 vorn ein großes mit goldener Sonne, 8 alle in allen Farben
       c.matt([[-1.02, 2.62], [0, 2.86], [1.0, 2.5]].map(([x, h]) => stab([x, -0.05, 0], [x, h, 0], 0.055, HOLZ, 6, 0.04)));
       segel(c, -1.02, 1.55, 1.0, 1.05, 0.02, stoff(1.0, 1.05), 0.4); segel(c, -1.02, 2.42, 0.78, 0.74, 0.02, stoff(0.78, 0.74), 0.9); segel(c, 1.0, 1.5, 1.0, 1.0, 0.02, stoff(1.0, 1.0), 1.5); segel(c, 1.0, 2.32, 0.76, 0.7, 0.02, stoff(0.76, 0.7), 2.0); segel(c, 0, 2.74, 0.95, 0.85, 0.05, stoff(0.95, 0.85), 2.6);
-      segel(c, 0, 1.92, s >= 5 ? 1.5 : 1.2, s >= 5 ? 1.48 : 1.3, s >= 5 ? 0.2 : 0.1, s >= 5 ? 0xfff6dc : stoff(1.2, 1.3), 0, s >= 5 ? (w, h, q) => sonnengesicht(0.42, w, h, q) : null);
+      segel(c, 0, 1.92, s >= 5 ? 1.5 : 1.2, s >= 5 ? 1.48 : 1.3, s >= 5 ? 0.2 : 0.1, s >= 5 ? 0xfff6dc : stoff(1.2, 1.3), 0, s >= 5 ? (w, h, q) => sonnenbild(0.42, w, h, q) : null);
       c.dreht(d => d.matt(t(vorsegel([1.06, 2.2, 0], [spriet - 0.04, 0.46, 0], [1.3, 0.3, 0], 0.16), m => Math.floor(m.y * 3.4) % 2 ? 0xff5a4a : ROT)), [0, 0, 0.12], (o, T) => { o.scale.z = 1 + 0.4 * sin(T, 1.7, 1.2); });
     } else {
       // 9 Ein einziges Segel, so breit wie das Schiff lang ist und noch viel breiter
-      c.matt(stab([0, -0.05, -0.05], [0, 2.92, -0.05], 0.07, HOLZ, 7, 0.05), rahe(0, 2.86, 4.5, 0.1), rahe(0, 0.47, 4.3, 0.1)); c.dreht(d => { d.matt(strahlentuch(4.5, 2.4, 0.7), sonnengesicht(0.7, 4.5, 2.4, 0.7)); }, [0, 2.86, 0.12], (o, T) => { o.scale.z = 0.95 + 0.3 * sin(T, 1.5); });
+      c.matt(stab([0, -0.05, -0.05], [0, 2.92, -0.05], 0.07, HOLZ, 7, 0.05), rahe(0, 2.86, 4.5, 0.1), rahe(0, 0.47, 4.3, 0.1)); c.dreht(d => { d.matt(strahlentuch(4.5, 2.4, 0.7), sonnenbild(0.7, 4.5, 2.4, 0.7)); }, [0, 2.86, 0.12], (o, T) => { o.scale.z = 0.95 + 0.3 * sin(T, 1.5); });
     }
     if (s >= 3) { const y = s >= 9 ? 2.9 : gross ? 2.84 : 2.5, x = gross ? 0 : -0.12; c.matt(t(offen(0.29, 0.21, 0.26, 9), 0xb9713f, [x, y + 0.1, 0.02]), t(torus(0.29, 0.035, 11, 4), GOLD, [x, y + 0.23, 0.02], [PI / 2, 0, 0])); c.dreht(d => d.matt(bewege(wicht(KUEKEN), [0, 0, 0], [0, 0, 0], 0.37), stab([0.1, 0.42, 0.22], [0.46, 0.5, 0.34], 0.045, GOLD, 6, 0.07)), [x, y + 0.06, 0.04], (o, T) => { o.rotation.y = 0.1 + sin(T, 0.8) * 0.5; }); }
     // 7 Taue voller Lichter, sie glitzern abwechselnd
@@ -230,9 +230,9 @@ Sonnensegel.ganz = { ab: 10, stelle: 'unten', bis: 13, regung: (o, T, k) => { o.
   // Leuchtende Bullaugen und ein goldener Anker
   b.licht(hin(reihe(7, i => { const [x, y, w] = R.p(0.16 + i * 0.105, 0.44, 1, 0.04); return t(scheibe(0.24, 12), LEUCHT, [x, y, w], [0.2, (x - 1) * 0.09, 0]); }))); b.glanz(hin(reihe(7, i => { const [x, y, w] = R.p(0.16 + i * 0.105, 0.44, 1, 0.05); return t(torus(0.27, 0.06, 12, 4), GOLD, [x, y, w], [0.2, (x - 1) * 0.09, 0]); })));
   // Galionsfigur: ein goldenes Küken mit Krone und ausgebreiteten Flügeln
-  const [bx, by] = R.p(1, 0); b.glanz(bewege([...wicht(GOLD, false), ...bewege(kroenchen(HELL), [0, 1.46, 0.04]), ...[-1, 1].map(q => t(ball(0.42, 7, 4), GOLD, [q * 0.6, 0.72, -0.05], [0, 0, q * 0.5], [1.1, 0.42, 0.3]))], [bx - 0.05, Y + by - 0.35, 0.25], [0, 0.25, -0.12], 0.78));
+  const [bx, by] = R.p(1, 0); b.glanz(bewege([...wicht(GOLD, false), ...aufKopf(bewege(kroenchen(HELL), [0, 1.52, 0.04])), ...[-1, 1].map(q => t(ball(0.42, 7, 4), GOLD, [q * 0.6, 0.72, -0.05], [0, 0, q * 0.5], [1.1, 0.42, 0.3]))], [bx - 0.05, Y + by - 0.35, 0.25], [0, 0.25, -0.12], 0.78));
   // Auf dem Heck dreht ein Küken am goldenen Steuerrad, daneben winken Matrosen
-  b.matt(stab([-4.15, Y - 0.2, 0.2], [-4.15, -1.5, 0.2], 0.09, 0x8a4c30, 6), bewege([...wicht(0xffffff), ...bewege(kapitaensmuetze, [0, 1.12, 0.04], [0, 0, -0.1])], [-3.45, Y - 0.12, 0.55], [0, -0.2, 0], 0.62), bewege(wicht(0xffa9cf), [4.0, Y + 0.12, 0.35], [0, -0.1, 0], 0.55), stab([-4.85, Y, 0], [-4.95, -0.9, 0], 0.06, GOLD, 6)); b.licht(t(okta(0.24), LEUCHT, [-4.95, -0.72, 0], [0, 0, 0], [0.8, 1.2, 0.8]));
+  b.matt(stab([-4.15, Y - 0.2, 0.2], [-4.15, -1.5, 0.2], 0.09, 0x8a4c30, 6), bewege([...wicht(0xffffff), ...aufKopf(bewege(kapitaensmuetze, [0, 1.12, 0.04], [0, 0, -0.1]))], [-3.45, Y - 0.12, 0.55], [0, -0.2, 0], 0.62), bewege(wicht(0xffa9cf), [4.0, Y + 0.12, 0.35], [0, -0.1, 0], 0.55), stab([-4.85, Y, 0], [-4.95, -0.9, 0], 0.06, GOLD, 6)); b.licht(t(okta(0.24), LEUCHT, [-4.95, -0.72, 0], [0, 0, 0], [0.8, 1.2, 0.8]));
   b.dreht(c => c.glanz(t(torus(0.52, 0.08, 16, 5), GOLD), [0, 1, 2, 3].map(i => t(kasten(0.09, 1.5, 0.07), 0xffd84a, [0, 0, 0], [0, 0, i * PI / 4])), t(ball(0.16, 8, 4), GOLD)), [-4.15, -1.5, 0.36], (o, T) => { o.rotation.z = sin(T, 0.9, 0.8) * 1.1; });
   // Wellen aus Sternenlicht vor und hinter dem Schiff, sie bleiben waagerecht
   for (const [i, y, w, f, z0] of [[0, -4.3, 6.3, 0x6f9cff, 1.1], [1, -4.62, 6.2, 0x97dcff, 2.4], [2, -4.95, 6.1, 0xe9f7ff, 2.7]]) b.dreht(c => { c.licht(t(feld([[-w, -5.2 - y], ...reihe(25, k => { const x = -w + k * w / 12; return [[x, (k % 2 ? 0.2 : -0.12) * (1 - (x / w) ** 4 * 0.6) - (5.1 + y) * (x / w) ** 12]]; }), [w, -5.2 - y]]), f)); c.licht(reihe(6, k => bewege([glitzer(0.28, i > 1 ? 0xffb84a : 0xfff2a0)], [-w * 0.86 + k * w * 0.34 + i * 0.3, 0.08, 0.05]))); }, [0, y, z0], (o, T) => { o.position.x = sin(T, 0.7, i * 2.1) * 0.25; o.position.y = y + sin(T, 1.1, i * 1.4) * 0.05; o.rotation.z = -sin(T, 0.9) * 0.05; });

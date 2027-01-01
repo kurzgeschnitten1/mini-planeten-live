@@ -1,17 +1,18 @@
 // Ein Bausatz sammelt die Teile eines Modells nach Stoff sortiert und verschmilzt sie zu wenigen Netzen.
 // So kostet ein voller Planet nur eine Handvoll Zeichenaufrufe. Bewegliche Teile bleiben einzeln.
-import { THREE, V, matt, glanz, licht, setze, auf } from './bausteine.js';
+import { THREE, V, matt, glanz, licht, plasma, setze, auf } from './bausteine.js';
 import { buntglas, schein } from './grundlagen.js';
 
 // Planetenzeit: Bei T = AN kommt die Kamera an. Alles, was dann vorne sein soll, rechnet mit T - AN
 export const AN = 40;
-export const STOFFE = { matt, glanz, licht, glas: buntglas, schein }, leereListe = () => Object.fromEntries(Object.keys(STOFFE).map(k => [k, []]));
+export const STOFFE = { matt, glanz, licht, glas: buntglas, schein, plasma }, leereListe = () => Object.fromEntries(Object.keys(STOFFE).map(k => [k, []]));
 export const netzAus = (geo, stoff) => { const m = new THREE.Mesh(geo, STOFFE[stoff]); m.castShadow = stoff === 'matt' || stoff === 'glanz'; m.receiveShadow = stoff === 'matt'; if (stoff === 'glas') m.renderOrder = 5; if (stoff === 'schein') m.renderOrder = 6; return m; };
 
 // Viele Formen zu einer. Einträge: Form oder [Form, Matrix]
 // schlank: für fertige Planeten, 20 statt 36 Bytes je Ecke. Eine schlanke Form lässt sich nicht noch einmal verschmelzen
+// Ist der Boden einer Welt dabei (userData.kenn, siehe boden.js), wird die Form immer schlank: Nur dort steht im vierten Farbwert, was Boden ist
 export function fuege(liste, schlank = false) {
-  let n = 0; for (const e of liste) n += (Array.isArray(e) ? e[0] : e).attributes.position.count; if (schlank) return fuegeSchlank(liste, n);
+  let n = 0; for (const e of liste) { const g = Array.isArray(e) ? e[0] : e; n += g.attributes.position.count; if (g.userData.kenn) schlank = true; } if (schlank) return fuegeSchlank(liste, n);
   const p = new Float32Array(n * 3), q = new Float32Array(n * 3), c = new Float32Array(n * 3); let o = 0;
   for (const e of liste) {
     const [g, m] = Array.isArray(e) ? e : [e, null], P = g.attributes.position.array, N = g.attributes.normal.array, C = g.attributes.color.array, k = P.length; c.set(C, o);
@@ -30,12 +31,12 @@ export function fuege(liste, schlank = false) {
 function fuegeSchlank(liste, n) {
   const p = new Float32Array(n * 3), q = new Int8Array(n * 4), c = new Uint8ClampedArray(n * 4); let o = 0, u = 0;
   for (const e of liste) {
-    const [g, m] = Array.isArray(e) ? e : [e, null], P = g.attributes.position.array, N = g.attributes.normal.array, C = g.attributes.color.array, k = P.length, w = m?.elements ?? EINS, s = 127 / Math.hypot(w[0], w[1], w[2]);
+    const [g, m] = Array.isArray(e) ? e : [e, null], P = g.attributes.position.array, N = g.attributes.normal.array, C = g.attributes.color.array, k = P.length, kenn = g.userData.kenn, w = m?.elements ?? EINS, s = 127 / Math.hypot(w[0], w[1], w[2]);
     for (let i = 0; i < k; i += 3) {
       const x = P[i], y = P[i + 1], z = P[i + 2], a = N[i], b = N[i + 1], d = N[i + 2];
       p[o++] = w[0] * x + w[4] * y + w[8] * z + w[12]; p[o++] = w[1] * x + w[5] * y + w[9] * z + w[13]; p[o++] = w[2] * x + w[6] * y + w[10] * z + w[14];
       q[u] = (w[0] * a + w[4] * b + w[8] * d) * s; q[u + 1] = (w[1] * a + w[5] * b + w[9] * d) * s; q[u + 2] = (w[2] * a + w[6] * b + w[10] * d) * s;
-      c[u] = C[i] * 255; c[u + 1] = C[i + 1] * 255; c[u + 2] = C[i + 2] * 255; c[u + 3] = 255; u += 4;
+      c[u] = C[i] * 255; c[u + 1] = C[i + 1] * 255; c[u + 2] = C[i + 2] * 255; c[u + 3] = kenn ? kenn[i / 3] : 255; u += 4;
     }
   }
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(p, 3)); g.setAttribute('normal', new THREE.BufferAttribute(q, 4, true)); g.setAttribute('color', new THREE.BufferAttribute(c, 4, true)); return g;
@@ -64,6 +65,7 @@ export class Bausatz {
   licht(...x) { return this.dazu('licht', x); }
   glas(...x) { return this.dazu('glas', x); }
   schein(...x) { return this.dazu('schein', x); }
+  plasma(...x) { return this.dazu('plasma', x); }
   // Bewegliches Teil am Bauplatz. bau(b) füllt es, lauf(o, T, i) stellt es in jedem Bild (o.position beginnt bei ort)
   dreht(bau, ort, lauf) { const b = new Bausatz(); bau(b); this.bewegt.push({ b: b.fertig(), ort, lauf }); return this; }
   // Fährt oder läuft um den ganzen Planeten: lauf(o, T) bekommt ein Objekt im Mittelpunkt des Planeten

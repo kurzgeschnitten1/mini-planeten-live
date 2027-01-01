@@ -1,8 +1,8 @@
 // Taten: Was eine Person gerade getan hat, als kurze Bewegung an ihrem Planeten. Eine Station ist ein Planet mit seinen Taten,
 // sie wird im Rundflug und in Einzelszenen gleich benutzt. Zeiten zählen ab dem Augenblick, in dem die Station dran ist.
-import { THREE, V, PI, t, netz, gruppe, licht, Kugel, Rohr, Kegel, Stern, Herz } from './bausteine.js';
+import { THREE, V, PI, t, netz, gruppe, licht, Kugel, Rohr, Kegel, Stern, Herz, Kiste } from './bausteine.js';
 import { klemm, misch, weich, wuerfel } from './huhn.js';
-import { plopp, Schwarm, weissmatt, funkel, hell, KRISTALL, bohrturm, arbeiter, schlag, schraube } from './grundlagen.js';
+import { plopp, Schwarm, qualm, funkel, hell, KRISTALL, bohrturm, arbeiter, schlag, schraube } from './grundlagen.js';
 import { AN, lage } from './bausatz.js';
 import { WIRKT, atempause, schritttakt, tatenplan, vorlaufVon } from './ablauf.js';
 import { Planet, Bauwerk, Standrakete, andereWelt, geltendAn, gesichtVon, mastspitze, richtung, schildAn } from './planet.js';
@@ -18,6 +18,7 @@ import { hof } from './funken.js';
 import { pokal } from './werke.js';
 import { nahdran, neueFahrt } from './fahrt.js';
 import { grabung, stelleGeruest, stelleLieferung } from './baustellen.js';
+import { stelleDrohnen, stelleDruckring, stelleKapsel, stelleRichtstrahl } from './baustellen2.js';
 import { fall, flitzer, geschenkbild, klein, nett, paket } from './gaben.js';
 import { hoer, vorlauf, LEITER } from './klaenge.js';
 import { Welt, gibtWelt } from './welten.js';
@@ -27,22 +28,23 @@ import { Karton, WEN } from './tiere.js';
 
 export { geschenkbild, paket };
 const WOHIN = ['kern', 'auf', 'um', 'neben', 'draussen'];                                // Gruppen eines Planeten, an denen etwas hängen kann
-const RAD = PI / 180, HOCH = V(0, 1, 0), BUNT = [0xffe27a, 0xffffff, 0x8fe6ff, 0xff9bd2];
+const RAD = PI / 180, HOCH = V(0, 1, 0), BUNT = [0xffd890, 0xffffff, 0x9fd4ee, 0xffb48a];
 export const zahl = n => Math.round(n).toLocaleString('de-DE');
 // Ein Platz daneben: Abstand und Himmelsrichtung in Grad (0 oben, 90 rechts, 180 nach vorne)
 export const neben = ([l, b], grad, kurs) => { const d = grad * RAD, w = kurs * RAD, sb = Math.sin(b * RAD), cb = Math.cos(b * RAD), s = sb * Math.cos(d) + cb * Math.sin(d) * Math.cos(w); return [l + Math.atan2(Math.sin(w) * Math.sin(d) * cb, Math.cos(d) - sb * s) / RAD, Math.asin(s) / RAD]; };
 
-// ---------- Staub, Kristalle, Funken, Herzen: einmal für alle Szenen ----------
+// ---------- Staub, Kristalle, Funken, Glut: einmal für alle Szenen ----------
 export class Buehne {
-  constructor() { this.kr = new Schwarm(new THREE.OctahedronGeometry(0.17), funkel, 90); this.st = new Schwarm(Kugel(1, 1), weissmatt, 120); this.fu = new Schwarm(t(Stern(), 0xffffff), hell, 90); this.hz = new Schwarm(t(Herz(), 0xffffff), hell, 40); this.m = gruppe(this.kr.m, this.st.m, this.fu.m, this.hz.m); this.alle = [this.kr, this.st, this.fu, this.hz]; }
+  constructor() { this.kr = new Schwarm(new THREE.OctahedronGeometry(0.17), funkel, 90); this.st = new Schwarm(Kugel(1.4, 1), qualm, 120); this.fu = new Schwarm(new THREE.OctahedronGeometry(0.62).scale(0.55, 1.5, 0.55), hell, 90); this.hz = new Schwarm(new THREE.OctahedronGeometry(0.5, 1), hell, 40); this.fu.glut = this.hz.glut = true; this.m = gruppe(this.kr.m, this.st.m, this.fu.m, this.hz.m); this.alle = [this.kr, this.st, this.fu, this.hz]; }
   leer() { for (const x of this.alle) x.leer(); }
   schritt(dt) { for (const x of this.alle) { x.schritt(dt); x.stelle(); } }
   // Staubwolke, hinter der etwas ausgetauscht wird. p im Raum, n zeigt vom Boden weg
   wolke(p, n, w = 1, viele = 16) { for (let j = 0; j < viele; j++) { const a = j / viele * 6.28, d = V(Math.cos(a), wuerfel(0.1, 0.7), Math.sin(a)); this.st.wirf(p.clone().addScaledVector(d, w * wuerfel(0.3, 0.8)).addScaledVector(n, wuerfel(0, 0.6) * w), d.multiplyScalar(wuerfel(0.5, 1.3) * w), { g: wuerfel(0.26, 0.46) * w, leben: wuerfel(0.42, 0.66), wachs: 0.35, dreh: 0.5 }); } }
-  spritz(p, viele = 14, w = 1, farben = BUNT) { for (let j = 0; j < viele; j++) { const q = V(wuerfel(-1, 1), wuerfel(-0.2, 1), wuerfel(-0.4, 1)).normalize(); this.fu.wirf(p.clone(), q.multiplyScalar(wuerfel(2, 4.6) * w), { g: wuerfel(0.12, 0.25) * w, leben: wuerfel(0.7, 1.1), fall: 2.4, farbe: farben[j % farben.length] }); } }
+  spritz(p, viele = 14, w = 1, farben = BUNT) { for (let j = 0; j < viele; j++) { const q = V(wuerfel(-1, 1), wuerfel(-0.2, 1), wuerfel(-0.4, 1)).normalize(); this.fu.wirf(p.clone(), q.multiplyScalar(wuerfel(2, 4.6) * w), { g: wuerfel(0.07, 0.15) * w, leben: wuerfel(0.5, 0.9), fall: 2.4, farbe: farben[j % farben.length], dreh: 8 }); this.fx?.wirf(p, q.multiplyScalar(wuerfel(0.9, 1.9)), { farbe: farben[(j + 1) % farben.length], leben: wuerfel(0.6, 1.2), gross: wuerfel(0.14, 0.3) * w, fall: 2.2 }); } }
   dampf(p, n) { const u = wuerfel(0, 6.28), q = new THREE.Quaternion().setFromUnitVectors(HOCH, n); this.st.wirf(p.clone(), V(Math.cos(u), 0.12, Math.sin(u)).applyQuaternion(q).multiplyScalar(wuerfel(1.4, 2.8)), { g: wuerfel(0.16, 0.3), leben: 1.2, wachs: 1.3, dreh: 0.6 }); }
   kristall(p, n, w = 1) { const a = wuerfel(0, 6.28); this.kr.wirf(p, n.clone().multiplyScalar(wuerfel(4.0, 6.0)).add(V(Math.cos(a) * 1.4 * w, 0, Math.sin(a) * 1.4 * w)), { g: wuerfel(0.9, 1.7), leben: 1.3, fall: 8.6, farbe: KRISTALL[Math.floor(wuerfel(0, 4))], dreh: 6 }); }
-  herzen(p, viele = 8) { for (let j = 0; j < viele; j++) this.hz.wirf(p.clone().add(V(wuerfel(-0.8, 0.8), wuerfel(-0.3, 0.4), wuerfel(-0.3, 0.3))), V(wuerfel(-0.8, 0.8), wuerfel(1.2, 2.6), wuerfel(-0.2, 0.6)), { g: wuerfel(0.12, 0.24), leben: wuerfel(1.0, 1.6), farbe: [0xff5d8a, 0xff9bd2, 0xff3f6e][j % 3], dreh: 0.4 }); }
+  // Glut steigt auf: für alles Freundliche (Geschenk, Besuch, Tier)
+  herzen(p, viele = 8) { if (this.fx) { for (let j = 0; j < viele * 2; j++) this.fx.wirf(V(p.x + wuerfel(-0.9, 0.9), p.y + wuerfel(-0.4, 0.4), p.z + wuerfel(-0.3, 0.4)), V(wuerfel(-0.7, 0.7), wuerfel(1.0, 2.6), wuerfel(-0.2, 0.6)), { farbe: [0xff9a5a, 0xffc98a, 0xffe9c8][j % 3], leben: wuerfel(1.1, 2.0), gross: wuerfel(0.16, 0.36), fall: -0.4, spaet: wuerfel(0, 0.25) }); return; } for (let j = 0; j < viele; j++) this.hz.wirf(p.clone().add(V(wuerfel(-0.8, 0.8), wuerfel(-0.3, 0.4), wuerfel(-0.3, 0.3))), V(wuerfel(-0.8, 0.8), wuerfel(1.2, 2.6), wuerfel(-0.2, 0.6)), { g: wuerfel(0.12, 0.24), leben: wuerfel(1.0, 1.6), farbe: [0xff5d8a, 0xff9bd2, 0xff3f6e][j % 3], dreh: 0.4 }); }
 }
 
 // ---------- Kleine Dinge, die nur zu einer Tat gehören ----------
@@ -257,7 +259,7 @@ const TAT = {
   },
   // Ausbau: erst wird gehämmert, dann Staub, und das Neue ploppt heraus
   bau(st, x) {
-    const schiff = !!x.m.schiff && x.wechsel[0].k === 'RAKETE', hm = arbeiter(schiff ? 'schluessel' : 'hammer'), erster = x.wechsel[0], ort = k => UEBERALL.has(k) ? 'ARBEIT' : k, aussen = istAussen(erster.k), stadt = erster.k === 'Stadt', [vor, nach] = stadt ? [28, 32] : [16, 28], am = aussen ? null : st.platz(ort(erster.k)), h = aussen ? st.schwebe(hm, erster.k) : st.steh(hm, neben(am, vor, 212), (stadt ? 0.46 : 0.6) * Math.min(1, st.planet.mass), -0.4), probe = x.wechsel.findLast(w => PROBE.has(w.s.name)); let T = 0, hieb = 0, raus = 0, wegvor = 0; h.bleibt = true; const hebt = aussen || erster.k === 'RAKETE' || st.viele > 3 ? null : [stelleKran, stelleLieferung, stelleGeruest][ablauf(st, x, 3)](st, am, stadt ? 33 : 24, x.m.vorher?.level?.bauen ?? 0, stadt);
+    const schiff = !!x.m.schiff && x.wechsel[0].k === 'RAKETE', hm = arbeiter(schiff ? 'schluessel' : 'hammer'), erster = x.wechsel[0], ort = k => UEBERALL.has(k) ? 'ARBEIT' : k, aussen = istAussen(erster.k), stadt = erster.k === 'Stadt', [vor, nach] = stadt ? [28, 32] : [16, 28], am = aussen ? null : st.platz(ort(erster.k)), h = aussen ? st.schwebe(hm, erster.k) : st.steh(hm, neben(am, vor, 212), (stadt ? 0.46 : 0.6) * Math.min(1, st.planet.mass), -0.4), probe = x.wechsel.findLast(w => PROBE.has(w.s.name)); let T = 0, hieb = 0, raus = 0, wegvor = 0; h.bleibt = true; const hebt = aussen || erster.k === 'RAKETE' || st.viele > 3 ? null : [stelleKran, stelleLieferung, stelleGeruest, stelleKapsel, stelleDrohnen, stelleDruckring, stelleRichtstrahl][ablauf(st, x, 7)](st, am, stadt ? 33 : 24, x.m.vorher?.level?.bauen ?? 0, stadt);
     return (u, dt) => { T += dt; const zeit = u + x.ab; h.stell(x === st.plan[0] ? 1 : plopp(u / 0.3)); const hz = Math.floor(T * 2.4 + 0.26); if (hz !== hieb && zeit > -0.3 && (x === st.plan[0] || u > 0) && zeit < erster.zeit) { st.hoer(schiff ? 'ratsche' : 'hammer', { tempo: wuerfel(0.94, 1.06) }); if (schiff) st.b.spritz(st.planet.ort('RAKETE', wuerfel(0.4, 1.3)), 4, 0.5, [0xffe27a, 0xffffff]); } hieb = hz; hebt?.(zeit, erster.zeit, T, x === st.plan[0] ? 1 : plopp(u / 0.3), x.d + x.ab); if (zeit < erster.zeit + 0.1) (schiff ? schraube : schlag)(hm, T, schiff ? 1.6 : 2.4); else { hm.children[0].position.y = Math.abs(Math.sin(T * 6)) * 0.45; hm.children[0].rotation.y = Math.sin(T * 3) * 0.4; hm.userData.w.rotation.set(-0.5, 0, 0.15); }
       // Fertig: Das Küken hüpft nach vorne weg, damit es das Neue nicht verdeckt
       const weg = weich(erster.zeit + 0.05, erster.zeit + 0.6, zeit); if (weg !== wegvor) h.nach(aussen ? weg : neben(am, misch(vor, nach, weg), misch(212, 203, weg))); wegvor = weg; const nun = x.haupt ?? (x.wechsel.findLast(w => zeit >= w.schild) ?? erster).s; if (nun !== x.nun) { x.nun = nun; x.text = schrittText(nun); }
@@ -312,7 +314,7 @@ const TAT = {
     };
   },
   job(st, x) {
-    const m = x.m, wer = arbeiter(), h = st.steh(wer, st.platz('ARBEIT'), 1.05, 0.1), f = KAPPE[m.job] ?? 0xffc928; wer.children[0].add(netz([t(new THREE.SphereGeometry(0.64, 16, 7, 0, 6.2832, 0, 1.12), f, [0, 1.7, 0.02]), t(Rohr(0.44, 0.44, 0.07, 18), f, [0, 2.0, 0.44], [0.16, 0, 0]), t(Kugel(0.1), 0xffffff, [0, 2.36, 0.02])])); x.text = `ist jetzt ${gross(m.job)}`;
+    const m = x.m, wer = arbeiter(), h = st.steh(wer, st.platz('ARBEIT'), 1.05, 0.1), f = KAPPE[m.job] ?? 0xffc928; wer.children[0].add(netz([t(new THREE.SphereGeometry(0.5, 16, 7, 0, 6.2832, 0, 1.12), f, [0, 1.64, 0.02]), t(Kiste(0.3, 0.1, 0.14, 0.03), 0xfff1c8, [0, 1.98, 0.36], [0.5, 0, 0])])); x.text = `ist jetzt ${gross(m.job)}`;
     return u => { h.stell(plopp((u + 0.1) / 0.4)); wer.children[0].position.y = u > 0.4 ? Math.abs(Math.sin(u * 5.5)) * 0.5 : 0; wer.children[0].rotation.y = u > 0.4 ? Math.sin(u * 2.6) * 0.6 : 0; st.einmal('job', u > 0.15, () => { st.hoer('job'); st.b.wolke(st.planet.ort('ARBEIT', 0.3), st.normal('ARBEIT'), 0.7, 10); st.b.spritz(st.planet.ort('ARBEIT', 1.6), 18); }); };
   },
   // Haustier: Ein Karton wackelt, heraus springt das neue Tier. Wohnt es schon hier, frisst es seinen Napf leer und bekommt danach etwas Neues

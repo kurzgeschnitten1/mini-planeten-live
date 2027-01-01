@@ -15,6 +15,7 @@
 import { THREE, V, t, Stern, Kugel } from './bausteine.js';
 import { Bausatz, Vorrat, eckenVon, fuege, lage, netzAus } from './bausatz.js';
 import { kurzname } from './funken.js';
+import { istNass } from './film.js';
 import { DINGE as d01 } from './dinge/dinge01.js'; import { DINGE as d02 } from './dinge/dinge02.js'; import { DINGE as d03 } from './dinge/dinge03.js'; import { DINGE as d04 } from './dinge/dinge04.js';
 import { DINGE as d05 } from './dinge/dinge05.js'; import { DINGE as d06 } from './dinge/dinge06.js'; import { DINGE as d07 } from './dinge/dinge07.js'; import { DINGE as d08 } from './dinge/dinge08.js';
 
@@ -46,10 +47,10 @@ export const dingsatz = (name, s, orte = standard(name)) => vorrat.hole(`${name}
 const bruch = (i, b) => { let f = 1, r = 0; while (i > 0) { f /= b; r += f * (i % b); i = Math.floor(i / b); } return r; };
 const dreher = new THREE.Quaternion(), nase = V(0, 0, 0);
 const zurKamera = r => { nase.set(0, 0, 1).applyQuaternion(dreher.setFromUnitVectors(V(0, 1, 0), r).invert()); return Math.atan2(nase.x, nase.z); };
-// Der Boden mit neuen Farben, Fläche für Fläche
+// Der Boden mit neuen Farben, Ecke für Ecke
 export function gefaerbt(geo, maler) {
-  const g = geo.clone(), p = g.attributes.position, c = g.attributes.color, m = V(0, 0, 0), f = new THREE.Color();
-  for (let i = 0; i < p.count; i += 3) { m.set(p.getX(i) + p.getX(i + 1) + p.getX(i + 2), p.getY(i) + p.getY(i + 1) + p.getY(i + 2), p.getZ(i) + p.getZ(i + 1) + p.getZ(i + 2)).normalize(); f.setRGB(c.getX(i), c.getY(i), c.getZ(i)); const wasser = f.b > f.g * 1.25 && f.b > f.r * 2; for (const x of maler) x(m, f, wasser); for (let k = 0; k < 3; k++) c.setXYZ(i + k, f.r, f.g, f.b); }
+  const g = geo.clone(), p = g.attributes.position, c = g.attributes.color, m = V(0, 0, 0), f = new THREE.Color(), kenn = g.userData.kenn;
+  for (let i = 0; i < p.count; i++) { m.fromBufferAttribute(p, i).normalize(); f.setRGB(c.getX(i), c.getY(i), c.getZ(i)); const wasser = kenn ? istNass(kenn[i]) : f.b > f.g * 1.25 && f.b > f.r * 2; for (const x of maler) x(m, f, wasser); c.setXYZ(i, f.r, f.g, f.b); }
   return g;
 }
 export function* gestreut(satz, leer, hoch = () => -0.015) {

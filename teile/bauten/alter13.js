@@ -137,8 +137,8 @@ const harfe = (c, { rahmen = GOLD, bauch = 0xe0246e, grund = 0x2a1a6c, farben = 
 };
 // Rundlicher Singvogel, schaut nach vorne, 0,3 hoch
 const singvogel = (f, bauch) => [t(Kugel(0.13, 0), f, [0, 0.12, 0], [0.3, 0.3, 0], [1, 1.05, 1]), t(ball(0.085, 6, 4), bauch, [0, 0.09, 0.07]), t(tuete(0.03, 0.08, 4), 0xff8f1f, [0, 0.16, 0.15], [PI / 2, 0, 0]), ...augen(0.055, 0.2, 0.09, 0.036, 0.1, 6), ...[-1, 1].map(q => t(okta(), f, [q * 0.13, 0.11, 0], [0, 0, q * 0.5], [0.035, 0.09, 0.06])), t(okta(), f, [0, 0.3, 0], [0.4, 0, 0], [0.02, 0.06, 0.03])];
-// Blume mit Gesicht, 0,5 hoch, wiegt sich um den Fuß
-const tanzblume = f => [t(offen(0.022, 0.03, 0.34, 4), 0x1fae5c, [0, 0.17, 0]), ...[-1, 1].map(q => zacke(0.05, 0.2, 0x35d07a, [0, 0.08, 0], q * PI / 2, 1.0, 0.4)), ...kreis(6, 0.115, (x, y) => t(Kugel(0.075, 0), f, [x, y + 0.4, 0], [0, 0, 0], [1, 1, 0.55]), 0.52), t(ball(0.09, 8, 4), 0xffe14d, [0, 0.4, 0.02], [0, 0, 0], [1, 1, 0.7]), ...[-1, 1].map(q => t(scheibe(0.02, 6), AUGE, [q * 0.035, 0.42, 0.087])), t(torus(0.034, 0.009, 6, 3, PI), AUGE, [0, 0.39, 0.088], [0, 0, PI])];
+// Blume, 0,5 hoch, wiegt sich um den Fuß
+const tanzblume = f => [t(offen(0.022, 0.03, 0.34, 4), 0x1fae5c, [0, 0.17, 0]), ...[-1, 1].map(q => zacke(0.05, 0.2, 0x35d07a, [0, 0.08, 0], q * PI / 2, 1.0, 0.4)), ...kreis(6, 0.115, (x, y) => t(Kugel(0.075, 0), f, [x, y + 0.4, 0], [0, 0, 0], [1, 1, 0.55]), 0.52), t(ball(0.09, 8, 4), 0xffe14d, [0, 0.4, 0.02], [0, 0, 0], [1, 1, 0.7])];
 // Bär im Sitzen, 1,35 hoch, schaut nach vorne. Die Tatzen zupfen
 const baer = c => {
   const F = 0xa05a30, D = 0x7a3f1e, H = 0xffdcae; c.matt(t(Rohr(0.3, 0.25, 0.18, 8), 0x2fa8ff, [0, 0.09, 0]), t(Rohr(0.32, 0.32, 0.05, 8), GOLD, [0, 0.18, 0]), t(ball(0.36, 9, 6), F, [0, 0.52, 0], [0, 0, 0], [1, 1.08, 0.88]), t(ball(0.26, 8, 5), H, [0, 0.48, 0.14], [0, 0, 0], [1, 1.1, 0.8]), t(ball(0.3, 9, 6), F, [0, 1.02, 0.05], [0, 0, 0], [1.05, 0.95, 0.95]), t(ball(0.15, 7, 5), H, [0, 0.93, 0.29], [0, 0, 0], [1.15, 0.85, 0.75]), t(ball(0.055, 6, 4), AUGE, [0, 0.99, 0.4], [0, 0, 0], [1.3, 0.9, 0.8]), t(torus(0.05, 0.013, 7, 3, PI), AUGE, [0, 0.92, 0.402], [0, 0, PI]),
@@ -162,7 +162,7 @@ export const Klangharfe = richte(-38, (b, s) => {
     if (s >= 4) for (let i = 0; i < 5; i++) { const f = [0xffe02e, 0xff5fa8, 0x35e8ff, 0x5dff8f, 0xffffff][i], q = [-0.75, 0.6, -0.25, 0.85, 0.2][i]; c.dreht(d => d.licht(note(f)), [0, 0, 0], (o, T) => { const u = runde(T, 3.4, i / 5 + 0.2), x = -0.2 + i * 0.13; o.position.set(x0 + x * g0 + q * u + 0.08 * Math.sin(u * 9 + i), hals(x) * g0 * 0.9 + u * 0.85, w0 + 0.16 - 0.4 * u); o.rotation.z = 0.35 * Math.sin(u * 8 + i); o.scale.setScalar(Math.max(0, Math.sin(u * PI) - 0.03) ** 0.6 * 0.87 + 0.001); }); }
     // 5 Drei Vögel singen auf dem Hals der Harfe mit
     if (s >= 5) [[-0.14, 0xff4d5e, 0xffe0c0], [0.12, 0x2fa8ff, 0xffffff], [0.35, 0xffc21f, 0xffffff]].forEach(([x, f, g], i) => c.dreht(d => d.matt(singvogel(f, g)), [x0 + x * g0, hals(x) * g0 + 0.07, w0 + 0.05], (o, T) => { o.position.y = hals(x) * g0 + 0.07 + 0.07 * Math.max(0, sin(T, 5, i * 2.1)); o.rotation.z = 0.16 * sin(T, 2.5, i * 2.1); o.scale.setScalar(1.25); }));
-    // 7 Blumen mit Gesicht tanzen im Takt
+    // 7 Blumen tanzen im Takt
     if (s >= 7) (s >= 10 ? [[-0.36, 0.66, 0xff5fa8], [0.4, 0.68, 0xffffff], [0.66, 0.46, 0xff8a1f], [-0.78, 0.08, 0xff8a1f]] : gross ? [[-0.24, 0.7, 0xff5fa8], [0.06, 0.74, 0xff8a1f], [0.36, 0.66, 0xffffff], [0.62, 0.5, 0xff5fa8]] : [[-0.5, 0.22, 0xff5fa8], [-0.3, 0.42, 0xff8a1f], [-0.04, 0.5, 0xffffff], [0.24, 0.5, 0xff5fa8]]).forEach(([x, w, f], i) => c.dreht(d => d.matt(tanzblume(f)), [x, 0.02, w], (o, T) => { o.rotation.z = 0.32 * sin(T, PI * HUEPF, i * 0.3); o.position.y = 0.02 + 0.05 * huepf(T); o.scale.setScalar(gross ? 0.9 : 0.95); }));
     // 8 Der Bär spielt. 10 Er hüpft dabei im Takt auf seinem Hocker
     if (gross) c.dreht(d => baer(d), [0.46, 0, -0.06], (o, T) => { o.rotation.y = -0.22 + 0.05 * sin(T, 1.3); o.position.y = s >= 10 ? 0.14 * huepf(T) : 0.02; });
@@ -202,7 +202,7 @@ const falter = (c, f, g, ab) => { c.matt(t(okta(), 0x2b2468, [0, 0, 0], [0, 0, 0
 // Kleiner Regenbogen aus Licht auf dem Boden des Planeten, sechs schräge Streifen, w breit, h hoch
 const spektrum = (w, h, R) => [0xff3b4e, 0xff9a2a, 0xffe83a, 0x3dff8c, 0x35d8ff, 0xc46bff].map((f, i) => { const l = h * [0.36, 0.47, 0.5, 0.48, 0.43, 0.32][i], p = (j, y) => [(j / 6 - 0.5) * w + y * 0.4, y, 0]; return t(klebe(Dreiecke([[p(i, -l), p(i + 1, -l), p(i + 1, l)], [p(i, -l), p(i + 1, l), p(i, l)]]), R), f); });
 // Küken voller bunter Flecken
-const fleckenkueken = c => { c.matt(wicht(0xffffff)); c.licht([[0, 0.48, 0.54, 0.19, 0, 0.1], [-0.33, 0.32, 0.45, 0.16, 1, -0.5], [0.36, 0.34, 0.43, 0.17, 3, 0.6], [0.27, 1.46, 0.38, 0.17, 4, 0.5], [-0.4, 1.34, 0.32, 0.15, 5, -0.7]].map(([x, y, w, r, i, d]) => t(scheibe(r, 7), REGENBOGEN[i], [x, y, w], [0, d, 0]))); };
+const fleckenkueken = c => { c.matt(wicht(0xffffff)); c.licht([[0, 0.48, 0.54, 0.19, 0, 0.1], [-0.33, 0.32, 0.45, 0.16, 1, -0.5], [0.36, 0.34, 0.43, 0.17, 3, 0.6], [0.27, 1.46, 0.38, 0.17, 4, 0.5], [-0.4, 1.34, 0.32, 0.15, 5, -0.7]].map(([x, y, w, r, i, d]) => t(scheibe(r * 0.8, 7), REGENBOGEN[i], y > 1.1 ? [x * 0.77, y * 0.77 + 0.5, w * 0.8] : [x * 0.72, y * 1.1, w * 0.7], [0, d, 0]))); };
 
 const PRISMA = hanglage([0.77, 0.47, -0.42], 34);
 export const Regenbogenprisma = richte(28, (b, s) => {
@@ -246,10 +246,10 @@ Regenbogenprisma.ganz = { ab: 9, stelle: 'rundum', bau: (b, s) => {
 
 // ---------- Kristallriese ----------
 // Ein Kristall mit Gesicht, Armen und Beinen. rumpf: unten bei 0, H hoch, r breit
-const RF = { f: 0x16cfc0, dunkel: 0x0a8fa0, zacke: 0xff4fa0, moos: 0x3fb54a };
+const RF = { f: 0x16cfc0, dunkel: 0x0a8fa0, zacke: 0x8a62c8, moos: 0x4f8a48 };
 const rumpf = (r, H, f, spitz = 1.08) => t(new THREE.LatheGeometry([[0, 0], [0.7, 0.02], [1, 0.3], [0.92, 0.62], [0.52, 0.88], [0, spitz]].map(([a, b]) => new THREE.Vector2(a * r, b * H)), 7, PI / 7), schliff(f, [0, H * 0.5], H * 0.6, 0.13));
-const gesicht = (c, r, H, y = 0.58) => c.matt(augen(r * 0.34, H * y, r * 0.86, r * 0.27, 0.05), [-1, 1].map(q => t(scheibe(r * 0.15, 7), 0xff7fb4, [q * r * 0.66, H * (y - 0.13), r * 0.8], [0, q * 0.62, 0])), t(torus(r * 0.2, r * 0.05, 8, 3, PI), AUGE, [0, H * (y - 0.12), r * 0.97], [0, 0, PI]));
-const moosmuetze = (r, y) => [t(new THREE.SphereGeometry(r, 9, 4, 0, 6.2832, 0, PI * 0.55), schliff(RF.moos, [0, y + r * 0.4], r, 0.08), [0, y, 0], [0.08, 0, 0], [1.05, 1, 1.05]), ...kreis(9, r, (x, w, a, i) => t(Kugel(r * 0.24, 0), i % 2 ? 0x2f9a3f : 0x57cc5a, [x, y + r * 0.07 * (i % 3), w]))];
+const gesicht = (c, r, H, y = 0.58) => { for (const q of [-1, 1]) { c.licht(t(okta(), 0xffdca0, [q * r * 0.34, H * y, r * 0.9], [0, q * 0.36, -q * 0.24], [r * 0.2, r * 0.05, r * 0.07])); c.schein(t(okta(), 0x8a4a14, [q * r * 0.34, H * y, r * 0.92], [0, q * 0.36, -q * 0.24], [r * 0.32, r * 0.13, r * 0.1])); } };
+const moosmuetze = (r, y) => [t(new THREE.SphereGeometry(r, 9, 4, 0, 6.2832, 0, PI * 0.55), schliff(RF.moos, [0, y + r * 0.4], r, 0.08), [0, y, 0], [0.08, 0, 0], [1.05, 1, 1.05]), ...kreis(9, r, (x, w, a, i) => t(Kugel(r * 0.24, 0), i % 2 ? 0x3a7038 : 0x6a9a50, [x, y + r * 0.07 * (i % 3), w]))];
 // Blümchen für die Mütze. Gießkanne, der Ausguss zeigt nach rechts
 const bluemchen = (f, [x, y, w], g = 1) => [...kreis(5, 0.055 * g, (p, q) => t(Kugel(0.04 * g, 0), f, [x + p, y + q, w])), t(Kugel(0.035 * g, 0), GELB, [x, y, w + 0.03 * g])];
 const kanne = f => [t(Rohr(0.11, 0.13, 0.2, 8), f, [0, 0, 0]), t(offen(0.115, 0.115, 0.03, 8), GOLD, [0, 0.09, 0]), stab([0.08, -0.05, 0], [0.25, 0.1, 0], 0.032, f, 5), t(Rohr(0.06, 0.032, 0.045, 6), GOLD, [0.26, 0.11, 0], [0, 0, -0.9]), t(torus(0.09, 0.022, 9, 3), GOLD, [-0.13, 0.02, 0])];

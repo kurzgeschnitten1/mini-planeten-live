@@ -1,5 +1,6 @@
 // Reise im Einzelbild: Start zu Hause, Flug mit der Kamera, Landung auf dem Reiseziel. Zurück läuft es andersherum, dort hält das Küken zuerst hoch, was es
 // gefunden hat. Alles ohne Schnitt. Dazu das Küken, das sich auf einer Reisewelt umsieht (auch im Spaziergang)
+import { um, wegVon, wert } from './vielfalt.js';
 import { THREE, V, PI, t, netz, glanz, Kugel, Kiste, Rohr, Kegel, bewege } from './bausteine.js';
 import { klemm, misch, weich, wuerfel } from './huhn.js';
 import { KRISTALL, arbeiter, kasten, plopp } from './grundlagen.js';
@@ -17,14 +18,14 @@ import { ausgleich } from './fahrt.js';
 import { KUEKEN, mal, scheibe, stab, stirnband, wicht } from './figuren.js';
 import { GOLD, GRUEN, ORANGE, ROT } from './zutaten.js';
 
-export const kiste = () => netz([t(kasten(1.0, 0.6, 0.75), 0x9a6238, [0, 0.3, 0]), t(kasten(1.08, 0.1, 0.83), 0xffc928, [0, 0.58, 0]), ...[0, 1, 2, 3, 4, 5, 6].map(i => t(new THREE.OctahedronGeometry(0.24), KRISTALL[i % 4], [(i % 4 - 1.5) * 0.25, 0.72 + (i % 3) * 0.12, ((i >> 2) - 0.5) * 0.3], [i, i, 0]))], glanz);
+export const kiste = () => netz([t(kasten(1.0, 0.6, 0.75), 0x4b5564, [0, 0.3, 0]), t(kasten(1.08, 0.1, 0.83), 0xffc928, [0, 0.58, 0]), ...[0, 1, 2, 3, 4, 5, 6].map(i => t(new THREE.OctahedronGeometry(0.24), KRISTALL[i % 4], [(i % 4 - 1.5) * 0.25, 0.72 + (i % 3) * 0.12, ((i >> 2) - 0.5) * 0.3], [i, i, 0]))], glanz);
 
 // ---------- Küken mit Stirnlampe, Rucksack und Lupe ----------
 const vorrat = new Vorrat(4), DIR = V(0, 0, 0), HILF = V(0, 0, 0);
 const figur = () => vorrat.hole('forscher', () => {
-  const b = new Bausatz(); b.matt(wicht(KUEKEN, false), bewege(stirnband(ROT), [0, 1.12, 0.04]), t(Rohr(0.11, 0.13, 0.1, 8), GOLD, [0, 1.38, 0.6], [PI / 2, 0, 0]), t(Kiste(0.66, 0.7, 0.32, 0.08), GRUEN, [0, 0.56, -0.56]), t(kasten(0.4, 0.24, 0.1), 0x2f8a48, [0, 0.45, -0.75]), t(Rohr(0.13, 0.13, 0.74, 8), ORANGE, [0, 1.0, -0.58], [0, 0, PI / 2]), [-1, 1].map(q => t(kasten(0.08, 0.6, 0.06), 0x2f8a48, [q * 0.25, 0.55, 0.42], [-0.1, 0, 0]))); b.licht(t(scheibe(0.09, 8), 0xfff6c0, [0, 1.38, 0.66]));
-  b.dreht(c => { c.matt(stab([0, 0, 0], [-0.3, 0.16, 0.3], 0.1, 0xffc21f, 5), stab([-0.3, 0.05, 0.32], [-0.36, 0.42, 0.36], 0.045, 0x9a6238, 6), t(new THREE.TorusGeometry(0.26, 0.05, 5, 14), GOLD, [-0.4, 0.68, 0.38])); c.glas(t(scheibe(0.24, 14), 0xbfeaff, [-0.4, 0.68, 0.38])); }, [-0.46, 0.68, 0.1], (o, T) => { o.rotation.set(Math.sin(T * 1.7) * 0.25, Math.sin(T * 1.1) * 0.5 + 0.3, 0); });
-  b.dreht(c => c.matt(t(Kegel(0.17, 0.62, 3), 0xffc21f, [0.1, 0.24, 0], [0, 0, -0.45], [1, 1, 0.5])), [0.5, 0.62, 0], (o, T) => { o.rotation.z = Math.max(0, Math.sin(T * 0.9)) * Math.sin(T * 9) * 0.5; }); return b.fertig();
+  const b = new Bausatz(); b.matt(wicht(KUEKEN, false), t(Rohr(0.1, 0.12, 0.16, 8), 0x3a4250, [0, 1.66, 0.3], [PI / 2 - 0.25, 0, 0]), t(Kiste(0.66, 0.7, 0.32, 0.08), 0x6b7380, [0, 0.56, -0.56]), t(kasten(0.4, 0.24, 0.1), 0x3a4250, [0, 0.45, -0.75]), t(Rohr(0.13, 0.13, 0.74, 8), ORANGE, [0, 1.0, -0.58], [0, 0, PI / 2]), [-1, 1].map(q => t(kasten(0.08, 0.6, 0.06), 0x3a4250, [q * 0.25, 0.55, 0.42], [-0.1, 0, 0]))); b.licht(t(scheibe(0.09, 8), 0xfff6c0, [0, 1.38, 0.66]));
+  b.dreht(c => { c.matt(stab([0, 0, 0], [-0.3, 0.16, 0.3], 0.1, KUEKEN, 5), stab([-0.3, 0.05, 0.32], [-0.36, 0.42, 0.36], 0.045, 0x9a6238, 6), t(new THREE.TorusGeometry(0.26, 0.05, 5, 14), GOLD, [-0.4, 0.68, 0.38])); c.glas(t(scheibe(0.24, 14), 0xbfeaff, [-0.4, 0.68, 0.38])); }, [-0.46, 0.68, 0.1], (o, T) => { o.rotation.set(Math.sin(T * 1.7) * 0.25, Math.sin(T * 1.1) * 0.5 + 0.3, 0); });
+  b.dreht(c => c.matt(stab([0, 0, 0], [0.24, 0.46, 0.06], 0.1, KUEKEN, 5)), [0.5, 0.62, 0], (o, T) => { o.rotation.z = Math.max(0, Math.sin(T * 0.9)) * Math.sin(T * 9) * 0.5; }); return b.fertig();
 });
 export class Forscher {
   constructor(eltern) { this.g = new THREE.Group(); this.l = []; this.k = figur().objekt(this.l); this.g.add(this.k); eltern.add(this.g); }
@@ -44,8 +45,8 @@ export const kristalle = () => vorrat.hole('kristalle', () => { const b = new Ba
 
 // Die Beute schwebt an zwei Ballons vor den Planeten, damit man sie auch sieht, wenn dort alles vollsteht
 const ballonkiste = () => vorrat.hole('ballonkiste', () => {
-  const b = new Bausatz(); b.matt(t(kasten(1.1, 0.62, 0.8), 0x9a6238, [0, 0, 0]), [-0.36, 0.36].map(x => t(kasten(0.12, 0.66, 0.84), 0x6e4326, [x, 0, 0]))); b.glanz(t(kasten(1.18, 0.12, 0.88), 0xffc928, [0, 0.3, 0]), t(kasten(0.26, 0.3, 0.1), 0xffc928, [0, 0.02, 0.42]), mal(9, i => t(new THREE.OctahedronGeometry(0.25), KRISTALL[i % 4], [(i % 4 - 1.5) * 0.27, 0.42 + (i % 3) * 0.13, ((i >> 2) - 1) * 0.24], [i, i, 0])));
-  for (const [q, farbe] of [[-1, 0xff4f8b], [1, 0x35c27a]]) b.dreht(c => { c.glanz(t(Kugel(0.42, 1), farbe, [q * 0.28, 1.72, 0], [0, 0, 0], [1, 1.16, 1]), t(Kegel(0.1, 0.14, 5), farbe, [q * 0.2, 1.2, 0])); c.matt(stab([0, 0, 0], [q * 0.2, 1.16, 0], 0.025, 0xffffff, 4)); }, [q * 0.48, 0.3, 0], (o, T) => { o.rotation.z = Math.sin(T * 1.6 + q) * 0.1; }); return b.fertig();
+  const b = new Bausatz(); b.matt(t(kasten(1.1, 0.62, 0.8), 0x4b5564, [0, 0, 0]), [-0.36, 0.36].map(x => t(kasten(0.12, 0.66, 0.84), 0x2c333e, [x, 0, 0]))); b.glanz(t(kasten(1.18, 0.12, 0.88), 0xffc928, [0, 0.3, 0]), t(kasten(0.26, 0.3, 0.1), 0xffc928, [0, 0.02, 0.42]), mal(9, i => t(new THREE.OctahedronGeometry(0.25), KRISTALL[i % 4], [(i % 4 - 1.5) * 0.27, 0.42 + (i % 3) * 0.13, ((i >> 2) - 1) * 0.24], [i, i, 0])));
+  for (const [q, farbe] of [[-1, 0xd9dee8], [1, 0xd08a4a]]) b.dreht(c => { c.glanz(t(Kugel(0.42, 1), farbe, [q * 0.28, 1.72, 0], [0, 0, 0], [1, 1.16, 1]), t(Kegel(0.1, 0.14, 5), farbe, [q * 0.2, 1.2, 0])); c.matt(stab([0, 0, 0], [q * 0.2, 1.16, 0], 0.025, 0xffffff, 4)); }, [q * 0.48, 0.3, 0], (o, T) => { o.rotation.z = Math.sin(T * 1.6 + q) * 0.1; }); return b.fertig();
 });
 // Wo der andere Planet wartet. Bei der Rückkehr steht der eigene etwas tiefer und weiter innen, sonst schneidet ihn der Bildrand an, solange das Fundstück gezeigt wird
 const DRUEBEN = { start: V(17, 3, -95), heim: V(15, 0.8, -95) }, KURS = V(0.42, 0.55, -0.72).normalize(), HOCH = V(0, 1, 0), KASTEN = new THREE.Box3();
@@ -66,7 +67,7 @@ export const WEGE = [
 ]; let wege = 0;
 
 export function* reise(m, w, { einzelblick, eigen, neben }) {
-  const weg = WEGE[(m.weg ?? wege++) % WEGE.length];
+  const wnr = m.weg ?? wege++, weg0 = WEGE[wnr % WEGE.length], weg = { ...weg0, ...((m.stationen[0].taten.at(-1).flotte?.length ?? 1) > 1 ? {} : { bogen: wegVon(WEGE.map(x => x.bogen), wnr, 0.12) }), ...(wnr < WEGE.length || (m.stationen[0].taten.at(-1).flotte?.length ?? 1) > 1 ? {} : { roll: weg0.roll * (0.7 + 0.6 * wert(wnr, 4)), linse: weg0.linse + um(wnr, 5, 1.6) }) };
   const e = m.stationen[0], tat = e.taten.at(-1), hin = tat.art === 'start', ZIEL = hin ? DRUEBEN.start : DRUEBEN.heim, v = e.taten[0].vorher, n = tat.nachher, { los: LOS, da: DA } = m.reise, K0 = LOS + 1.0, K1 = DA - 1.7, g = new THREE.Group();
   yield* vorbauen(n); const heim = yield* inHaeppchen(hin ? v : n, { rakete: false }); heim.dreheAuf([0, 10]); vorbauenWelt(tat.ziel); yield; const welt = new Welt(tat.ziel, n); yield;
   const A = hin ? heim : welt, B = hin ? welt : heim; g.add(A.g, B.g); const rk = baueRakete(n.rakete, raketenteile(n.teile, n.vorn), false, n.nr, n.farbe), { fuss, mass } = rk.userData; g.add(rk); KASTEN.setFromObject(rk); yield;

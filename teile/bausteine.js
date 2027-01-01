@@ -1,6 +1,7 @@
 // Gemeinsame Zeichenteile für alle Skizzen: Low-Poly mit Vertexfarben, alles selbst gebaut.
 import * as THREE from 'three';
 import { mergeGeometries } from '../three/BufferGeometryUtils.js';
+import { filmton, verfilme, verglue, verleuchte } from './film.js';
 export { THREE };
 
 let saat = 11;
@@ -41,10 +42,15 @@ export function kopie(g, m) {
   }
   return formAus(p, A.color.array.slice(), q);
 }
-export const matt = new THREE.MeshLambertMaterial({ vertexColors: true, flatShading: true, side: THREE.DoubleSide });
-export const glanz = new THREE.MeshPhongMaterial({ vertexColors: true, flatShading: true, shininess: 90, specular: 0x9a8a55, side: THREE.DoubleSide });
-export const licht = new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.DoubleSide });
-export const netz = (teile, mat = matt) => { const m = new THREE.Mesh(mergeGeometries(teile), mat); m.castShadow = m.receiveShadow = mat !== licht; return m; };
+export const matt = verfilme(new THREE.MeshLambertMaterial({ vertexColors: true, flatShading: true, side: THREE.DoubleSide }));
+export const glanz = verfilme(new THREE.MeshPhongMaterial({ vertexColors: true, flatShading: true, shininess: 70, specular: 0x8a8478, side: THREE.DoubleSide }), 'metall');
+export const licht = verleuchte(new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.DoubleSide }));
+// Oberfläche von Sonnen, leuchtet von selbst
+export const plasma = verglue(new THREE.MeshBasicMaterial({ vertexColors: true }));
+// Lichtschein: wird zum Bild dazugezählt, macht also nur heller. Für Flammen, Strahlen und den Hof um Leuchtröhren
+// Ohne Filmkurve: Die hebt das Dunkle ins Blaue, und wo viele Schichten übereinander leuchten, würde Feuer rosa
+export const schein = new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, opacity: 0.5, toneMapped: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide, depthWrite: false });
+export const netz = (teile, mat = matt) => { const m = new THREE.Mesh(mergeGeometries(teile), mat); m.castShadow = m.receiveShadow = mat !== licht && mat !== schein && mat !== plasma; if (mat === schein) m.renderOrder = 6; return m; };
 export const gruppe = (...o) => { const g = new THREE.Group(); g.add(...o); return g; };
 // Kiste mit abgeschrägten Kanten: 44 Dreiecke statt 300 wie bei einer rund gezogenen, sieht im Low-Poly-Stil genauso gut aus
 export function Kiste(x, y, w, r = 0.12) {
@@ -72,12 +78,12 @@ export function setze(o, richtung, r, dreh = 0) { const n = richtung.clone().nor
 export function biege(geo, r) { const p = geo.attributes.position; for (let i = 0; i < p.count; i++) { const a = p.getX(i) / r, q = r + p.getZ(i); p.setXYZ(i, Math.sin(a) * q, p.getY(i), Math.cos(a) * q); } geo.computeVertexNormals(); return geo; }
 
 export function lampen(s, schatten) {
-  s.add(new THREE.HemisphereLight(0xcfe0ff, 0x7a5fae, 1.75));
-  const a = new THREE.DirectionalLight(0xfff0cf, 2.7); a.position.set(-18, 34, 40);
+  s.add(new THREE.HemisphereLight(0xbcd0f0, 0x3a3a52, 0.75));
+  const a = new THREE.DirectionalLight(0xfff0d8, 4.2); a.position.set(-18, 34, 40);
   if (schatten) { a.castShadow = true; a.shadow.mapSize.set(2048, 2048); Object.assign(a.shadow.camera, { left: -22, right: 22, top: 22, bottom: -22, near: 5, far: 110 }); a.shadow.bias = -0.0006; a.shadow.normalBias = 0.05; }
-  const b = new THREE.DirectionalLight(0x9f7bff, 1.5); b.position.set(26, -4, -24); s.add(a, b);
+  const b = new THREE.DirectionalLight(0x6f9fe0, 2.6); b.position.set(26, -4, -24); s.add(a, b);
 }
-export function maler(id) { const c = document.getElementById(id), r = new THREE.WebGLRenderer({ canvas: c, antialias: true, alpha: true, preserveDrawingBuffer: true }); r.setSize(c.width, c.height, false); r.shadowMap.enabled = true; r.shadowMap.type = THREE.PCFShadowMap; r.toneMapping = THREE.NeutralToneMapping; r.toneMappingExposure = 1.05; return r; }
+export function maler(id) { const c = document.getElementById(id), r = new THREE.WebGLRenderer({ canvas: c, antialias: true, alpha: true, preserveDrawingBuffer: true }); r.setSize(c.width, c.height, false); r.shadowMap.enabled = true; r.shadowMap.type = THREE.PCFShadowMap; return filmton(r); }
 // Viele kleine Bilder auf eine Leinwand malen
 export function kacheln(id, spalten, breite, hoehe, dinge, blick = { y: 2.2, weit: 27, ziel: 0 }) {
   const r = maler(id), ganz = r.domElement.height; r.shadowMap.enabled = false; r.setScissorTest(true); r.autoClear = false; r.setClearColor(0, 0); r.clear();
@@ -92,7 +98,7 @@ export function kacheln(id, spalten, breite, hoehe, dinge, blick = { y: 2.2, wei
 export const baumA = [t(Rohr(0.09, 0.13, 0.6, 6), 0x9a6238, [0, 0.3, 0]), t(Kegel(0.55, 0.95, 7), 0x2fa35a, [0, 0.95, 0]), t(Kegel(0.42, 0.8, 7), 0x3bb968, [0, 1.45, 0])];
 export const baumB = [t(Rohr(0.09, 0.13, 0.7, 6), 0x9a6238, [0, 0.35, 0]), t(Kugel(0.55, 1), 0x4cc262, [0, 1.05, 0], [0, 0, 0], [1, 0.95, 1])];
 export const blume = f => [t(Rohr(0.06, 0.06, 0.8, 5), 0x3aa655, [0, 0.4, 0]), ...[0, 1, 2, 3, 4].map(i => t(Kugel(0.25, 0), f, [Math.cos(i * 1.257) * 0.27, 0.88, Math.sin(i * 1.257) * 0.27], [0, 0, 0], [1, 0.5, 1])), t(Kugel(0.19, 0), 0xffd23f, [0, 0.95, 0])];
-export const haus = (w, d) => [t(Kiste(1.15, 1, 1.05, 0.08), w, [0, 0.5, 0]), t(Kegel(1.02, 0.8, 4), d, [0, 1.38, 0], [0, PI / 4, 0]), t(kasten(0.3, 0.5, 0.1), 0x7a4a2b, [0, 0.28, 0.53]), t(kasten(0.24, 0.24, 0.08), 0xffe690, [0.35, 0.62, 0.53]), t(kasten(0.24, 0.24, 0.08), 0xffe690, [-0.35, 0.62, 0.53])];
+export const haus = (w, d) => [t(Kiste(1.15, 1, 1.05, 0.05), w, [0, 0.5, 0]), t(Kegel(0.98, 0.46, 4), d, [0, 1.22, 0], [0, PI / 4, 0]), t(kasten(0.14, 0.4, 0.14), d, [0.28, 1.36, -0.2]), t(kasten(0.28, 0.5, 0.1), 0x3a2e28, [0, 0.28, 0.53]), t(kasten(0.24, 0.24, 0.08), 0xffe690, [0.35, 0.62, 0.53]), t(kasten(0.24, 0.24, 0.08), 0xffe690, [-0.35, 0.62, 0.53])];
 const turm = f => [t(Kiste(0.8, 2.6, 0.8, 0.06), f, [0, 1.3, 0]), ...[0.6, 1.2, 1.8, 2.3].flatMap(y => [t(kasten(0.5, 0.22, 0.84), 0xffe690, [0, y, 0]), t(kasten(0.84, 0.22, 0.5), 0xffe690, [0, y, 0])])];
 const zapfen = [t(Kegel(0.3, 1.5, 5), 0xbfeaff, [0, 0.7, 0], [0, 0, 0], [1, 1, 1], 0.06), t(Kegel(0.22, 1, 5), 0xe4f7ff, [0.32, 0.45, 0.1], [0, 0, -0.25]), t(Kegel(0.18, 0.8, 5), 0x9fdcff, [-0.28, 0.35, 0.12], [0, 0, 0.3])];
 const schneetanne = [t(Rohr(0.09, 0.13, 0.5, 6), 0x8a6a4a, [0, 0.25, 0]), t(Kegel(0.55, 0.95, 7), 0xeaf6ff, [0, 0.85, 0]), t(Kegel(0.42, 0.8, 7), 0xffffff, [0, 1.35, 0])];
@@ -123,7 +129,15 @@ export const donutTeile = (guss, stufe = 3, R = 2.7, r = 1.2, viele = 46) => {
 };
 export const donut = (guss, stufe, R, r, viele) => { const d = donutTeile(guss, stufe, R, r, viele), g = gruppe(netz(d.matte)); if (d.hell.length) g.add(netz(d.hell, licht)); return g; };
 export const raketeTeile = (a = 0xffffff, b = 0xff4d4d) => [t(Dreh([[0.62, -1.9], [0.95, -1.2], [1.06, 0], [0.92, 1.2], [0.5, 2.3], [0, 3]]), m => m.y > 1.35 || m.y < -1.25 ? b : a), ...[0, 1, 2].map(i => t(Kiste(0.16, 1.5, 1.1, 0.05), b, [Math.sin(i * 2.094) * 1.18, -1.55, Math.cos(i * 2.094) * 1.18], [0, i * 2.094, 0])), t(Rohr(0.5, 0.5, 0.2, 14), 0xffc928, [0, 0.45, 0.98], [PI / 2, 0, 0]), t(Rohr(0.36, 0.36, 0.26, 14), 0x4fd2ff, [0, 0.45, 1], [PI / 2, 0, 0])];
-export const flamme = (y = -3.1, s = 1) => [t(Kegel(0.62 * s, 2.6 * s, 8), 0xffa82e, [0, y, 0], [PI, 0, 0]), t(Kegel(0.34 * s, 1.7 * s, 8), 0xfff3a0, [0, y + 0.35 * s, 0], [PI, 0, 0])];
+// Leuchtender Strahl, gehört in den Stoff schein: vier Hüllen ineinander, innen weißglühend, nach außen und zur Spitze hin dunkel. Beginnt bei ort und zeigt nach unten, mit auf nach oben (Lagerfeuer, Fackel)
+// f: Farbe außen, kern: Farbe innen, r: Halbmesser, h: Länge, knoten: helle Stellen im Strahl wie bei einem echten Triebwerk, wind: wie stark er sich biegt
+export function strahl({ f = 0xff6a1f, kern = 0xffe6bf, r = 0.5, h = 3, n = 9, ort = [0, 0, 0], auf = false, knoten = auf ? 0 : 3, wind = 0, stark = 1, huellen = 4 } = {}) {
+  const p = [], c = [], A = new THREE.Color(f), K = new THREE.Color(kern), F = new THREE.Color(), R = auf ? 1 : -1, form = auf ? [[0, 0.45], [0.1, 0.85], [0.26, 1], [0.5, 0.66], [0.76, 0.28], [1, 0.02]] : [[0, 0.7], [0.07, 0.95], [0.18, 1], [0.42, 0.7], [0.72, 0.34], [1, 0.04]];
+  const ecke = (u, rr, i, hell, innen, lang) => { const a = i / n * 2 * PI, y = u * h * lang, q = wind * u * u * h; F.copy(A).lerp(K, innen * (1 - u * 0.7)).multiplyScalar(hell * (1 - u) ** 1.25 * stark); p.push(ort[0] + Math.cos(a) * rr + Math.sin(u * 7) * q * 0.5, ort[1] + R * y, ort[2] + Math.sin(a) * rr - Math.sin(u * 5) * q); c.push(F.r, F.g * (auf ? 1 - u * 0.45 : 1), F.b * (auf ? 1 - u * 0.7 : 1)); };
+  for (const [weit, lang, hell, innen] of huellen < 3 ? [[1, 1, 0.55, 0], [0.5, 0.75, 1, 0.45]] : [[1, 1, 0.2, 0], [0.74, 0.86, 0.36, 0.2], [0.48, 0.68, 0.62, 0.6], [0.25, 0.5, 1, 1]]) for (let k = 0; k < 5; k++) for (let i = 0; i < n; i++) { const [u, a] = form[k], [v, b] = form[k + 1], e = (q, rr, j) => ecke(q, rr * r * weit, j, hell, innen, lang); e(u, a, i); e(v, b, i); e(v, b, i + 1); e(u, a, i); e(v, b, i + 1); e(u, a, i + 1); }
+  const P = new Float32Array(p), g = formAus(P, new Float32Array(c), new Float32Array(p.length).map((_, i) => i % 3 === 1 ? 1 : 0)), dazu = []; for (let k = 0; k < knoten; k++) dazu.push(t(new THREE.OctahedronGeometry(r * (0.34 - k * 0.07)), F.copy(K).multiplyScalar(0.8 - k * 0.22).getHex(), [ort[0], ort[1] + R * h * (0.13 + k * 0.13), ort[2]], [0, 0, 0], [1, 1.7, 1])); return dazu.length ? mergeGeometries([g, ...dazu]) : g;
+}
+export const flamme = (y = -3.1, s = 1) => [strahl({ r: 0.56 * s, h: 3.5 * s, ort: [0, y + 1.3 * s, 0] })];
 const herzflaeche = new THREE.Shape(); herzflaeche.moveTo(0, -0.95); herzflaeche.bezierCurveTo(-0.3, -0.62, -1.12, -0.15, -1.12, 0.42); herzflaeche.bezierCurveTo(-1.12, 0.98, -0.38, 1.12, 0, 0.58); herzflaeche.bezierCurveTo(0.38, 1.12, 1.12, 0.98, 1.12, 0.42); herzflaeche.bezierCurveTo(1.12, -0.15, 0.3, -0.62, 0, -0.95);
 export const Herz = () => { const g = new THREE.ExtrudeGeometry(herzflaeche, { depth: 0.4, bevelEnabled: true, bevelThickness: 0.3, bevelSize: 0.16, bevelSegments: 3, curveSegments: 9 }); g.translate(0, 0, -0.2); return g; };
 const sternflaeche = new THREE.Shape(); for (let i = 0; i < 10; i++) { const a = i / 10 * 6.283 + PI / 2, r = i % 2 ? 0.45 : 1; sternflaeche[i ? 'lineTo' : 'moveTo'](Math.cos(a) * r, Math.sin(a) * r); }
@@ -198,11 +212,24 @@ export function huhn({ blick = 0, offen = false, braue = 0, links = 0, rechts = 
     ...(verband ? [t(Kiste(0.5, 0.16, 0.05, 0.02), 0xf3c9a0, [0.2, 1.35, 0.52], [-0.5, 0.2, 0.7]), t(Kiste(0.5, 0.16, 0.05, 0.02), 0xf3c9a0, [0.2, 1.35, 0.53], [-0.5, 0.2, -0.8])] : []),
     ...[-0.36, 0.36].flatMap(x => [t(Rohr(0.055, 0.055, 0.42, 6), 0xffab1f, [x, -1.24, 0.1]), ...[-0.35, 0, 0.35].map(w => t(Kiste(0.1, 0.07, 0.36, 0.03), 0xffab1f, [x + w * 0.42, -1.45, 0.24], [0, w, 0]))])]);
 }
-// Küken mit Fliegerhaube, etwa 2 hoch, steht auf y = 0
-export const kueken = (fluegel = 0.5) => [t(Kugel(0.72, 2), 0xffd84a, [0, 0.78, 0], [0, 0, 0], [1, 0.92, 0.95], 0.03), t(Kugel(0.55, 2), m => m.y > 1.72 && m.z < 0.3 ? 0x8a5230 : 0xffe06a, [0, 1.58, 0.08]), t(Reif(0.53, 0.06, 18), 0x5e3620, [0, 1.7, 0.08], [PI / 2 - 0.15, 0, 0]),
-  ...[-1, 1].flatMap(s => [t(Reif(0.17, 0.055, 14), 0xffc928, [s * 0.2, 1.88, 0.5], [-0.35, s * 0.2, 0]), t(Rohr(0.15, 0.15, 0.05, 12), 0x7fdcff, [s * 0.2, 1.88, 0.5], [PI / 2 - 0.35, 0, 0]), t(Kugel(0.1, 2), 0x1b1740, [s * 0.22, 1.56, 0.56], [0, 0, 0], [1, 1.25, 0.6]), t(Kugel(0.034, 1), 0xffffff, [s * 0.22 + 0.03, 1.62, 0.62]), t(Kugel(0.36, 1), 0xf6bf2e, [s * 0.72, 0.85, 0.05], [0, 0, s * fluegel], [0.32, 1, 0.7]), t(Kiste(0.26, 0.08, 0.36, 0.03), 0xff8f1f, [s * 0.26, 0.06, 0.16])]),
-  t(Kegel(0.15, 0.34, 4), 0xff8f1f, [0, 1.42, 0.7], [PI / 2, 0, 0], [1.2, 1, 1]), t(Kegel(0.06, 0.26, 5), 0xffd84a, [0, 2.22, 0.05], [0, 0, 0.2])];
-// Dasselbe Küken mit wenigen Dreiecken, für alles, was klein auf dem Planeten steht
-export const kuekenKlein = (fluegel = 0.5) => [t(Kugel(0.74, 1), 0xffd84a, [0, 0.78, 0], [0, 0, 0], [1, 0.92, 0.95], 0.03), t(Kugel(0.57, 1), m => m.y > 1.68 && m.z < 0.34 ? 0x8a5230 : 0xffe06a, [0, 1.58, 0.08]),
-  ...[-1, 1].flatMap(s => [t(Rohr(0.21, 0.21, 0.06, 8), 0xffc928, [s * 0.21, 1.88, 0.5], [PI / 2 - 0.35, 0, 0]), t(Rohr(0.14, 0.14, 0.1, 8), 0x7fdcff, [s * 0.21, 1.88, 0.5], [PI / 2 - 0.35, 0, 0]), t(Kugel(0.11, 0), 0x1b1740, [s * 0.22, 1.56, 0.56], [0, 0, 0], [1, 1.25, 0.6]), t(Kugel(0.38, 0), 0xf6bf2e, [s * 0.72, 0.85, 0.05], [0, 0, s * fluegel], [0.32, 1, 0.7]), t(kasten(0.26, 0.08, 0.36), 0xff8f1f, [s * 0.26, 0.05, 0.16])]), t(Kegel(0.16, 0.36, 4), 0xff8f1f, [0, 1.42, 0.7], [PI / 2, 0, 0], [1.2, 1, 1])];
-export const astronaut = [t(Kugel(0.42, 2), 0xf4f6ff, [0, 1.35, 0]), t(Kugel(0.33, 2), 0xffb347, [0, 1.35, 0.17], [0, 0, 0], [1, 0.8, 0.85]), t(Kiste(0.7, 0.7, 0.5, 0.18), 0xf4f6ff, [0, 0.72, 0]), t(Kiste(0.5, 0.6, 0.26, 0.1), 0xc9d2ee, [0, 0.8, -0.32]), t(Kiste(0.22, 0.45, 0.26, 0.08), 0xf4f6ff, [-0.18, 0.22, 0]), t(Kiste(0.22, 0.45, 0.26, 0.08), 0xf4f6ff, [0.18, 0.22, 0]), t(Rohr(0.1, 0.1, 0.5, 8), 0xf4f6ff, [-0.46, 0.75, 0.1], [0, 0, -0.5]), t(Rohr(0.1, 0.1, 0.5, 8), 0xf4f6ff, [0.46, 0.75, 0.1], [0, 0, 0.5]), t(Kiste(0.3, 0.16, 0.06, 0.02), 0xff7a2f, [0, 0.86, 0.26])];
+// ---------- Die Besatzung ----------
+// Astronauten im Raumanzug, rund 2,1 hoch, stehen auf y = 0 und schauen nach +z. Helm: Mitte bei HELM, Halbmesser 0,46. Im Programm heißen sie noch kueken, weil früher Küken an ihrer Stelle standen
+// arm: wie weit die Arme abstehen, 0 hängen, 1,5 waagerecht, 2,6 nach oben. f: Anzug, streif: Farbe der Streifen. VISIER erkennt film.js genau an dieser Farbe und lässt es spiegeln
+export const VISIER = 0xc7891d, ANZUG = 0xe9edf5, STREIF = 0xe8742a, HELM = [0, 1.62, 0.04];
+const STIEFEL = 0x39414f, GERAET = 0x8f9aac;
+// Rohr von a (unten, Halbmesser r1) nach b (oben, r2)
+const glied = (a, b, r1, r2, f, n = 6, offen = false) => { const A = V(...a), v = V(...b).sub(A), g = new THREE.CylinderGeometry(r2, r1, v.length(), n, 1, offen); g.applyQuaternion(new THREE.Quaternion().setFromUnitVectors(V(0, 1, 0), v.clone().normalize())); const m = A.addScaledVector(v, 0.5); return t(g, f, [m.x, m.y, m.z]); };
+export const visier = (r, ort = [0, 0, 0], n = 7, m = 3) => t(new THREE.SphereGeometry(r, n, m, PI / 2 - 1.12, 2.24, 1.08, 0.98), VISIER, ort);
+const hand = (s, arm, l = 0.56) => [s * (0.42 + Math.sin(arm) * l), 1.17 - Math.cos(arm) * l, 0.1];
+export const kueken = (arm = 0.5, f = ANZUG, streif = STREIF) => [
+  t(Kugel(0.46, 2), f, HELM), visier(0.485, HELM, 10, 5), t(Reif(0.33, 0.07, 14), GERAET, [0, 1.25, 0.02], [PI / 2, 0, 0]), t(Kiste(0.12, 0.72, 0.05, 0.02), streif, [0, 1.9, -0.2], [-0.95, 0, 0]),
+  t(Dreh([[0, 0], [0.31, 0], [0.4, 0.2], [0.43, 0.4], [0.34, 0.55], [0, 0.58]], 10), f, [0, 0.7, 0], [0, 0, 0], [1, 1, 0.84]), t(Rohr(0.35, 0.34, 0.1, 10), STIEFEL, [0, 0.74, 0], [0, 0, 0], [1, 1, 0.9]),
+  t(Kiste(0.66, 0.8, 0.32, 0.08), 0xb6c0d0, [0, 1.02, -0.44]), t(Kiste(0.5, 0.14, 0.2, 0.04), streif, [0, 1.46, -0.44]), t(Rohr(0.018, 0.018, 0.5, 4), GERAET, [0.26, 1.66, -0.5]), t(Kugel(0.045, 0), 0xff4a3a, [0.26, 1.92, -0.5]),
+  t(Kiste(0.36, 0.22, 0.12, 0.03), STIEFEL, [0, 1.0, 0.36]), t(kasten(0.08, 0.06, 0.03), 0x6fd0ee, [-0.09, 1.03, 0.43]), t(kasten(0.08, 0.06, 0.03), 0xffb454, [0.06, 1.03, 0.43]),
+  ...[-1, 1].flatMap(s => { const h = hand(s, arm), sch = [s * 0.42, 1.17, 0.02], m = h.map((x, i) => x * 0.45 + sch[i] * 0.55); return [t(Kugel(0.17, 1), f, sch), glied(h, sch, 0.1, 0.145, f, 8), glied(m, m.map((x, i) => x + (sch[i] - h[i]) * 0.14), 0.15, 0.155, streif, 8), t(Kugel(0.13, 1), STIEFEL, h),
+    glied([s * 0.2, 0.14, 0], [s * 0.18, 0.76, 0], 0.145, 0.17, f, 8), t(Rohr(0.168, 0.165, 0.08, 8), streif, [s * 0.193, 0.42, 0]), t(Kiste(0.28, 0.2, 0.44, 0.06), STIEFEL, [s * 0.2, 0.1, 0.06])]; })];
+// Dieselbe Figur mit wenigen Dreiecken, für alles, was klein auf dem Planeten steht
+export const kuekenKlein = (arm = 0.5, f = ANZUG, streif = STREIF) => [
+  t(Kugel(0.46, 1), f, HELM), visier(0.485, HELM), t(Rohr(0.43, 0.31, 0.56, 8), f, [0, 0.97, 0], [0, 0, 0], [1, 1, 0.84]), t(new THREE.CylinderGeometry(0.36, 0.36, 0.1, 8, 1, true), streif, [0, 0.76, 0], [0, 0, 0], [1, 1, 0.9]), t(kasten(0.62, 0.78, 0.3), 0xb6c0d0, [0, 1.02, -0.44]), t(kasten(0.34, 0.2, 0.1), STIEFEL, [0, 1.0, 0.36]),
+  ...[-1, 1].flatMap(s => { const h = hand(s, arm); return [glied(h, [s * 0.4, 1.19, 0.02], 0.11, 0.15, f, 5), t(Kugel(0.13, 0), streif, h), glied([s * 0.2, 0.14, 0], [s * 0.18, 0.74, 0], 0.145, 0.17, f, 5, true), t(kasten(0.27, 0.2, 0.42), STIEFEL, [s * 0.2, 0.1, 0.06])]; })];
+export const astronaut = [t(Kugel(0.42, 2), 0xf4f6ff, [0, 1.35, 0]), t(Kugel(0.35, 2), VISIER, [0, 1.35, 0.15], [0, 0, 0], [1, 0.72, 0.86]), t(Kiste(0.7, 0.7, 0.5, 0.18), 0xf4f6ff, [0, 0.72, 0]), t(Kiste(0.5, 0.6, 0.26, 0.1), 0xc9d2ee, [0, 0.8, -0.32]), t(Kiste(0.22, 0.45, 0.26, 0.08), 0xf4f6ff, [-0.18, 0.22, 0]), t(Kiste(0.22, 0.45, 0.26, 0.08), 0xf4f6ff, [0.18, 0.22, 0]), t(Rohr(0.1, 0.1, 0.5, 8), 0xf4f6ff, [-0.46, 0.75, 0.1], [0, 0, -0.5]), t(Rohr(0.1, 0.1, 0.5, 8), 0xf4f6ff, [0.46, 0.75, 0.1], [0, 0, 0.5]), t(Kiste(0.3, 0.16, 0.06, 0.02), 0xff7a2f, [0, 0.86, 0.26])];

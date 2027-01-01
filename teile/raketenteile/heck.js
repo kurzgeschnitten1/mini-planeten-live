@@ -1,9 +1,9 @@
 // Raketenteile am Rumpf und am Heck: LACK, MOTOR, FRACHTRAUM, FEUER. Schreibweise und Maße: siehe raketenteile.js
-import { THREE, t, Kugel, Rohr, Kiste, Reif, Dreh, Schlauch, bewege, PI } from '../bausteine.js';
+import { THREE, t, Kugel, Rohr, Kiste, Reif, Dreh, Schlauch, bewege, strahl, PI } from '../bausteine.js';
 import { kasten, KRISTALL } from '../grundlagen.js';
 import { klemm } from '../huhn.js';
 
-const RAD = PI / 180, GOLD = 0xffc21f, DUNKEL = 0x3a3478, ORANGE = 0xff7a2f, ROT = 0xe8344e, HOLZ = 0xb9743f, WEISS = 0xf4f6ff, BLAU = 0x2f7bff, TUERKIS = 0x1fd0c0, REGENBOGEN = [0xff3b4e, 0xff8a1f, 0xffd23f, 0x35d06a, 0x2fa8ff, 0x5b4cf0, 0xc04cf0];
+const RAD = PI / 180, GOLD = 0xffc21f, DUNKEL = 0x3a3478, ORANGE = 0xff7a2f, ROT = 0xe8344e, HOLZ = 0xb9743f, WEISS = 0xf4f6ff, BLAU = 0x2f7bff, TUERKIS = 0x1fd0c0, REGENBOGEN = [0xb04a30, 0xc07a30, 0xbfa458, 0x6a9a70, 0x4a86a8, 0x6660a0, 0x94587c];          // wie Titan, das in der Hitze angelaufen ist
 const kreis = (n, r, f, a0 = 0) => Array.from({ length: n }, (_, i) => { const a = a0 + i / n * 6.283; return f(Math.cos(a) * r, Math.sin(a) * r, a, i); }).flat();
 const scheibe = (r, n = 8) => new THREE.CircleGeometry(r, n), saegezahn = (w, n) => { const q = (w / 360 * n) % 1; return q < 0.5 ? q * 2 : 2 - q * 2; };
 const herzflach = g => { const f = new THREE.Shape(); for (let i = 0; i <= 16; i++) { const a = i / 16 * 6.283; f[i ? 'lineTo' : 'moveTo'](Math.sin(a) ** 3 * g, (13 * Math.cos(a) - 5 * Math.cos(2 * a) - 2 * Math.cos(3 * a) - Math.cos(4 * a)) / 16 * g); } return new THREE.ShapeGeometry(f); };
@@ -26,7 +26,7 @@ export const LACK = (b, s, A) => {
   if (s === 9) { A.haut(() => GOLD, true); A.glanz = true; b.matt(A.band(H(0.2), H(0.24), 0xe8344e), A.band(H(0.6), H(0.64), 0xe8344e)); for (let i = 0; i < 8; i++) b.glanz(leg(new THREE.OctahedronGeometry(0.17), KRISTALL[i % 4], i * 45, 0.62, 0.06)); funkeln(0xfff6c8); return; }
   // Farben laufen wie bei einer Zuckerstange um die Rakete, bei mehreren Rümpfen um jeden. Eckige Rümpfe drehen sich nicht mit
   A.haut(() => LACKGRUND); const lo = 0.1, hi = 0.8, rund = A.nr !== 12;
-  for (const achse of A.achsen) { const [x] = achse, allein = A.nur(achse), male = c => { for (let i = 0; i < 6; i++) for (const q of [0, 1]) { const y = (w, d) => H(klemm(lo + (hi - lo) * (w / 360 + (i + d) / 6 - q), lo, hi)); c.licht(allein.band(w => y(w, 0), w => y(w, 1), REGENBOGEN[i], { n: 18, d: 0.07, reihen: A.nr === 3 ? 5 : 2 })); } }; if (rund) b.dreht(male, [x, 0, 0], (o, T) => { o.rotation.y = -T * 1.9; }); else male(b); }
+  for (const achse of A.achsen) { const [x] = achse, allein = A.nur(achse), male = c => { for (let i = 0; i < 6; i++) for (const q of [0, 1]) { const y = (w, d) => H(klemm(lo + (hi - lo) * (w / 360 + (i + d) / 6 - q), lo, hi)); c.glanz(allein.band(w => y(w, 0), w => y(w, 1), REGENBOGEN[i], { n: 18, d: 0.07, reihen: A.nr === 3 ? 5 : 2 })); } }; if (rund) b.dreht(male, [x, 0, 0], (o, T) => { o.rotation.y = -T * 1.9; }); else male(b); }
 };
 
 // ---------- MOTOR ----------
@@ -76,17 +76,17 @@ export const FRACHTRAUM = (b, s, A) => {
 
 // ---------- FEUER ----------
 // Eigener Raum der Flamme: Sie beginnt bei 0,0,0 und zeigt nach unten, rund 2,6 lang. s = 0 ist die Flamme ohne Ausbau
-const zunge = (f, r = 0.62, h = 2.6, kern = 0xffffff, x = 0) => t(new THREE.ConeGeometry(r, h, 8, 4, true), m => m.y > -h * 0.25 ? kern : f, [x, -h / 2, 0], [PI, 0, 0]);
+const zunge = (f, r = 0.62, h = 2.6, kern = 0xffffff, x = 0, n = 9) => strahl({ f, kern, r: r * 0.92, h: h * 1.35, n, ort: [x, 0.08, 0], knoten: n < 7 ? 0 : 3 });
 // Kleines, das mit dem Strahl nach unten fliegt und dabei wächst oder verschwindet
 const fliegt = (b, n, form, { tempo = 1.1, weit = 0.5, lang = 3.6, dreh = 3, flach = false } = {}) => { for (let i = 0; i < n; i++) b.dreht(c => form(c, i), [0, 0, 0], (o, T) => { const q = (T * tempo + i / n) % 1, a = i * 2.4; o.position.set(Math.cos(a) * weit * (0.3 + q), -0.5 - q * lang, Math.sin(a) * weit * (0.3 + q)); o.scale.setScalar(Math.sin(Math.min(1, q * 1.15) * PI) * 1.05 + 0.02); if (flach) o.rotation.set(0, Math.sin(q * 6 + i) * 0.5, Math.sin(q * 5 + i * 2) * 0.4); else o.rotation.set(q * dreh, a, q * dreh * 1.3); }); };
 export const FEUER = (b, s) => {
-  if (s <= 3) { const [x, y] = [[0xffa82e, 0xfff3a0], [0x1f7dff, 0xc8ecff], [0x18c45a, 0xdcffb0], [0xff3f9e, 0xffd6ec]][s]; b.licht(zunge(x, 0.62 + s * 0.04, 2.6 + s * 0.15, y)); return; }
-  if (s === 4) { b.licht(zunge(0xff8a1f, 0.72, 2.9, 0xffe27a)); fliegt(b, 12, (c, i) => c.licht(t(new THREE.OctahedronGeometry(0.24), i % 2 ? 0xffe14d : 0xffffff, [0, 0, 0], [0, 0, 0], [0.7, 1.5, 0.7])), { weit: 1.5 }); return; }
-  if (s === 5) { b.licht(zunge(0x1f8dff, 0.5, 3.0, 0xaee4ff, -0.4), zunge(0xff3f9e, 0.5, 3.0, 0xffc4e2, 0.4)); return; }
-  if (s === 6) { b.licht(zunge(0xff7ab8, 0.66, 2.6, 0xffd6ea)); fliegt(b, 7, c => c.licht(t(herzflach(0.55), 0xff1f4e)), { weit: 1.25, flach: true }); return; }
-  if (s === 7) { REGENBOGEN.forEach((f, i) => { const r = 0.86 - i * 0.1, y = -i * 0.5; b.licht(t(Rohr(r, r - 0.1, 0.52, 9), f, [0, y - 0.26, 0])); }); return; }
-  if (s === 8) { b.licht(zunge(0x1fd0c0, 0.66, 2.4, 0xbffff2)); fliegt(b, 8, (c, i) => { c.licht(t(Kugel(0.27 + (i % 3) * 0.09, 1), [0x8fe9ff, 0xffffff, 0xb0f4ff][i % 3])); }, { weit: 1.25, tempo: 0.75, lang: 3.9, dreh: 0 }); return; }
-  if (s === 9) { b.licht(zunge(0xffe27a, 0.5, 1.7, 0xfff3c0)); fliegt(b, 13, (c, i) => c.licht([0, 1, 2, 3].map(j => t(kasten(0.36, 0.24, 0.04), REGENBOGEN[(i + j * 2) % 7], [Math.cos(i + j * 1.57) * 0.42, j * 0.22 - 0.3, Math.sin(i + j * 1.57) * 0.42], [j, i + j, 0]))), { weit: 0.95, tempo: 0.95, lang: 4.2 }); return; }
-  b.licht(zunge(0xffc21f, 0.8, 3.0, 0xfff0a0));
-  for (let i = 0; i < 4; i++) b.dreht(c => c.licht(kreis(9, 0.62, (x, y, a, j) => t(kasten(0.72, 0.13, 0.05), REGENBOGEN[(i * 2 + (j % 2)) % 7], [x, y, 0], [0, 0, a])), t(Kugel(0.18, 0), 0xffffff)), [0, 0, 0], (o, T) => { const q = (T * 0.9 + i / 4) % 1, a = i * 1.9 + 0.5; o.position.set(Math.cos(a) * 1.35, -1.6 - q * 2.4, Math.sin(a) * 0.5 + 0.5); o.scale.setScalar(Math.sin(q * PI) * 1.45 + 0.01); o.rotation.z = i; });
+  if (s <= 3) { const [x, y] = [[0xff6a1f, 0xffe6bf], [0x2f7dff, 0xdcefff], [0x2fbf7a, 0xe2ffe4], [0xff4a72, 0xffdfe2]][s]; b.schein(zunge(x, 0.62 + s * 0.04, 2.6 + s * 0.15, y)); return; }
+  if (s === 4) { b.schein(zunge(0xff8a1f, 0.72, 2.9, 0xffe27a)); fliegt(b, 12, (c, i) => c.licht(t(new THREE.OctahedronGeometry(0.24), i % 2 ? 0xffe14d : 0xffffff, [0, 0, 0], [0, 0, 0], [0.7, 1.5, 0.7])), { weit: 1.5 }); return; }
+  if (s === 5) { b.schein(zunge(0x2f86ff, 0.5, 3.0, 0xd4ecff, -0.4, 7), zunge(0xff5a24, 0.5, 3.0, 0xffdcc0, 0.4, 7)); return; }
+  if (s === 6) { b.schein(zunge(0xff4a3a, 0.66, 2.6, 0xffe0d0)); fliegt(b, 7, c => c.licht(t(herzflach(0.44), 0xff5a3c)), { weit: 1.25, flach: true }); return; }
+  if (s === 7) { REGENBOGEN.forEach((f, i) => { const r = 0.86 - i * 0.1, y = -i * 0.5; b.schein(strahl({ f, kern: 0xfff4e6, r: r * 0.72, h: 1.5, n: 5, ort: [0, y + 0.2, 0], knoten: 0, huellen: 2 })); }); return; }
+  if (s === 8) { b.schein(zunge(0x1fd0c0, 0.66, 2.4, 0xbffff2)); fliegt(b, 8, (c, i) => { c.licht(t(Kugel(0.27 + (i % 3) * 0.09, 1), [0x8fe9ff, 0xffffff, 0xb0f4ff][i % 3])); }, { weit: 1.25, tempo: 0.75, lang: 3.9, dreh: 0 }); return; }
+  if (s === 9) { b.schein(zunge(0xffb04a, 0.5, 1.9, 0xfff0d0, 0, 6)); fliegt(b, 9, (c, i) => c.licht([0, 1, 2, 3].map(j => t(kasten(0.3, 0.2, 0.02), [0xffcf7a, 0xf2f5fa, 0xff9a50, 0x9fdcf0][(i + j) % 4], [Math.cos(i + j * 1.57) * 0.42, j * 0.22 - 0.3, Math.sin(i + j * 1.57) * 0.42], [j, i + j, 0]))), { weit: 0.95, tempo: 0.95, lang: 4.2 }); return; }
+  b.schein(zunge(0xffa030, 0.8, 3.0, 0xfff0d0, 0, 6));
+  for (let i = 0; i < 4; i++) b.dreht(c => c.licht(kreis(7, 0.62, (x, y, a, j) => t(kasten(0.72, 0.06, 0.03), [0xffd58a, 0xffffff, 0xff9a50, 0x9fdcf0][(i + j % 2) % 4], [x, y, 0], [0, 0, a])), t(Kugel(0.18, 0), 0xffffff)), [0, 0, 0], (o, T) => { const q = (T * 0.9 + i / 4) % 1, a = i * 1.9 + 0.5; o.position.set(Math.cos(a) * 1.35, -1.6 - q * 2.4, Math.sin(a) * 0.5 + 0.5); o.scale.setScalar(Math.sin(q * PI) * 1.45 + 0.01); o.rotation.z = i; });
 };

@@ -1,10 +1,11 @@
 // Was am Arbeitsplatz passiert: ANGELN, KOCHEN, PFLANZEN, TAUCHEN, TRAINIEREN, LABOR und KONZERT. GESCHÄFT, STERN, PARK, ZUG und MUSEUM stehen in werktaten2.js. Jede Tat hat mehrere Abläufe, die sich abwechseln: Mal beißt der Fisch,
 // mal zieht er die Figur ins Wasser, mal reißt die Schnur. Das Ergebnis kommt immer zum selben Zeitpunkt (WIRKT in ablauf.js), denn davon sprechen Huhn und Wolfgang.
 // Eine Tat ist eine Funktion (st, x) → (u, dt): st ist die Station (taten.js), x die Tat mit Dauer d, u die Sekunden seit ihrem Beginn. In der Gruppe läuft immer der erste, kurze Ablauf
-import { THREE, V, PI, t, netz, licht, Rohr, Kegel, Kugel, Reif } from './bausteine.js';
+import { THREE, V, PI, t, netz, licht, schein, strahl, Rohr, Kegel, Kugel, Reif } from './bausteine.js';
+import { verfilme } from './film.js';
 import { klemm, misch, weich, wuerfel } from './huhn.js';
 import { plopp, arbeiter } from './grundlagen.js';
-import { kuekenKlein } from './bausteine.js';
+import { ANZUG, kuekenKlein } from './bausteine.js';
 import { stab, strohhut } from './figuren.js';
 import { AN } from './bausatz.js';
 import { WIRKT } from './ablauf.js';
@@ -37,7 +38,7 @@ export const WERKTAT = {
   // Kochen: Es wird gerührt, blubbert und dampft, dann kommt das Gericht aus dem Topf, und die Pakete fliegen zur Rakete. 1: Zutaten fliegen in den Topf, 2: Der Topf kocht über, 3: Eine Stichflamme schießt hoch
   kochen(st, x) {
     const m = x.m, farbe = suppenfarbe(m.gericht), P = platz(st, x, 'kochen', l => kueche(l, farbe)), { l, alles, da } = P, wie = ablauf(st, x, 4), L = loeffel(), G = gericht(m.gericht), rand = topfrand(l), f = figur(alles, 0.62, [-0.02, l >= 3 ? 0.42 : 0.1, -0.84], 0, kochhut()), pk = st.viele > 1 || st.weg ? [] : Array.from({ length: Math.min(3, m.portionen ?? 1) }, () => netz([t(new THREE.BoxGeometry(0.34, 0.26, 0.34), 0xd79a5a), t(new THREE.BoxGeometry(0.08, 0.28, 0.36), 0x3f8cff), t(new THREE.BoxGeometry(0.36, 0.28, 0.08), 0x3f8cff)])), o = V(0, 0, 0), z = V(0, 0, 0); let T = 0, raus = 0; for (const k of pk) { k.visible = false; st.g.add(k); } alles.add(L.g, G.g);
-    const rein = wie === 1 ? ['Tomaten', 'Möhren', 'Mais'].map(n => ernte(n)) : [], flamme = wie === 3 ? netz([t(Kegel(0.34, 1.5, 9), 0xff8a2f, [0, 0.75, 0]), t(Kegel(0.2, 1.0, 8), 0xffe08a, [0, 0.5, 0.06])], licht) : null; for (const k of rein) { k.g.visible = false; alles.add(k.g); } if (flamme) { flamme.visible = false; flamme.position.set(0, rand - 0.1, 0); alles.add(flamme); }
+    const rein = wie === 1 ? ['Tomaten', 'Möhren', 'Mais'].map(n => ernte(n)) : [], flamme = wie === 3 ? netz([strahl({ r: 0.4, h: 2.3, auf: true, wind: 0.04 })], schein) : null; for (const k of rein) { k.g.visible = false; alles.add(k.g); } if (flamme) { flamme.visible = false; flamme.position.set(0, rand - 0.1, 0); alles.add(flamme); }
     return (u, dt) => {
       T += dt; if (!P.schritt(u, T)) return; const q = u - da, ruehrt = q < 0, brodelt = wie === 2 && ruehrt ? weich(-0.6 * da, -0.1, q) : 0, brennt = wie === 3 ? weich(-0.55, -0.42, q) * (1 - weich(-0.1, 0.12, q)) : 0; G.schritt(AN + T); L.g.visible = !brennt; L.g.position.set(0.14 * Math.cos(T * 5), rand + 0.34, 0.12 * Math.sin(T * 5)); L.g.rotation.set(0.28 * Math.sin(T * 5) - 0.2, 0, -0.32 * Math.cos(T * 5)); if (!ruehrt) { L.g.position.set(0.52, rand + 0.2, -0.35); L.g.rotation.set(-0.3, 0, -0.5); }
       f.position.copy(f.heim); f.position.z -= 0.2 * brodelt + 0.26 * brennt; f.wer.rotation.x = -0.25 * brodelt - 0.4 * brennt; f.leib.position.y = ruehrt ? 0.04 * huepf(T, 1, 5) + 0.5 * brennt : huepf(T); f.leib.rotation.y = ruehrt ? 0.16 * Math.sin(T * 2.5) : 0.35 * Math.sin(T * 3); st.klingt('b', 0.35, u, 'blubber'); st.klingt('b2', da - 0.7, u, 'blubber', { tempo: 1.1 + 0.25 * (wie === 2) });
@@ -85,7 +86,7 @@ export const WERKTAT = {
   },
   // Trainieren: 0: Langhantel stemmen, 1: Liegestütze, 2: Seilspringen mit Salto. Die Schultern wachsen mit dem Level
   training(st, x) {
-    const P = platz(st, x, 'training'), { m, l, alles, da } = P, wie = ablauf(st, x, 3), H = hantel(l), f = figur(alles, 0.62, [0, 0.16, 0.18], 0), arme = netz(muskeln(l, 0xf6bf2e)), seil = netz([t(new THREE.TorusGeometry(1.28, 0.035, 5, 26, PI), 0xff8a2f, [0, 0, 0], [0, 0, PI])]), proz = Math.round((m.mehr ?? 0) * 100); f.leib.add(arme, netz([t(Reif(0.55, 0.07, 18), 0xd83a46, [0, 1.8, 0.08], [PI / 2 - 0.15, 0, 0])])); H.g.visible = wie === 0; seil.visible = wie === 2; seil.position.y = 1.15; f.wer.add(H.g, seil); let T = 0, nr = 0;
+    const P = platz(st, x, 'training'), { m, l, alles, da } = P, wie = ablauf(st, x, 3), H = hantel(l), f = figur(alles, 0.62, [0, 0.16, 0.18], 0), arme = netz(muskeln(l, 0xe9edf5)), seil = netz([t(new THREE.TorusGeometry(1.28, 0.035, 5, 26, PI), 0xff8a2f, [0, 0, 0], [0, 0, PI])]), proz = Math.round((m.mehr ?? 0) * 100); f.leib.add(arme, netz([t(Reif(0.55, 0.07, 18), 0xd83a46, [0, 1.8, 0.08], [PI / 2 - 0.15, 0, 0])])); H.g.visible = wie === 0; seil.visible = wie === 2; seil.position.y = 1.15; f.wer.add(H.g, seil); let T = 0, nr = 0;
     return (u, dt) => {
       T += dt; if (!P.schritt(u, T)) return; const q = u - da, p = klemm(u / da); H.schritt(AN + T); arme.scale.setScalar(misch(1, 1.16, plopp(q / 0.4))); f.wer.position.y = 0; f.wer.rotation.set(0, 0, 0); f.leib.rotation.y = 0; f.leib.position.y = 0;
       if (wie === 0) { const heb = weich(0.12, 0.38, p), stoss = plopp((q + 0.12) / 0.4), zittert = q < 0 ? heb * weich(0.4, 0.95, p) : 0; H.g.position.set(0.03 * zittert * Math.sin(T * 37), misch(misch(0.3, 1.12, heb), 2.52, stoss) + (q > 0.6 ? 0.1 * Math.sin(T * 6) : 0), misch(0.9, misch(0.86, 0.12, stoss), heb)); H.g.rotation.z = 0.07 * zittert * Math.sin(T * 9); f.wer.rotation.x = misch(0.45 * (1 - heb), 0, stoss) - 0.1 * zittert; f.wer.rotation.z = 0.05 * zittert * Math.sin(T * 9); if (zittert > 0.4 && Math.random() < dt * 9) spritzer(st, alles, [wuerfel(-0.25, 0.25), 1.3, 0.3], 1, 0.4); st.klingt('h', da * 0.3, u, 'hantel', { staerke: 0.6 }); st.klingt('h2', da + 0.06, u, 'hantel'); if (q > 0.7) f.leib.rotation.y = 0.3 * Math.sin(T * 3); }
@@ -110,7 +111,7 @@ export const WERKTAT = {
   // Konzert: Vor der Bühne tanzen die Nachbarn. 0: Gitarrensolo, 1: Gesang, 2: Sprung ins Publikum
   konzert(st, x) {
     const P = platz(st, x, 'konzert'), { m, l, alles, da } = P, wie = ablauf(st, x, 3), y0 = l ? 0.33 : 0.32, f = figur(alles, 0.55, [-0.12, y0, -0.06], 0), M = mikro(), G = gitarre(), n = Math.min(st.viele > 1 ? 3 : 5, m.gaeste ?? 0), BUNT = [0xd83a46, 0x3f7ad8, 0x4fa35a, 0xb07aff, 0xff8a2f];
-    const leute = Array.from({ length: n }, (_, i) => { const k = netz([...kuekenKlein(1.7), t(Rohr(0.62, 0.62, 0.16, 12), BUNT[i], [0, 1.12, 0.04]), t(Rohr(0.5, 0.58, 0.26, 10), BUNT[i], [0, 2.02, 0.06])]), h = new THREE.Group(), s = i - (n - 1) / 2; h.add(k); h.position.set(s * 0.5, -0.02 - 0.05 * s * s, 1.02 - 0.05 * s * s); h.rotation.y = PI - s * 0.22; h.scale.setScalar(0.36); alles.add(h); return { h, k }; }), noten = Array.from({ length: 6 }, (_, i) => { const k = note([0x5cd6ff, 0xffc23a, 0xff7aa8][i % 3]); alles.add(k.g); return k; });
+    const leute = Array.from({ length: n }, (_, i) => { const k = netz(kuekenKlein(1.9, ANZUG, BUNT[i])), h = new THREE.Group(), s = i - (n - 1) / 2; h.add(k); h.position.set(s * 0.5, -0.02 - 0.05 * s * s, 1.02 - 0.05 * s * s); h.rotation.y = PI - s * 0.22; h.scale.setScalar(0.36); alles.add(h); return { h, k }; }), noten = Array.from({ length: 6 }, (_, i) => { const k = note([0x5cd6ff, 0xffc23a, 0xff7aa8][i % 3]); alles.add(k.g); return k; });
     f.leib.add(netz([t(new THREE.BoxGeometry(0.96, 0.24, 0.14), 0x17182b, [0, 1.6, 0.56])])); M.g.position.set(-0.12, y0, 0.3); M.g.scale.setScalar(0.78); G.g.position.set(0.05, 0.78, 0.68); G.g.rotation.z = -1.0; G.g.scale.setScalar(0.95); G.g.visible = wie !== 1; f.wer.add(G.g); alles.add(M.g); let T = 0;
     return (u, dt) => {
       T += dt; if (!P.schritt(u, T)) return; const q = u - da, takt = T * 6.283, schlag = Math.abs(Math.sin(takt)), wirft = wie === 2 && n > 1, w = wirft ? klemm(q / 0.7) : 0; f.wer.rotation.set(0, 0, 0); f.position.copy(f.heim); f.leib.position.y = 0;
@@ -124,4 +125,4 @@ export const WERKTAT = {
   },
 };
 // Von oben bis unten voller Ruß
-const RUSS = new THREE.MeshLambertMaterial({ vertexColors: true, color: 0x54556a, flatShading: true });
+const RUSS = verfilme(new THREE.MeshLambertMaterial({ vertexColors: true, color: 0x54556a, flatShading: true }));

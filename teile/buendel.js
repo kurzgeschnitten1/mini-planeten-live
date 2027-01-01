@@ -4,9 +4,10 @@
 // dafür sorgt die leere Ebene (layers). Die Sichtbarkeit bleibt frei für die Läufe.
 import { THREE } from './bausteine.js';
 import { STOFF, STOFFE } from './bausatz.js';
+import { verfilme } from './film.js';
 
 // Eigene Fassung jedes Stoffes, sonst baut three.js beim Wechsel zwischen Bündel und Einzelteil jedes Mal um
-const GEBUENDELT = Object.fromEntries(Object.entries(STOFFE).map(([k, m]) => [k, m.clone()]));
+const GEBUENDELT = Object.fromEntries(Object.entries(STOFFE).map(([k, m]) => [k, m.userData.film ? verfilme(m.clone(), m.userData.film) : m.clone()]));
 // Die Farben als Bytes. Die Richtung einer Fläche rechnet die Grafikkarte selbst aus (flatShading). So braucht eine Ecke 28 statt 36 Bytes
 const bunt = new WeakMap(), farben = g => { let f = bunt.get(g); if (f) return f; const c = g.attributes.color.array, n = c.length / 3; f = new Uint8ClampedArray(n * 4); for (let i = 0, j = 0, k = 0; i < n; i++, j += 3, k += 4) { f[k] = c[j] * 255; f[k + 1] = c[j + 1] * 255; f[k + 2] = c[j + 2] * 255; f[k + 3] = 255; } bunt.set(g, f); return f; };
 // Die Lagen aller Teile, einmal je Bild abgelesen. Wer versteckt ist oder nicht mehr am Planeten hängt, schrumpft auf einen Punkt

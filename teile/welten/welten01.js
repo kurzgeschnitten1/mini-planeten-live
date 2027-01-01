@@ -2,6 +2,7 @@
 // Das Schild hängt ab Höhe 4,7 vor dem Himmel. Höchstens 9.000 Dreiecke je Welt
 import { THREE, V, t, Kugel, Rohr, Kegel, Kiste, Reif, Dreh, Schlauch, Dreiecke, bewege, PI } from '../bausteine.js';
 import { kasten } from '../grundlagen.js';
+import { alsBoden } from '../film.js';
 import { weich } from '../huhn.js';
 import { AN, grosskreis, richtung, stelleAuf } from '../bausatz.js';
 import { krater } from '../boden.js';
@@ -13,7 +14,7 @@ const RAKETE = richtung([36, 50]), ARBEIT = richtung([4, 58]);
 // Boden: farbe(Richtung, Höhe) und hoehe(Richtung) in Anteilen des Halbmessers. Am Landeplatz und beim Küken ist er glatt
 export const glatt = v => Math.min(weich(0.26, 0.5, v.angleTo(RAKETE)), weich(0.2, 0.42, v.angleTo(ARBEIT)));
 const kugelform = (hoehe, detail) => { const g = new THREE.IcosahedronGeometry(1, detail), p = g.attributes.position, v = V(0, 0, 0); for (let i = 0; i < p.count; i++) { v.fromBufferAttribute(p, i).normalize(); v.multiplyScalar(R * (1 + hoehe(v) * glatt(v))); p.setXYZ(i, v.x, v.y, v.z); } return g; };
-export const grund = (farbe, hoehe = () => 0, detail = 9, streu = 0.05) => t(kugelform(hoehe, detail), m => farbe(m.clone().normalize(), m.length() / R - 1), [0, 0, 0], [0, 0, 0], [1, 1, 1], streu);
+export const grund = (farbe, hoehe = () => 0, detail = 9, streu = 0.05) => alsBoden(t(kugelform(hoehe, Math.min(18, detail * 2)), m => farbe(m.clone().normalize(), m.length() / R - 1), [0, 0, 0], [0, 0, 0], [1, 1, 1], streu * 0.4));
 export const welle = (v, a, b, c) => Math.sin(v.x * a + 1) * Math.cos(v.y * b) + Math.sin(v.z * c + v.x * 2) * 0.55;
 
 

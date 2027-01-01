@@ -1,6 +1,7 @@
 // Was alle gemeinsamen Ereignisse im Bild brauchen: Kamera und Bildpunkte, die Planeten der Zuschauer unten, das große Wort für den Chat, Namen, die kurz auftauchen, Konfetti und Kristallregen.
 // Die Szenen selbst stehen in ereignisse.js und alienangriff.js
 import { THREE, V } from './bausteine.js';
+import { verfilme } from './film.js';
 import { klemm, weich, wuerfel } from './huhn.js';
 import { plopp, KRISTALL } from './grundlagen.js';
 import { AN } from './bausatz.js';
@@ -9,11 +10,11 @@ import { schrift3d, wahl } from './funken.js';
 import { hoer, LEITER } from './klaenge.js';
 import { namensbreite } from './textmass.js';
 
-export const FEUER = [0xffe27a, 0xffa02e, 0xff6a2e], PX = 2508, WORT = 5.0, BUNT = [0xff4fb0, 0x35d6ff, 0xffc928, 0x7bff9a, 0xffffff, 0xff7a2f];
+export const FEUER = [0xffe27a, 0xffa02e, 0xff6a2e], PX = 2508, WORT = 5.0, BUNT = [0xffce7a, 0xbfe4ff, 0xff9a5a, 0xffffff, 0xd8c49a, 0x8fb8d8];
 export const eigen = o => { o.userData.eigen = true; return o; }, NULL = V(0, -1.5, 0), ACHSE = V(0, 0, 1), qz = new THREE.Quaternion();
 // Drehung in der Bildebene. wohin: Winkel, bei dem +y in Richtung (dx, dy) zeigt, gemessen in Bildpunkten (dy nach unten)
 export const gedreht = (B, w, aus = new THREE.Quaternion()) => aus.copy(B.dreh).multiply(qz.setFromAxisAngle(ACHSE, w)), wohin = (dx, dy) => Math.atan2(-dx, -dy);
-export const BUNTMATT = new THREE.MeshLambertMaterial({ vertexColors: true, flatShading: true }), BUNTHELL = new THREE.MeshBasicMaterial({ vertexColors: true });
+export const BUNTMATT = verfilme(new THREE.MeshLambertMaterial({ vertexColors: true, flatShading: true })), BUNTHELL = new THREE.MeshBasicMaterial({ vertexColors: true });
 
 // ---------- Kamera, Planeten und Wort, für alle gleich ----------
 // Rechnet Bildpunkte des Streambilds (x 0 bis 1080, y 576 bis 1920) in Orte im Raum um. tief: Abstand von der Kamera
@@ -68,7 +69,7 @@ export const kristallregen = (w, B, dt, je = 22) => { w.regen = (w.regen ?? 0) +
 export function geschafft(g, B, ab, y = 930) { const s = schrift3d('GESCHAFFT', { hoch: 1.0 }), t = new THREE.Group(); s.scale.setScalar(B.mass(900, 20) / s.userData.breit); t.add(s); g.add(t); t.quaternion.copy(B.dreh); t.position.copy(B.punkt(540, y, 20)); return T => { const q = T - ab; t.visible = q > 0; if (q > 0) s.children.forEach((l, i) => { const u = plopp((q - i * 0.05) / 0.45); l.scale.setScalar(Math.max(0.0001, u)); l.position.y = Math.abs(Math.sin(q * 4 - i * 0.5)) * 0.16 * Math.exp(-q * 0.4) * u; }); }; }
 // Strahlen: vorne ein heller Kern, außen ein farbiger Schein. zeig(i, von, nach, dick, farbe)
 export class Strahlen {
-  constructor(g, n = 16) { const geo = new THREE.CylinderGeometry(1, 1, 1, 7, 1, true); this.l = Array.from({ length: n }, () => { const kern = eigen(new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ color: 0xffffff }))), aussen = eigen(new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.6, blending: THREE.AdditiveBlending, depthWrite: false }))), o = new THREE.Group(); kern.scale.set(0.3, 1, 0.3); aussen.renderOrder = 7; o.add(kern, aussen); o.visible = false; g.add(o); return { o, aussen }; }); this.v = V(0, 0, 0); this.i = 0; }
+  constructor(g, n = 16) { const geo = new THREE.CylinderGeometry(1, 1, 1, 7, 1, true); this.l = Array.from({ length: n }, () => { const kern = eigen(new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ color: 0xffffff }))), aussen = eigen(new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.6, toneMapped: false, blending: THREE.AdditiveBlending, depthWrite: false }))), o = new THREE.Group(); kern.scale.set(0.3, 1, 0.3); aussen.renderOrder = 7; o.add(kern, aussen); o.visible = false; g.add(o); return { o, aussen }; }); this.v = V(0, 0, 0); this.i = 0; }
   leer() { this.i = 0; for (const { o } of this.l) o.visible = false; }
   zeig(von, nach, dick, farbe) { if (this.i >= this.l.length || dick <= 0.002) return; const { o, aussen } = this.l[this.i++]; this.v.copy(nach).sub(von); const lang = this.v.length(); o.visible = true; o.position.copy(von).addScaledVector(this.v, 0.5); o.quaternion.setFromUnitVectors(V(0, 1, 0), this.v.multiplyScalar(1 / lang)); o.scale.set(dick, lang, dick); aussen.material.color.set(farbe); }
 }

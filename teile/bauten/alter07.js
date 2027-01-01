@@ -4,8 +4,8 @@ import { THREE, PI, t, Kiste, Kugel, Rohr, Stern, Dreh, bewege } from '../bauste
 import { kasten } from '../grundlagen.js';
 import { AN } from '../bausatz.js';
 import { klemm, weich } from '../huhn.js';
-import { punkt, wicht } from '../figuren.js';
-import { ROT, GELB, WEISS, ORANGE, DUNKEL, ROSA, AUGE, kreis, reihe, offen, rohrform, tuete, ball, scheibe, kappe, stab, augen, richte, hang, huegel, bahnlage, kreise, bergauf, wort } from './hilfe.js';
+import { punkt, wicht, aufKopf } from '../figuren.js';
+import { ROT, GELB, WEISS, ORANGE, DUNKEL, ROSA, AUGE, kreis, reihe, offen, rohrform, tuete, ball, scheibe, kappe, stab, augen, richte, hang, huegel, bahnlage, kreise, bergauf, vorhang, wort } from './hilfe.js';
 
 const NEON = [0xff3fa4, 0x35e8ff, 0xffe14d, 0x5dff8f, 0xa56bff], ASPHALT = 0x2b2560, STAHL = 0xc9d2ee, SCHEIN = 0xffe27a;
 const torus = (r, d, n = 16, m = 4, bogen = 2 * PI) => new THREE.TorusGeometry(r, d, m, n, bogen), flach = (b, h) => new THREE.PlaneGeometry(b, h);
@@ -45,7 +45,7 @@ export const Neonstraße = richte(-25, (b, s) => {
   }
   // 5 Dampfende Nudelbude, rechts vorne
   if (s >= 5) {
-    const x = 0.6, w = 0.42, y = hang(x, w, 0.12); b.matt(bewege([t(Kiste(0.44, 0.26, 0.28, 0.03), ROT, [0, 0.12, 0]), t(kasten(0.48, 0.04, 0.34), 0xffe0a3, [0, 0.26, 0.01]), ...[-0.19, 0.19].map(q => t(kasten(0.03, 0.3, 0.03), 0xffe0a3, [q, 0.4, -0.08])), ...reihe(6, i => t(kasten(0.09, 0.02, 0.36), i % 2 ? ROT : 0xffffff, [-0.225 + i * 0.09, 0.56, 0.04], [0.35, 0, 0])), t(kasten(0.56, 0.05, 0.12), 0x9a1f38, [0, 0.62, -0.1]), ...bewege(punkt(0xffe06a), [0, 0.2, -0.04], [0, 0, 0], 0.24), ...bewege(nudelschale, [0, 0.6, 0], [0, 0, 0], 1.05)], [x, y, w], [0, -0.25, 0]));
+    const x = 0.6, w = 0.42, y = hang(x, w, 0.12); b.matt(bewege([t(Kiste(0.44, 0.26, 0.28, 0.03), ROT, [0, 0.12, 0]), t(kasten(0.48, 0.04, 0.34), 0xffe0a3, [0, 0.26, 0.01]), ...[-0.19, 0.19].map(q => t(kasten(0.03, 0.3, 0.03), 0xffe0a3, [q, 0.4, -0.08])), ...reihe(6, i => t(kasten(0.09, 0.02, 0.36), i % 2 ? ROT : 0xffffff, [-0.225 + i * 0.09, 0.56, 0.04], [0.35, 0, 0])), t(kasten(0.56, 0.05, 0.12), 0x9a1f38, [0, 0.62, -0.1]), ...bewege(punkt(0xe9edf5), [0, 0.2, -0.04], [0, 0, 0], 0.24), ...bewege(nudelschale, [0, 0.6, 0], [0, 0, 0], 1.05)], [x, y, w], [0, -0.25, 0]));
     b.licht(bewege([-0.26, 0.26].map(q => t(ball(0.06, 7, 4), 0xff4a3a, [q, 0.48, 0.2], [0, 0, 0], [1, 1.25, 1])), [x, y, w], [0, -0.25, 0]));
     for (const i of [0, 1, 2]) b.dreht(c => c.matt(t(ball(0.085, 7, 4), 0xffffff)), [x, y + 1, w], (o, T) => { const u = umlauf(T * 0.4 + i / 3); o.position.set(x - 0.05 + Math.sin(u * 7 + i) * 0.06, y + 0.9 + u * 0.55, w); o.scale.setScalar(Math.max(0.001, Math.sin(u * PI) * 1.15)); });
   }
@@ -75,7 +75,7 @@ export const Neonstraße = richte(-25, (b, s) => {
 
 // ---------- Riesenrad ----------
 const gondel = (f, i) => [t(offen(0.105, 0.075, 0.1, 6), f, [0, -0.17, 0]), t(scheibe(0.075, 6), f, [0, -0.22, 0], [PI / 2, 0, 0]), t(tuete(0.135, 0.08, 6), 0xffffff, [0, -0.02, 0]), t(offen(0.009, 0.009, 0.16, 3), STAHL, [0.08, -0.1, 0]), t(offen(0.009, 0.009, 0.16, 3), STAHL, [-0.08, -0.1, 0]), t(Kugel(0.062, 0), [0xffe06a, 0xffffff, 0xffa9cf, 0x9fe8c0][i % 4], [0, -0.1, 0]), t(tuete(0.022, 0.05, 3), ORANGE, [0, -0.1, 0.075], [PI / 2, 0, 0])];
-const tasse = (f, i) => [t(offen(0.145, 0.14, 0.05, 8), 0xffffff, [0, -0.045, 0]), t(offen(0.14, 0.07, 0.13, 8), f, [0, -0.135, 0]), t(torus(0.055, 0.022, 5, 3), f, [0.165, -0.1, 0]), t(scheibe(0.135, 8), 0x8a5230, [0, -0.035, 0], [-PI / 2, 0, 0]), t(tuete(0.18, 0.03, 8), 0xffffff, [0, -0.21, 0], [PI, 0, 0]), ...bewege(punkt([0xffe06a, 0xffffff, 0xffa9cf, 0x9fe8c0][i % 4]), [0, -0.09, 0], [0, 0, 0], 0.16)];
+const tasse = (f, i) => [t(offen(0.145, 0.14, 0.05, 8), 0xffffff, [0, -0.045, 0]), t(offen(0.14, 0.07, 0.13, 8), f, [0, -0.135, 0]), t(torus(0.055, 0.022, 5, 3), f, [0.165, -0.1, 0]), t(scheibe(0.135, 8), 0x8a5230, [0, -0.035, 0], [-PI / 2, 0, 0]), t(tuete(0.18, 0.03, 8), 0xffffff, [0, -0.21, 0], [PI, 0, 0]), ...bewege(punkt([0xe9edf5, 0xffffff, 0xffa9cf, 0x9fe8c0][i % 4]), [0, -0.09, 0], [0, 0, 0], 0.16)];
 const reifen = (r, f, d = 0.022, n = 24) => [-1, 1].map(q => t(torus(r, d, n, 3), f, [0, 0, q * 0.07]));
 const speichen = (n, r, f, d = 0.012, innen = 0) => reihe(n, i => { const a = i / n * 2 * PI; return [-1, 1].map(q => stab([Math.cos(a) * innen, Math.sin(a) * innen, q * 0.07], [Math.cos(a) * r, Math.sin(a) * r, q * 0.07], d, f, 3)); });
 const kapsel = (r, a, i, g = 0.062) => { const x = Math.cos(a) * r, y = Math.sin(a) * r, f = [0xff5d8a, 0xffc928, 0x35c27a, 0x3f9cff, 0xb45cff][i % 5]; return [t(offen(g, g, 0.11, 6), f, [x, y, 0], [PI / 2, 0, 0]), t(scheibe(g, 6), f, [x, y, 0.055])]; };
@@ -109,7 +109,7 @@ export const Riesenrad = richte(-69, (b, s) => {
       e.dreht(k => { k.matt(t(torus(R, 0.075, 22, 4), 0xff5fb0), t(torus(R * 0.84, 0.026, 18, 3), GELB), reihe(8, i => { const a = i / 8 * 2 * PI; return [stab([0, 0, 0], [Math.cos(a) * R, Math.sin(a) * R, 0], 0.022, 0xffffff, 3), t(Kugel(0.1, 0), NEON[i % 5], [Math.cos(a) * R * 0.84, Math.sin(a) * R * 0.84, -0.03])]; })); k.licht(reihe(14, i => { const a = i / 14 * 2 * PI; return t(okta(0.045), 0xfff3a0, [Math.cos(a) * R, Math.sin(a) * R, -0.08]); })); }, [R + 0.06, 0, 0], (o, T) => { o.rotation.z = -weg(T) * 3.1 / R; });
       e.dreht(k => { k.licht(t(Rohr(0.27, 0.27, 0.06, 14), 0xffe14d, [0, 0, 0], [PI / 2, 0, 0])); k.matt(augen(0.1, 0.06, 0.04, 0.085, 0, 8), t(new THREE.CircleGeometry(0.13, 8, PI, PI), 0x8a1c3c, [0, -0.04, 0.036]), t(scheibe(0.05, 6), 0xff7f9f, [0, -0.115, 0.04])); }, [R + 0.06, 0, -0.1], (o, T) => { o.rotation.set(0, PI, PI / 2 + Math.sin(T * 3) * 0.14); });
     }, [3.02, 0, 0], o => { o.rotation.y = -0.5; }), bahn);
-    b.kreist(c => c.dreht(e => e.matt(bewege([...wicht(0xffa9cf), t(Rohr(0.4, 0.46, 0.22, 8), 0x3f8cff, [0, 1.55, 0]), t(kasten(0.5, 0.05, 0.4), 0x2b3a94, [0, 1.46, 0.45])], [0, 0, 0], [0, PI / 2, 0], 0.24)), [3.02, 0, 0], (o, T) => { o.rotation.z = -PI / 2; o.position.x = 3.03 + Math.abs(Math.sin(T * 7)) * 0.1; }), (o, T) => { kreise(o, bahnlage(o, -69, 0.3), weg(T) - 0.36); bergauf(o); });
+    b.kreist(c => c.dreht(e => e.matt(bewege([...wicht(0xffa9cf), ...aufKopf(t(Rohr(0.4, 0.46, 0.22, 8), 0x3f8cff, [0, 1.55, 0]), t(kasten(0.5, 0.05, 0.4), 0x2b3a94, [0, 1.46, 0.45]))], [0, 0, 0], [0, PI / 2, 0], 0.24)), [3.02, 0, 0], (o, T) => { o.rotation.z = -PI / 2; o.position.x = 3.03 + Math.abs(Math.sin(T * 7)) * 0.1; }), (o, T) => { kreise(o, bahnlage(o, -69, 0.3), weg(T) - 0.36); bergauf(o); });
   }
 });
 
@@ -145,7 +145,7 @@ export const Reaktor = richte(-55, (b, s) => {
   // 4 Großer roter Knopf, vorne. Ein Küken springt darauf herum
   if (s >= 4) {
     const w = 0.72, y = hang(0, w, 0.13); b.matt(t(Rohr(0.2, 0.24, 0.12, 12), m => Math.floor((Math.atan2(m.z - w, m.x) + 3.15) / 0.5236) % 2 ? GELB : DUNKEL, [0, y + 0.03, w])); const f = T => umlauf(T - AN + 2.2, 4);
-    b.dreht(c => c.matt(t(kappe(0.15, 1.5, 12, 3).rotateX(-PI / 2), ROT)), [0, y + 0.08, w], (o, T) => { o.scale.y = f(T) < 0.5 ? 0.45 : 0.9; }); b.dreht(c => c.matt(bewege(wicht(0xffe06a), [0, 0, 0], [0, 0, 0], 0.17)), [0, y + 0.2, w], (o, T) => { const u = f(T); o.position.y = y + 0.15 + (u < 0.5 ? 0 : Math.sin((u - 0.5) / 3.5 * PI) * (u > 3 ? 1 : 0.45) * 0.34); o.rotation.y = u < 0.5 ? 0 : Math.sin(T * 2) * 0.4; });
+    b.dreht(c => c.matt(t(kappe(0.15, 1.5, 12, 3).rotateX(-PI / 2), ROT)), [0, y + 0.08, w], (o, T) => { o.scale.y = f(T) < 0.5 ? 0.45 : 0.9; }); b.dreht(c => c.matt(bewege(wicht(0xe9edf5), [0, 0, 0], [0, 0, 0], 0.17)), [0, y + 0.2, w], (o, T) => { const u = f(T); o.position.y = y + 0.15 + (u < 0.5 ? 0 : Math.sin((u - 0.5) / 3.5 * PI) * (u > 3 ? 1 : 0.45) * 0.34); o.rotation.y = u < 0.5 ? 0 : Math.sin(T * 2) * 0.4; });
   }
   // 6 Kranz aus Röhren, darin steigt Farbe auf und ab
   if (s >= 6) {
@@ -189,8 +189,8 @@ export const Lichtkanone = richte(81, (b, s) => {
   }, [0, FUSS + 0.1, 0], (o, T) => { o.rotation.set(0.1, 0, schwenk(T)); });
   // 4 Seifenblasen
   if (s >= 4) for (const g of [0, 1, 2]) b.dreht(c => { for (let i = 0; i < 4; i++) { const r = 0.07 + (i * 7 % 4) * 0.022, p = [Math.sin(i * 2.4 + g) * 0.45, i * 0.17, Math.cos(i * 2.4 + g) * 0.28 + 0.1]; c.glas(t(ball(r, 9, 6), [0xffb8f0, 0x9fe8ff, 0xfff3a0, 0xb8ffd8][i], p)); c.licht(t(scheibe(r * 0.24, 5), 0xffffff, [p[0] - r * 0.4, p[1] + r * 0.45, p[2] + r * 0.82])); } }, [0, 1.2, 0], (o, T) => { const u = umlauf(T * 0.2 + g / 3); o.position.set(schwenk(T) * -0.4 + Math.sin(u * 6 + g) * 0.1, 0.95 + u * 1.15, 0.15); const k = Math.min(1, u * 5, (1 - u) * 6); o.scale.set((0.35 + u * 0.75) * k + 0.001, k + 0.001, (0.35 + u * 0.75) * k + 0.001); });
-  // 6 Grinsen am Himmel
-  if (s >= 6) { const y = huhn ? 1.78 : 2.02, grinsen = (b, oben, unten, f, z) => { const g = new THREE.Shape(); g.moveTo(-b, 0.14); g.quadraticCurveTo(0, unten, b, 0.14); g.quadraticCurveTo(0, oben, -b, 0.14); return t(new THREE.ShapeGeometry(g, 9), f, [0, 0, z]); }; b.dreht(c => { c.licht(grinsen(0.54, -0.02, -0.62, 0xffffff, 0), grinsen(0.64, 0.1, -0.76, 0xff9a1f, -0.012), [-0.32, -0.16, 0, 0.16, 0.32].map(x => { const v = 1 - (x / 0.54) ** 2, a = 0.14 - 0.08 * v, e = 0.14 - 0.38 * v; return t(flach(0.024, a - e), 0xc97a1f, [x, (a + e) / 2, 0.01]); }), [-1, 1].map(q => t(torus(0.13, 0.045, 8, 3, PI), 0xff9a1f, [q * 0.27, 0.3, 0]))); }, [0, y, 0], (o, T) => { o.position.set(-schwenk(T) * 1.4, y + Math.sin(T * 1.1) * 0.04, 0.26); o.rotation.set(-0.2, 0, Math.sin(T * 0.9) * 0.1); o.scale.setScalar((huhn ? 0.82 : 1) * (1 + Math.sin(T * 2) * 0.03)); }); }
+  // 6 Polarlicht: zwei Vorhänge aus Licht wehen über der Kanone
+  if (s >= 6) for (const g of [0, 1]) b.dreht(c => c.schein(vorhang(g ? 1.9 : 1.5, g ? 0.95 : 0.75, g ? 0x2fd98a : 0x52f0c8, g ? 0x4a3ad0 : 0x8a4ad8, 0.16, g ? 1.6 : 2.3), vorhang(g ? 1.9 : 1.5, g ? 0.5 : 0.4, 0x9affd0, 0x1f8f6a, 0.16, g ? 1.6 : 2.3)), [0, 1.5, 0], (o, T) => { o.position.set(-schwenk(T) * 1.2 + (g ? 0.12 : -0.1), (huhn ? 1.36 : 1.5) + g * 0.12 + Math.sin(T * 0.7 + g * 2) * 0.04, g ? -0.12 : 0.2); o.rotation.set(-0.16, Math.sin(T * 0.35 + g * 2) * 0.22, Math.sin(T * 0.5 + g) * 0.05); o.scale.set(1 + 0.05 * Math.sin(T * 0.8 + g), 1 + 0.12 * Math.sin(T * 0.9 + g * 1.7), 1); });
   // 7 Lichtorgel: zwei Reihen Säulen, die im Takt springen
   if (s >= 7) { for (const g of [0, 1, 2, 3]) b.dreht(c => c.licht([-1, 1].flatMap(q => [0, 1].map(k => { const i = k * 4 + g, a = 0.32 - i * 0.24, x = q * Math.cos(a) * 0.72, w = Math.sin(a) * 0.66, h = 0.4 + (i % 3) * 0.13 + i * 0.045; return t(kasten(0.115, h, 0.1), glut(FARBRAD[i % 6], mische(FARBRAD[i % 6], 0xffffff, 0.75), 0, h), [x, h / 2, w], [0, -q * a, 0]); }))), [0, 0.02, 0], (o, T) => { o.scale.y = 0.75 + Math.abs(Math.sin(T * 3.3 + g * 1.3)) * 0.5; }); b.matt([-1, 1].map(q => reihe(8, i => { const a = 0.32 - i * 0.24; return t(kasten(0.16, 0.09, 0.15), DUNKEL, [q * Math.cos(a) * 0.72, hang(0.72, 0, 0.13) + 0.02, Math.sin(a) * 0.66], [0, -q * a, 0]); }))); }
   // 8 Hase aus Schatten, links oben im Lichtkreis
@@ -203,7 +203,7 @@ export const Lichtkanone = richte(81, (b, s) => {
     const S = [[-0.5, 2.36, 0], [0.06, 2.62, 1], [0.6, 2.34, 2], [0.92, 1.86, 3]].map(q => huhn ? [q[0] * 1.12, q[1] + (q[3] === 1 ? 0.32 : 0.12), q[3]] : q);
     b.matt(S.map(([x, y]) => [t(Stern(), 0x6f66b8, [x, y, -0.02], [0, 0, 0], [0.17, 0.17, 0.12]), stab([x, y - 0.12, 0], [x, y - 0.42, 0], 0.01, 0xffffff, 3), t(Kugel(0.034, 0), ROT, [x, y - 0.44, 0])]));
     for (const [x, y, i] of S) b.dreht(c => c.licht(t(Stern(), 0xffe95a, [0, 0, 0], [0, 0, 0], [0.2, 0.2, 0.16])), [x, y, 0], (o, T) => { const u = umlauf(T - AN + 5 - i * 1.1, 8); o.visible = u > 1 && u < 6.5; o.scale.setScalar(u < 1.4 ? 1 + Math.sin((u - 1) * 7.8) * 0.4 : 1); });
-    b.dreht(c => c.matt(bewege(wicht(0xffe06a), [0, 0, 0], [0, -0.3, 0], 0.17), t(ball(0.13, 8, 5), 0xffffff, [0, -0.03, 0], [0, 0, 0], [1.5, 0.6, 1.1])), [0.92, 1.1, 0.06], (o, T) => { const u = umlauf(T - AN + 5, 8), i = Math.min(3, Math.floor(u / 1.1)), v = weich(0, 0.7, (u % 1.1) / 1.1), a = S[Math.max(0, i - 1)], e = S[i], k = u < 4.4 ? 1 : 1; o.position.set((a[0] + (e[0] - a[0]) * v + 0.07) * k, a[1] + (e[1] - a[1]) * v - 0.72 - Math.max(0, Math.sin(u * 5.7)) * 0.05, 0.1); });
+    b.dreht(c => c.matt(bewege(wicht(0xe9edf5), [0, 0, 0], [0, -0.3, 0], 0.17), t(ball(0.13, 8, 5), 0xffffff, [0, -0.03, 0], [0, 0, 0], [1.5, 0.6, 1.1])), [0.92, 1.1, 0.06], (o, T) => { const u = umlauf(T - AN + 5, 8), i = Math.min(3, Math.floor(u / 1.1)), v = weich(0, 0.7, (u % 1.1) / 1.1), a = S[Math.max(0, i - 1)], e = S[i], k = u < 4.4 ? 1 : 1; o.position.set((a[0] + (e[0] - a[0]) * v + 0.07) * k, a[1] + (e[1] - a[1]) * v - 0.72 - Math.max(0, Math.sin(u * 5.7)) * 0.05, 0.1); });
   }
   // 10 Fliegendes Lichthuhn kommt aus dem Strahl und kreist darüber
   if (huhn) b.dreht(c => {

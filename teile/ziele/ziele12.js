@@ -1,9 +1,9 @@
 // Zeitalter 12 (Zwillingswelt): Spiegelwelt und Nebelmond. Regeln und Maße wie in welten/welten01.js, funde/funde01.js und funde/denkmal01.js
-import { THREE, V, t, Kugel, Rohr, Kegel, Kiste, bewege, raketeTeile, flamme, PI } from '../bausteine.js';
+import { THREE, V, t, Kugel, Rohr, Kegel, Kiste, bewege, raketeTeile, flamme, PI, VISIER } from '../bausteine.js';
 import { kasten } from '../grundlagen.js';
 import { AN } from '../bausatz.js';
 import { weich } from '../huhn.js';
-import { KUEKEN, NACHT, SCHNABEL, kopf, mal, punkt, scheibe, stab, wicht } from '../figuren.js';
+import { KUEKEN, NACHT, SCHNABEL, kopf, mal, punkt, scheibe, stab, wicht, sitzer } from '../figuren.js';
 import { rohrform, wort } from '../bauten/hilfe.js';
 import { GOLD, ROT, augen, feld, laecheln, los, umlauf } from '../zutaten.js';
 import { grund, welle } from '../welten/welten01.js';
@@ -47,8 +47,8 @@ export const WELTEN = {
       const M = 1.62, H = oval(1.26, 1.3, 24, M), k = T => { const u = umlauf(T, 0.24, 0.42); return weich(0.05, 0.42, u) * (1 - weich(0.6, 0.95, u)); };
       c.licht(glas(H, M, 1.3)); c.glanz(rahmen(H, 0.15, GOLD, 36, 7), mal(12, i => { const a = i / 12 * 6.2832; return t(Kugel(0.13, 0), i % 2 ? PINK : 0xffe9a0, [Math.sin(a) * 1.4, M + Math.cos(a) * 1.44, 0.06]); }), t(Kugel(0.27, 1), PINK, [0, M + 1.6, 0.04]), [-1, 1].map(q => [t(Kugel(0.2, 0), GOLD, [q * 0.32, M + 1.5, 0.02]), stab([q * 0.7, M - 1.05, -0.02], [q * 0.98, -0.12, 0.1], 0.13, GOLD, 6), t(Kugel(0.2, 0), 0xffb21a, [q * 1.0, -0.06, 0.12])])); c.licht(streifen(-0.62, M + 0.52, 0.7), streifen(0.74, M - 0.55, 0.42));
       const rak = (a, f) => bewege(raketeTeile(a, f), [0, 0, 0], [0, 0, 0], 0.2);
-      c.dreht(d => { d.matt(flach(bewege(rak(0xd6ebff, 0xd85f9c), [0, 0, 0], [0, 0, -PI / 2]))); d.licht(flach(bewege(flamme(-3.1, 0.9), [0, 0, 0], [0, 0, -PI / 2], 0.2))); }, [-0.6, M, 0.05], (o, T) => { const q = k(T); o.position.set(-0.62 - (1 - q) * 0.12, M + Math.sin(T * 2.2) * 0.05 * q, 0.05); o.scale.setScalar(0.25 + 0.72 * q); });
-      c.dreht(d => { d.matt(bewege(rak(0xffffff, 0xff3f6c), [0, 0, 0], [0, 0, PI / 2])); d.licht(bewege(flamme(-3.1, 0.9), [0, 0, 0], [0, 0, PI / 2], 0.2)); }, [0.6, M, 0.5], (o, T) => { const q = k(T); o.position.set(0.66 + (1 - q) * 1.5, M + Math.sin(T * 2.2) * 0.05 + (1 - q) * 0.35, 0.5); o.rotation.z = (1 - q) * 0.22; });
+      c.dreht(d => { d.matt(flach(bewege(rak(0xd6ebff, 0xd85f9c), [0, 0, 0], [0, 0, -PI / 2]))); d.schein(flach(bewege(flamme(-3.1, 0.9), [0, 0, 0], [0, 0, -PI / 2], 0.2))); }, [-0.6, M, 0.05], (o, T) => { const q = k(T); o.position.set(-0.62 - (1 - q) * 0.12, M + Math.sin(T * 2.2) * 0.05 * q, 0.05); o.scale.setScalar(0.25 + 0.72 * q); });
+      c.dreht(d => { d.matt(bewege(rak(0xffffff, 0xff3f6c), [0, 0, 0], [0, 0, PI / 2])); d.schein(bewege(flamme(-3.1, 0.9), [0, 0, 0], [0, 0, PI / 2], 0.2)); }, [0.6, M, 0.5], (o, T) => { const q = k(T); o.position.set(0.66 + (1 - q) * 1.5, M + Math.sin(T * 2.2) * 0.05 + (1 - q) * 0.35, 0.5); o.rotation.z = (1 - q) * 0.22; });
       c.dreht(d => d.licht(t(feld(mal(12, i => { const a = i * PI / 6, r = i % 2 ? 0.17 : 0.42; return [[Math.sin(a) * r, Math.cos(a) * r]]; })), 0xfff08a)), [0.02, M, 0.75], (o, T) => { const u = umlauf(T, 0.24, 0.42), q = Math.max(0, 1 - Math.abs(u - 0.47) * 9); o.scale.setScalar(Math.max(0.001, q)); o.rotation.z = u * 5; });
     }, -52, 40, 0.98, 0, 0.42, 0.24);
     // Zwillingsgiraffen: Was die eine macht, macht die andere auch
@@ -106,7 +106,7 @@ export const FUNDE = {
   'Spiegel, der zurückwinkt': passt(0.82, 0, b => {
     const E = oval(0.44, 0.5, 22, 0.2); b.dreht(c => {
       c.matt(glas(E, 0.2, 0.5)); c.glanz(rahmen(E, 0.085, GOLD, 30, 6), stab([0, -0.3, 0], [0, -0.8, 0], 0.085, GOLD, 7), t(Kugel(0.13, 1), 0xffe07a, [0, -0.36, 0]), t(Kugel(0.12, 0), PINK, [0, -0.82, 0]), t(Kugel(0.13, 1), PINK, [0, 0.76, 0.02])); c.licht(streifen(-0.2, 0.42, 0.24));
-      c.matt(flach([t(Kugel(0.31, 1), KUEKEN, [-0.09, 0.12, 0]), t(Kegel(0.09, 0.2, 4), SCHNABEL, [-0.09, 0.08, 0.32], [PI / 2, 0, 0])], 0.3), augen(0.1, 0.19, 0.092, 0.047).map(g => g.translate(-0.09, 0, 0)));
+      c.matt(flach(bewege(kopf(), [-0.09, 0.12, 0], [0, 0, 0], 0.64), 0.3));
       c.dreht(d => d.matt(stab([0, 0, 0], [0.16, 0.2, 0.2], 0.085, KUEKEN, 7), t(Kugel(0.13, 1), KUEKEN, [0.2, 0.28, 0.24], [0, 0, -0.5], [0.85, 1.25, 0.55]), [[0.12, 0.46, 0.15], [0.26, 0.47, -0.25], [0.37, 0.38, -0.7]].map(([x, y, r]) => t(Kugel(0.07, 0), 0xffd23f, [x, y, 0.25], [0, 0, r], [0.8, 1.6, 0.6]))), [0.25, 0.02, 0.05], (o, T) => { o.rotation.z = -0.35 + Math.sin(T * 5.2) * 0.34; });
     }, [0, 0.03, 0], (o, T) => { o.rotation.set(0.04, -0.18 + Math.sin(T * 0.9) * 0.16, 0.12 + Math.sin(T * 1.3) * 0.05); });
   }),
@@ -126,9 +126,9 @@ export const FUNDE = {
     const n = 26, U = mal(n, i => { const a = i / n * 6.2832, x = Math.sin(a), y = Math.cos(a); return [[x * 0.5 + Math.sin(y * 5.4) * 0.09, 0.12 + y * 0.72]]; }); b.dreht(c => {
       c.matt(glas(U, 0.12, 0.72)); c.glanz(rahmen(U, 0.085, LILA, 40, 6)); c.matt([-1, 1].map(q => [stab([q * 0.3, -0.5, 0], [q * 0.44, -0.72, 0.16], 0.07, 0xffb21a, 6), t(Kugel(0.1, 0), 0xffb21a, [q * 0.45, -0.73, 0.18])])); c.licht(streifen(-0.2, 0.52, 0.22));
       for (const h of [0, 1]) c.dreht(d => d.licht(mal(7, i => { const [x, y] = U[(i * 2 + h) * 26 / 14 | 0]; return t(Kugel(0.055, 0), [0xffe04a, 0xff7ab8, 0x7fe6ff][i % 3], [x, y, 0.09]); })), [0, 0, 0], (o, T) => { o.scale.setScalar((umlauf(T, 1.1) > 0.5) === (h === 0) ? 1 : 0.9); o.position.z = (umlauf(T, 1.1) > 0.5) === (h === 0) ? 0.02 : -0.06; });
-      c.dreht(d => d.matt(flach([drehe([[0, -0.42], [0.17, -0.36], [0.12, -0.12], [0.17, 0.1], [0.11, 0.34], [0.16, 0.5], [0, 0.62]], 10, KUEKEN, ([r, y], a) => [Math.cos(a) * r + Math.sin(y * 6.5) * 0.08, y, Math.sin(a) * r]), t(Kegel(0.07, 0.16, 4), SCHNABEL, [0.0, 0.37, 0.16], [PI / 2, 0, 0], [1, 1, 1.6])], 0.3), augen(0.055, 0.47, 0.065, 0.034).map(g => g.scale(1, 1.6, 1).translate(0.0, -0.28, 0))), [0.01, 0.06, 0.02], (o, T) => { o.scale.set(1 + Math.sin(T * 3.1) * 0.13, 1 - Math.sin(T * 3.1) * 0.06, 1); o.rotation.z = Math.sin(T * 1.55) * 0.05; });
+      c.dreht(d => d.matt(flach([drehe([[0, -0.42], [0.17, -0.36], [0.12, -0.12], [0.17, 0.1], [0.11, 0.34], [0.16, 0.5], [0, 0.62]], 10, KUEKEN, ([r, y], a) => [Math.cos(a) * r + Math.sin(y * 6.5) * 0.08, y, Math.sin(a) * r]), t(Kugel(0.12, 1), VISIER, [0.01, 0.43, 0.1], [0, 0, 0], [1, 1.5, 1])], 0.3)), [0.01, 0.06, 0.02], (o, T) => { o.scale.set(1 + Math.sin(T * 3.1) * 0.13, 1 - Math.sin(T * 3.1) * 0.06, 1); o.rotation.z = Math.sin(T * 1.55) * 0.05; });
     }, [0, 0.08, -0.12], (o, T) => { o.rotation.y = 0.16 + Math.sin(T * 0.8) * 0.12; });
-    b.matt(t(Rohr(0.84, 0.76, 0.1, 16), ROT, [0, -0.74, 0.05])); b.dreht(c => c.matt(bewege([punkt(KUEKEN), [-1, 1].map(q => t(scheibe(0.055, 7), NACHT, [q * 0.17, 0.74, 0.33], [-0.2, q * 0.5, 0]))].flat(9), [0, 0, 0], [0, -1.15, 0], 0.46)), [0.62, -0.68, 0.32], (o, T) => { o.position.y = -0.68 + Math.abs(Math.sin(T * 3.1)) * 0.08; });
+    b.matt(t(Rohr(0.84, 0.76, 0.1, 16), ROT, [0, -0.74, 0.05])); b.dreht(c => c.matt(bewege([punkt(KUEKEN)].flat(9), [0, 0, 0], [0, -1.15, 0], 0.46)), [0.62, -0.68, 0.32], (o, T) => { o.position.y = -0.68 + Math.abs(Math.sin(T * 3.1)) * 0.08; });
   }),
   // Beide sitzen gleich da, nur eins ist aus Plüsch
   'Plüschküken, das dir ähnelt': passt(0.82, -0.04, b => {
@@ -137,7 +137,7 @@ export const FUNDE = {
       c.matt(augen(0.173, 0.43, 0.4, 0.078), t(Kugel(0.06, 0), 0xc92f4a, [0, -0.02, 0.4]), [-1, 1].flatMap(q => [t(Kegel(0.13, 0.24, 4), ROT, [q * 0.15, -0.02, 0.36], [0, q * 0.35, q * PI / 2], [1, 1, 0.6]), stab([q * 0.34, -0.12, 0.06], [q * 0.56, -0.36, 0.2], 0.09, STOFF, 6), stab([q * 0.17, -0.5, 0.15], [q * 0.28, -0.58, 0.52], 0.1, STOFF, 6), t(Kugel(0.13, 0), NAHT, [q * 0.29, -0.56, 0.58])]));
       c.matt(mal(7, i => t(kasten(0.085, 0.022, 0.02), NAHT, [0, 0.74 - i * 0.07 - 0.02, 0.1 + Math.sin(i * 0.4) * 0.33 + 0.02], [0, 0, i % 2 ? 0.25 : -0.25])).slice(0, 4), t(Kiste(0.22, 0.2, 0.03, 0.01), 0xff8fbd, [0.1, -0.24, 0.325], [-0.1, 0.25, 0.15]), mal(4, i => t(kasten(0.05, 0.018, 0.02), 0xffffff, [0.1 + [0, 0.11, 0, -0.11][i], -0.24 + [0.1, 0, -0.1, 0][i], 0.345], [-0.1, 0.25, i % 2 ? PI / 2 : 0])));
     }, [-0.26, 0.02, 0], (o, T) => { o.rotation.set(0, 0.22, Math.sin(T * 1.5) * 0.06); });
-    b.matt(t(Kiste(1.62, 0.12, 0.8, 0.05), 0x6a5cff, [0, -0.66, 0.16])); b.dreht(c => c.matt(t(Kugel(0.2, 1), KUEKEN, [0, 0.16, 0]), t(Kugel(0.23, 1), KUEKEN, [0, 0.47, 0.01]), t(Kegel(0.075, 0.14, 4), SCHNABEL, [0, 0.44, 0.25], [PI / 2, 0, 0]), augen(0.095, 0.53, 0.215, 0.042), [-1, 1].flatMap(q => [stab([q * 0.18, 0.22, 0.03], [q * 0.3, 0.09, 0.1], 0.05, 0xffc93a, 5), stab([q * 0.09, 0.03, 0.08], [q * 0.15, 0.0, 0.28], 0.045, SCHNABEL, 5)])), [0.52, -0.6, 0.22], (o, T) => { o.rotation.set(0, -0.3, Math.sin(T * 1.5) * 0.06); });
+    b.matt(t(Kiste(1.62, 0.12, 0.8, 0.05), 0x6a5cff, [0, -0.66, 0.16])); b.dreht(c => c.matt(bewege(sitzer(KUEKEN), [0, 0, 0], [0, 0, 0], 0.55)), [0.52, -0.6, 0.22], (o, T) => { o.rotation.set(0, -0.3, Math.sin(T * 1.5) * 0.06); });
   }),
   // Aus Messing, größer als sein Bläser. Es kommt nur Nebel heraus
   'Großes Nebelhorn': passt(0.86, 0.04, b => {

@@ -15,7 +15,7 @@ import { SCHILDFARBEN, schildfelder } from './aliendinge.js';
 import { Schild } from './alienangriff.js';
 import { BLASLOCH, Feuerwelle, MAUL, Polarlicht, frachtstuecke, glutkugeln, raumwal, schatzschiff, sonne } from './neuedinge.js';
 
-const MAX = 64, BUNT = [0xff4fb0, 0xffc928, 0xff7a2f, 0x7bff9a, 0x9b7bff, 0x4fd8ff], HOCH = V(0, 1, 0), wer = q => ({ nr: q.nr, name: q.name, vip: q.vip });
+const MAX = 64, BUNT = [0xb04a3c, 0xc89a48, 0xb8683c, 0x6a9a70, 0x7a6ea8, 0x4a86a8], HOCH = V(0, 1, 0), wer = q => ({ nr: q.nr, name: q.name, vip: q.vip });
 
 // ---------- Was alle drei brauchen ----------
 // Die Anmeldung: Wer das Wort schreibt, ist sofort dran. s.i: der Platz, s.ab: ab wann etwas losfliegt. flug: so lange dauert es, wo(s): Bildpunkt für den Namen, neu(s): Platz vergeben
