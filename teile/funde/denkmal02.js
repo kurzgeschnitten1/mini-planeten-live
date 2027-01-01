@@ -1,0 +1,50 @@
+// Denkmäler der Zeitalter 6 und 7. Regeln und Maße wie in denkmal01.js: rund 2,4 hoch, höchstens 1,1 breit nach jeder Seite, Füße bei y = 0, Blick nach +z
+import { THREE, t, Kugel, Rohr, Kegel, Kiste, Stern, bewege, PI } from '../bausteine.js';
+import { kasten } from '../grundlagen.js';
+import { AN } from '../bausatz.js';
+import { NACHT, mal, scheibe, stab } from '../figuren.js';
+import { offen } from '../bauten/hilfe.js';
+import { DUNKEL, GOLD, ORANGE, ROT, WEISS, augen, feld, note, steigt, umlauf } from '../zutaten.js';
+import { arme, blitz, geist, segel, sternkind, wolke } from '../welten/welten02.js';
+
+const HOLZ = 0xb9743f, ring = (r, d, f, ort = [0, 0, 0], dreh = [0, 0, 0], n = 16, k = 5, bogen = 6.2832) => t(new THREE.TorusGeometry(r, d, k, n, bogen), f, ort, dreh);
+
+export const DENKMAL02 = {
+  // Das Schiff schwebt auf grünem Nebel auf und ab, im Segel ein Gesicht, hinten schaut ein Gespenst heraus
+  'Geisterschiff': b => {
+    b.matt(t(Rohr(0.72, 0.85, 0.2, 9), 0x4a4480, [0, 0.1, 0])); b.licht(ring(0.74, 0.035, 0x7dffb0, [0, 0.2, 0], [PI / 2, 0, 0], 20, 4)); b.glas(mal(6, i => { const a = i * 1.047 + 0.4; return t(Kugel(0.34, 1), i % 2 ? 0x8dffc0 : 0x5fe0a0, [Math.cos(a) * 0.52, 0.42, Math.sin(a) * 0.4], [0, 0, 0], [1.3, 0.5, 1]); }));
+    b.dreht(c => {
+      const planke = m => Math.floor((m.y + 3) * 9) % 2 ? 0x7a5240 : 0x5d3c30; c.matt(t(new THREE.SphereGeometry(0.72, 16, 6, 0, 2 * PI, PI / 2, PI / 2), m => m.y > -0.09 ? 0x35a070 : planke(m), [0, 0, 0], [0, 0, 0], [1.05, 0.72, 0.62]), t(scheibe(0.7, 16), 0xc98f58, [0, -0.01, 0], [-PI / 2, 0, 0], [1.05, 1, 0.62]), t(Kegel(0.34, 0.62, 7), planke, [-0.72, -0.05, 0], [0, 0, PI / 2 - 0.5], [1, 1, 0.62]), stab([-0.8, 0.1, 0], [-1.08, 0.38, 0], 0.03, 0xa9713f, 5), t(Kiste(0.42, 0.46, 0.66, 0.05), planke, [0.64, 0.14, 0]), t(Kiste(0.5, 0.06, 0.74, 0.02), 0x35a070, [0.64, 0.4, 0]), ring(0.74, 0.026, 0xc98f58, [0, 0.14, 0], [PI / 2, 0, 0], 20, 4).scale(1, 1, 0.64)); c.licht(t(kasten(0.2, 0.2, 0.02), 0x8dffb0, [0.64, 0.16, 0.34]), [-0.32, 0.02, 0.32].map(x => t(scheibe(0.07, 9), 0x7dffb0, [x, -0.2, 0.415 - Math.abs(x) * 0.09], [0.35, x * 0.5, 0]))); c.glanz([-0.32, 0.02, 0.32].map(x => ring(0.08, 0.02, GOLD, [x, -0.2, 0.412 - Math.abs(x) * 0.09], [0.35, x * 0.5, 0], 10, 4)));
+      c.matt(stab([-0.05, 0, 0], [-0.07, 1.42, -0.02], 0.045, 0x8f5f3c, 6), t(Rohr(0.12, 0.09, 0.1, 8), 0x6a4536, [-0.07, 1.36, -0.02]), stab([0.42, 0, -0.05], [0.42, 1.0, -0.06], 0.035, 0x8f5f3c, 5));
+      c.dreht(d => { d.matt(bewege([segel(1.12, 0.92, 0xe4f6e8, 1, 0.24), stab([-0.62, 0.02, 0], [0.62, 0.02, 0], 0.03, 0x8f5f3c, 5)], [0, 0, 0])); d.licht([-1, 1].map(q => t(scheibe(0.1, 10), 0x4fe08f, [q * 0.21, -0.33, 0.245], [-0.1, q * 0.4, 0], [0.85, 1.2, 1]))); d.matt(t(feld(mal(9, i => [[Math.cos(PI + i / 8 * PI) * 0.17, Math.sin(PI + i / 8 * PI) * 0.12]])), 0x14423a, [0, -0.52, 0.262])); }, [-0.07, 1.3, 0.05], (o, T) => { o.rotation.set(0.06 + Math.sin(T * 1.4) * 0.05, Math.sin(T * 0.9) * 0.1, Math.sin(T) * 0.03); o.scale.z = 1 + Math.sin(T * 1.9) * 0.16; });
+      c.matt(bewege([segel(0.62, 0.55, 0xbfe3cd, 5, 0.14)], [0.42, 0.96, 0])); c.dreht(d => d.matt(bewege([...geist(), ...arme(0xf2fff8)], [0, 0, 0], [0, 0, 0], 0.42)), [0.66, 0.6, 0.02], (o, T) => { o.position.y = 0.58 + Math.max(0, Math.sin(T * 1.5)) * 0.16; o.rotation.y = Math.sin(T * 1.1) * 0.5; });
+    }, [0, 0.98, 0], (o, T) => { o.position.y = 0.98 + Math.sin(T * 1.3) * 0.08; o.rotation.set(Math.sin(T * 1.1) * 0.04, -0.12 + Math.sin(T * 0.6) * 0.14, Math.sin(T * 1.3 + 0.8) * 0.07); });
+  },
+  // Eine schlecht gelaunte Wolke auf einem Holzstiel, wie ein Eis. Es blitzt und tropft
+  'Sturmriese': b => {
+    b.matt(t(Kugel(0.8, 1), 0xf27aa8, [0, 0, 0], [0, 0, 0], [1.1, 0.24, 0.95]), ring(0.55, 0.05, 0xffd6ee, [0, 0.15, 0], [PI / 2, 0, 0], 14, 4), t(Kiste(0.24, 1.35, 0.11, 0.05), 0xe8b878, [0, 0.72, 0]), t(Kegel(0.13, 0.26, 4), ROT, [-0.15, 1.02, 0.1], [0, 0, -PI / 2]), t(Kegel(0.13, 0.26, 4), ROT, [0.15, 1.02, 0.1], [0, 0, PI / 2]), t(Kugel(0.07, 0), GOLD, [0, 1.02, 0.12]));
+    b.dreht(c => { c.matt(bewege(wolke(0x9a90d0, 0x6a60a4, 1.62), [0, 0, 0]), augen(0.23, 0.04, 0.88, 0.13, 0xffffff), augen(0.215, 0.015, 0.892, 0.07), [-1, 1].map(q => t(kasten(0.3, 0.075, 0.05), NACHT, [q * 0.25, 0.23, 0.9], [0, 0, q * 0.42])), ring(0.13, 0.03, NACHT, [0, -0.32, 0.88], [0, 0, 0], 9, 4, PI), [-1, 1].map(q => t(scheibe(0.075, 8), 0xff8fc0, [q * 0.42, -0.14, 0.8], [0, q * 0.4, 0]))); }, [0, 1.75, 0], (o, T) => { const g = Math.max(0, Math.sin(T * 1.9)) ** 4; o.position.x = Math.sin(T * 26) * 0.02 * g; o.scale.set(1 + g * 0.05, 1 + Math.sin(T * 1.6) * 0.03, 1); });
+    for (const q of [-1, 1]) b.dreht(c => c.licht(blitz(0xffe83a, 0.62)), [q * 0.72, 1.0, 0.2], (o, T) => { const u = umlauf(T, 0.42, q > 0 ? 0.5 : 0); o.visible = u < 0.2; o.rotation.z = q * 0.3; o.scale.setScalar(1 + u); });
+    for (let i = 0; i < 7; i++) b.dreht(c => c.matt(t(Kegel(0.045, 0.2, 5), 0x8fdcff)), [0, 1, 0], (o, T) => { const u = umlauf(T, 0.8, i * 0.37), x = -0.52 + (i * 0.43) % 1.05; o.position.set(x + (Math.abs(x) < 0.17 ? 0.22 : 0), 1.2 - u * 0.98, 0.18 + (i % 3) * 0.13); o.scale.setScalar(1 - u * 0.35); });
+  },
+  // Die Wiege schaukelt, der kleine Stern schläft mit Mütze unter seiner Decke
+  'Sternennebel': b => {
+    b.matt(t(Kugel(0.85, 1), 0xb07cf0, [0, -0.02, 0], [0, 0, 0], [1.15, 0.2, 0.95]));
+    b.dreht(c => {
+      c.matt([-1, 1].flatMap(q => [ring(0.95, 0.055, 0xffffff, [q * 0.62, 0.98, 0], [0, PI / 2, 0], 12, 5, PI * 0.42).rotateX(0), t(kasten(0.07, 0.62, 0.86), 0xe8ecff, [q * 0.68, 0.62, 0]), t(scheibe(0.36, 12), 0xe8ecff, [q * 0.68, 0.9, 0], [0, PI / 2, 0]), t(Stern(), GOLD, [q * 0.73, 0.98, 0], [0, PI / 2, 0], [0.15, 0.15, 0.1])]).filter((g, i) => i % 4), t(kasten(1.32, 0.42, 0.07), 0x9fb8ff, [0, 0.55, 0.42], [-0.12, 0, 0]), t(kasten(1.32, 0.42, 0.07), 0x9fb8ff, [0, 0.55, -0.42], [0.12, 0, 0]), t(kasten(1.32, 0.1, 0.8), 0xe8ecff, [0, 0.36, 0]), mal(5, i => t(Stern(), 0xffffff, [-0.5 + i * 0.25, 0.55, 0.465], [-0.12, 0, 0], [0.065, 0.065, 0.04])), [-1, 1].map(q => bewege([t(new THREE.TorusGeometry(0.62, 0.055, 5, 10, 1.9), 0xffffff, [0, 0, 0], [0, 0, PI + 0.62])], [q * 0.5, 0.74, 0], [0, PI / 2, 0])), t(Kiste(1.22, 0.24, 0.8, 0.1), 0xff9fd6, [0.02, 0.72, 0], [0.06, 0, 0]), t(Kiste(0.5, 0.2, 0.62, 0.09), WEISS, [-0.4, 0.85, 0]));
+      c.dreht(d => d.matt(bewege([...sternkind(0xffd83f), t(Kegel(0.25, 0.55, 8), 0x5fa8ff, [0.03, 0.46, 0], [0, 0, -0.35]), t(offen(0.26, 0.26, 0.11, 8), 0xffffff, [-0.03, 0.27, 0], [0, 0, -0.15]), t(Kugel(0.085, 0), 0xffffff, [0.17, 0.74, 0])], [0, 0, 0], [-0.12, 0, 0], 1.12)), [-0.12, 1.22, 0.12], (o, T) => { o.scale.setScalar(1 + Math.sin(T * 1.8) * 0.035); });
+    }, [0, 0.02, 0], (o, T) => { o.rotation.x = Math.sin(T * 1.5) * 0.09; o.position.z = Math.sin(T * 1.5) * 0.05; });
+    b.matt(stab([0.92, 0.1, -0.3], [0.92, 2.2, -0.3], 0.035, 0xffffff, 6), stab([0.92, 2.2, -0.3], [0.2, 2.42, 0.05], 0.03, 0xffffff, 5)); b.dreht(c => { c.matt(ring(0.36, 0.022, 0xffffff, [0, 0, 0], [PI / 2, 0, 0], 14, 4)); [[0xff8fc8, 0], [0x7fd8ff, 1], [0xffa52e, 2], [0xa08cff, 3]].forEach(([f, i]) => { const x = Math.cos(i * PI / 2) * 0.36, z = Math.sin(i * PI / 2) * 0.36; c.matt(stab([x, 0, z], [x, -0.2, z], 0.008, 0xffffff, 3), i % 2 ? t(Kugel(0.085, 1), f, [x, -0.26, z]) : t(Stern(), f, [x, -0.27, z], [0, 0, 0], [0.11, 0.11, 0.09])); }); }, [0.2, 2.36, 0.05], (o, T) => { o.rotation.y = (T - AN) * 0.9; });
+  },
+  // Roboter auf einer leuchtenden Tanzfläche, die Arme bleiben angewinkelt
+  'Roboterwelt': b => {
+    b.matt(t(Rohr(0.95, 1.0, 0.14, 8), 0x3a3f66, [0, 0.07, 0])); for (const g of [0, 1, 2]) b.dreht(c => c.licht(mal(9, i => (i + Math.floor(i / 3)) % 3 === g ? t(kasten(0.4, 0.02, 0.4), [0xff5f9a, 0x3fd8ff, 0xffd23f][g], [(i % 3 - 1) * 0.43, 0, (Math.floor(i / 3) - 1) * 0.43]) : [])), [0, 0.15, 0], (o, T) => { o.scale.y = 1; o.position.y = 0.15 + 0.012 * Math.sin(T * 3 + g * 2.1); });
+    const hopp = T => Math.abs(Math.sin(T * 3.2)); b.dreht(c => {
+      c.matt(t(Kiste(0.72, 0.62, 0.46, 0.11), ORANGE, [0, 1.04, 0]), t(kasten(0.44, 0.28, 0.02), 0x2a2f55, [0, 1.08, 0.235]), t(offen(0.13, 0.13, 0.16, 8), 0x5f6c9c, [0, 1.4, 0]), t(offen(0.2, 0.24, 0.14, 8), 0x5f6c9c, [0, 0.68, 0])); c.licht([0xff5f9a, 0x7dffb0, 0xffd23f, 0x3fe8ff].map((f, i) => t(kasten(0.07, 0.1 + (i * 7 % 3) * 0.05, 0.02), f, [-0.15 + i * 0.1, 1.07, 0.25])));
+      c.dreht(d => { d.matt(t(Kiste(0.68, 0.52, 0.5, 0.12), WEISS, [0, 0, 0]), t(kasten(0.52, 0.32, 0.02), 0x2a2f55, [0, 0.0, 0.25]), stab([0, 0.25, 0], [0, 0.42, 0], 0.02, 0x5f6c9c, 4), t(Kugel(0.065, 0), ROT, [0, 0.45, 0]), ring(0.38, 0.045, ROT, [0, 0.03, 0], [0, 0, 0], 12, 5, PI), [-1, 1].map(q => t(Rohr(0.15, 0.15, 0.12, 10), ROT, [q * 0.39, 0.0, 0], [0, 0, PI / 2]))); d.licht([-1, 1].map(q => ring(0.065, 0.024, 0x7df0ff, [q * 0.13, 0.0, 0.265], [0, 0, 0], 8, 3, PI)), ring(0.06, 0.018, 0x7df0ff, [0, -0.07, 0.265], [0, 0, PI], 8, 3, PI)); }, [0, 1.74, 0], (o, T) => { o.rotation.set(0, Math.sin(T * 1.6) * 0.22, Math.sin(T * 3.2) * 0.2); });
+      for (const q of [-1, 1]) c.dreht(d => { d.matt(t(Kugel(0.12, 1), 0x5f6c9c, [0, 0, 0]), stab([0, 0, 0], [q * 0.3, -0.18, 0.1], 0.065, 0x9fb2dc, 7)); d.dreht(e => e.matt(stab([0, 0, 0], [-q * 0.06, 0.3, 0.12], 0.06, 0x9fb2dc, 7), t(Kugel(0.11, 0), GOLD, [-q * 0.07, 0.36, 0.14])), [q * 0.3, -0.18, 0.1], (o, T) => { o.rotation.z = q * 0.15 + Math.sin(T * 6.4 + (q > 0 ? 0 : PI)) * 0.45; }); }, [q * 0.42, 1.2, 0], (o, T) => { o.rotation.z = q * Math.sin(T * 3.2 + (q > 0 ? 0 : 1.2)) * 0.22; });
+    }, [0, 0, 0], (o, T) => { o.position.set(Math.sin(T * 1.6) * 0.09, hopp(T) * 0.08, 0); o.rotation.z = Math.sin(T * 1.6) * 0.09; });
+    for (const q of [-1, 1]) b.dreht(c => c.matt(stab([0, 0.55, 0], [0, 0.1, 0], 0.075, 0x9fb2dc, 7), t(Kiste(0.26, 0.15, 0.42, 0.05), DUNKEL, [0, 0.08, 0.06])), [q * 0.18, 0.13, 0], (o, T) => { const h = Math.max(0, q * Math.sin(T * 3.2)); o.position.y = 0.14 + h * 0.15; o.rotation.set(-h * 0.25, 0, q * h * 0.32); });
+    steigt(b, 4, [0, 1.7, 0.2], (c, i) => c.licht(note([0xffffff, 0xffe066, 0xff9ad0, 0x7fe8ff][i])), 0.85, 0.36, 0.75);
+  },
+};

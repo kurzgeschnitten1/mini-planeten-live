@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="de">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Mini-Planeten</title><link rel="icon" href="./zeichen.svg"><link rel="stylesheet" href="./anzeige.css">
+<style>html,body{margin:0;height:100%;overflow:hidden;background:#05060f}body{background:radial-gradient(120% 60% at 50% 100%,#141a3c 0%,#05060f 70%)}</style>
+<div id="bild"><canvas id="c"></canvas></div>
+<script type="importmap">{"imports":{"three":"./three/three.module.js"}}</script>
+<script type="module">
+// Die Spielseite auf Streamlay. Sie zeigt dasselbe Bild wie das Streambild auf TikTok und lädt nichts von fremden Servern. Alles, was passiert, schickt das Programm des Creators.
+import { live } from './zuschauer.js';
+import { Eingang, feinheit, lage } from './teile/mitsehen.js';
+const rand = { oben: 0, unten: 0, rechts: 0 }; let nimm = () => {};
+const ein = new Eingang({ nimm: m => nimm(m), fehler: (wo, f) => console.warn(wo, f) });
+live.on('rand', r => { Object.assign(rand, r); dispatchEvent(new Event('resize')); });
+live.on('stand', x => ein.stand(x)); live.on('mp', s => ein.stueck(s));
+globalThis.mpAussen = {
+  lage: (b, h) => lage(b, h, rand), fein: feinheit(matchMedia('(pointer:coarse)').matches), ton: u => ein.ton(u), zeigen: () => live.zeigen(),
+  // Der Regler in der Tonanlage, durch den nur die Musik läuft: So kann sie jeder für sich leiser stellen
+  musik: regler => { if (regler) live.musik(regler, { laut: 1 }); },
+  verbinde(f) { nimm = f; live.bereit({ zeigen: false }); },
+};
+import('./teile/stream.js').catch(f => { console.error(f); live.zeigen(); });
+</script>
+</html>

@@ -1,0 +1,47 @@
+// Mehr Abwechslung beim GRABEN und BAUEN. Kran, Hacke und Bohrturm stehen in taten.js, hier sind die anderen Abläufe
+import { THREE, V, PI, t, netz, glanz, licht, Kugel, Rohr, Kegel } from './bausteine.js';
+import { klemm, misch, weich, wuerfel } from './huhn.js';
+import { KRISTALL, arbeiter, plopp } from './grundlagen.js';
+import { stab } from './figuren.js';
+import { R } from './boden.js';
+import { richtung } from './planet.js';
+import { anwesend } from './werktaten.js';
+import { flitzer } from './gaben.js';
+import { last } from './handwerk.js';
+
+const zahl = n => Math.round(n).toLocaleString('de-DE'), huepf = (T, hoch = 0.4, tempo = 6) => Math.abs(Math.sin(T * tempo)) * hoch;
+const riesenkristall = f => netz([t(new THREE.OctahedronGeometry(0.42), f, [0, 0.5, 0], [0, 0.4, 0.05], [0.85, 1.7, 0.85]), t(new THREE.OctahedronGeometry(0.24), f, [0.32, 0.26, 0.1], [0, 0.2, -0.4], [0.8, 1.6, 0.8]), t(new THREE.OctahedronGeometry(0.22), f, [-0.3, 0.22, 0.06], [0, 0.9, 0.45], [0.8, 1.5, 0.8])], glanz);
+const loch = () => netz([t(new THREE.TorusGeometry(0.46, 0.13, 6, 15), 0x67648a, [0, 0.03, 0], [PI / 2, 0, 0]), t(Rohr(0.42, 0.42, 0.05, 14), 0x1f1d33, [0, 0.03, 0])]);
+
+// Graben. 1: Presslufthammer, und der Riesenkristall hebt die Figur gleich mit hoch, 2: Sprengung, 3: Ein Kristall steckt fest, es wird gezogen, bis er nachgibt
+export function grabung(st, x, wie) {
+  const m = x.m, p = st.planet.platzVon('ARBEIT'), alles = new THREE.Group(), g = st.steh(alles, p, 0.95, 0), wer = arbeiter(), leib = wer.children[0], K = riesenkristall(KRISTALL[(m.nr ?? 0) % KRISTALL.length]), L = loch(), da = x.d * 0.5; let T = 0, raus = 0; wer.scale.setScalar(0.62); alles.add(L, wer, K); x.text = `gräbt${m.fuer ? ' für ' + m.fuer : ''}: +${zahl(m.kristalle)}${m.fuer ? '' : ' Kristalle'}`;
+  const hammer = wie === 1 ? netz([t(Rohr(0.13, 0.13, 0.62, 9), 0xff8a2f, [0, 0.95, 0.62]), stab([-0.42, 1.28, 0.62], [0.42, 1.28, 0.62], 0.05, 0x2b2d48), t(Rohr(0.06, 0.05, 0.6, 7), 0xc3cbdf, [0, 0.4, 0.62]), t(Kegel(0.07, 0.2, 5), 0x8d96b0, [0, 0.06, 0.62], [PI, 0, 0])]) : null; if (hammer) wer.add(hammer);
+  const ladung = wie === 2 ? new THREE.Group() : null, lampe = ladung && netz([t(Kugel(0.07, 1), 0xff5a4a)], licht); if (ladung) { ladung.add(netz([[-0.13, 0], [0.13, 0], [0, 0.2]].map(([a, b]) => t(Rohr(0.12, 0.12, 0.5, 9), 0xd83a46, [a, 0.18 + b, 0], [PI / 2, 0, 0])).concat(t(new THREE.BoxGeometry(0.5, 0.42, 0.1), 0x2b2d48, [0, 0.26, 0]))), lampe); lampe.position.set(0, 0.56, 0); alles.add(ladung); }
+  const seil = wie === 3 ? netz([t(Rohr(0.022, 0.022, 1, 5), 0xf6e3b0, [0, -0.5, 0])]) : null; if (seil) alles.add(seil);
+  const wurf = (n, w) => { const o = st.planet.ort('ARBEIT', 0.15), N = st.normal('ARBEIT'); for (let i = 0; i < n; i++) st.b.kristall(o.clone(), N, w); };
+  return (u, dt) => {
+    T += dt; const an = anwesend(st, x, u), q = u - da; g.stell(an); if (!g.visible) return; const vor = klemm(u / da), steigt = plopp(q / 0.5); K.visible = wie === 3 ? true : q >= 0; wer.position.set(0, 0, 0); wer.rotation.set(0, 0, 0); leib.position.set(0, 0, 0); leib.rotation.set(0, 0, 0);
+    if (wie === 1) { const an2 = q < 0 && u > -0.4 ? 1 : 0; wer.position.set(0.02 * an2 * Math.sin(T * 71), 0.05 * an2 * Math.abs(Math.sin(T * 47)) + (q > 0 ? 1.18 * steigt + (q > 1 ? huepf(T, 0.22) : 0) : 0), q > 0 ? 0 : -0.36); wer.rotation.y = q > 0 ? 6.28 * weich(0.1, 0.9, q) : 0; hammer.visible = q < 0; K.position.y = q >= 0 ? misch(-0.9, 0.02, steigt) : -2; K.rotation.y = 0.4 * Math.sin(T * 1.2); raus += dt * (an2 ? 11 + 12 * vor : 5); for (let k = 0; k < 4; k++) st.klingt('r' + k, 0.1 + k * 0.92, Math.min(u, da), 'rattern'); }
+    if (wie === 2) { const weg = weich(0.25, 0.5, vor), zurueck = weich(0.5, 1.0, q), k = weg * (1 - zurueck), blinkt = q < 0 && Math.sin(T * 14) > 0; wer.position.set(-1.25 * k - 0.62 * zurueck, 0, 0.3 * k + 0.35 * zurueck + 0.5 * (1 - weg) * (q < 0 ? 1 : 0)); wer.rotation.y = q < 0 ? (weg > 0.02 && weg < 0.98 ? -1.4 : misch(2.9, 0.9, weg)) : 0.5; leib.position.y = weg > 0.02 && weg < 0.98 ? huepf(T, 0.2, 12) : q > 1 ? huepf(T) : 0; leib.scale.setScalar(1); if (q < 0 && weg >= 0.98) { leib.scale.set(1.08, 0.72, 1.08); } ladung.visible = q < 0; lampe.visible = blinkt; if (q >= 0) { K.position.y = misch(-0.9, 0.02, steigt); K.rotation.y = 0.4 * Math.sin(T * 1.2); } if (q < 0 && weg >= 0.95) { const nr = Math.floor((-q) / 0.3); if (nr !== x.tickt) { x.tickt = nr; st.hoer('tick', { staerke: 0.9, tempo: 1.3 }); } } raus += dt * (q > 0 ? 5 : 0); }
+    if (wie === 3) { const zug = q < 0 ? vor * Math.max(0, Math.sin(T * 5.2)) : 0, um = q >= 0 ? plopp(q / 0.28) * (1 - weich(0.8, 1.15, q)) : 0, w = klemm(q / 0.8); wer.position.set(-1.0 - 0.06 * zug, 0, 0.3); wer.rotation.y = 1.3; leib.rotation.x = q < 0 ? -0.15 - 0.4 * zug : -1.35 * um; leib.position.y = q > 1.2 ? huepf(T) : 0; K.position.set(q < 0 ? 0.03 * zug * Math.sin(T * 40) : 0, q < 0 ? -0.62 + 0.14 * zug : misch(-0.6, 0.02, steigt) + 1.3 * Math.sin(w * PI) * (1 - 0.35 * w), 0); K.rotation.set(0, q > 0 ? 6.28 * weich(0, 0.8, q) : 0, -0.1 * zug); seil.visible = q < 0.05; const a = V(-0.72, 0.62, 0.34), b = V(-0.1, K.position.y + 0.85, 0); seil.position.copy(a); b.sub(a); seil.scale.set(1, b.length(), 1); seil.quaternion.setFromUnitVectors(V(0, -1, 0), b.normalize()); const nr = Math.floor(T * 5.2 / 6.283); if (nr !== x.zieht && q < -0.1 && u > 0) { x.zieht = nr; st.hoer('karton', { staerke: 0.55 }); wurf(2, 0.6); } raus += dt * (q > 0 ? 6 : 1.5); }
+    if (u > -0.6 && u < x.d + 0.6) while (raus > 1) { raus--; wurf(1, 1); } else raus = 0;
+    st.einmal('kristall', q >= 0, () => { st.b.wolke(st.planet.ort('ARBEIT', 0.3), st.normal('ARBEIT'), wie === 2 ? 1.5 : 0.8, wie === 2 ? 26 : 12); wurf(wie === 2 ? 24 : 12, 1.4); if (wie === 2) st.hoer('knall1', { staerke: 0.6, tempo: 1.2 }); else st.hoer('kiste'); }); st.einmal('glitzert', q >= 0.35, () => { st.hoer('fund', { staerke: 0.8 }); st.b.spritz(st.planet.ort('ARBEIT', 1.2), 16); });
+  };
+}
+
+// Bauen mit Lieferung: Ein Flitzer bringt das Bauteil am Seil und lässt es genau auf den Platz herunter. am: Platz des Baus. Ergebnis wie beim Kran: (zeit, fertig, T, an, ende)
+export function stelleLieferung(st, am, grad, level) {
+  const ueber = richtung(am).clone().multiplyScalar(R + st.planet.huegel(am) + 2.7), fl = flitzer(), L = last(level), fracht = new THREE.Group(), seil = netz([t(Rohr(0.016, 0.016, 1, 4), 0xf6e3b0, [0, -0.5, 0])]), oben = V(0, 0, 0), n = V(0, 0, 0), M = st.planet.mass, seite = richtung(am).x > 0.1 ? 1 : -1; fracht.add(seil, L.g); fl.add(fracht); fl.scale.setScalar(0.001); st.g.add(fl);
+  return (zeit, fertig, T, an) => {
+    const kommt = weich(fertig - 2.3, fertig - 1.1, zeit), senkt = weich(fertig - 1.05, fertig - 0.06, zeit), weg = weich(fertig + 0.1, fertig + 1.2, zeit); fl.visible = an > 0 && kommt > 0 && weg < 1; if (!fl.visible) return; st.g.worldToLocal(st.planet.kern.localToWorld(oben.copy(ueber))); n.set(seite * (6.5 * (1 - kommt) + 7.5 * weg), 3.6 * (1 - kommt) + 4.8 * weg, -1.5 * (1 - kommt) + 1.5 * weg); fl.position.copy(oben).add(n); fl.position.y += 0.05 * Math.sin(T * 4); fl.scale.setScalar(0.72); fl.rotation.set(0.1, 0, seite * (0.35 * (1 - kommt) - 0.3 * weg) + 0.04 * Math.sin(T * 5));
+    const lang = misch(0.55, 2.35 / 0.72 - 0.35, senkt) * (zeit < fertig + 0.02 ? 1 : 0.3); seil.scale.set(1, lang, 1); seil.position.y = -0.35; L.g.visible = zeit < fertig + 0.02; L.g.position.set(0, -0.35 - lang - 0.1, 0); L.g.scale.setScalar(1.25 * M); fracht.rotation.z = 0.12 * Math.sin(T * 3.3) * (1 - senkt); st.klingt('l1', fertig - 1.6, zeit, 'flitzer'); st.klingt('l2', fertig + 0.6, zeit, 'flitzer', { tempo: 1.12 });
+  };
+}
+// Bauen hinter der Plane: Rundherum steht ein Gerüst, dahinter wird gehämmert, und wenn alles fertig ist, fallen die Planen
+export function stelleGeruest(st, am, grad, level, stadt) {
+  const G = new THREE.Group(), w = stadt ? 1.25 : 0.86, h = 1.5, ecken = [[-w, -w * 0.7], [w, -w * 0.7], [w, w * 0.7], [-w, w * 0.7]], planen = [], f = [0x3f7ad8, 0xff8a2f, 0x4fa35a][level % 3]; G.add(netz([...ecken.map(([a, b]) => stab([a, -0.25, b], [a, h + 0.1, b], 0.035, 0xc3cbdf)), ...[0.75, h].flatMap(y => ecken.map(([a, b], i) => { const [c, d] = ecken[(i + 1) % 4]; return stab([a, y, b], [c, y, d], 0.026, 0x8d96b0); }))]));
+  for (let i = 0; i < 4; i++) { const [a, b] = ecken[i], [c, d] = ecken[(i + 1) % 4], lang = Math.hypot(c - a, d - b), k = new THREE.Group(), tuch = netz([0, 1, 2, 3, 4].map(j => t(new THREE.BoxGeometry(lang / 5 + 0.01, h * 0.94, 0.03), j % 2 ? 0xe9edf8 : f, [(j - 2) * lang / 5, -h * 0.47, j % 2 ? 0.015 : -0.015]))); k.add(tuch); k.position.set((a + c) / 2, h, (b + d) / 2); k.rotation.y = -Math.atan2(d - b, c - a); G.add(k); planen.push(k); }
+  const g = st.steh(G, am, 0.98 * Math.min(1.15, st.planet.mass), 0);
+  return (zeit, fertig, T, an) => { const auf = plopp((zeit - fertig + 2.6) / 0.4), faellt = weich(fertig - 0.04, fertig + 0.34, zeit), weg = weich(fertig + 0.75, fertig + 1.2, zeit); g.stell(an * auf * (1 - weg)); if (!g.visible) return; for (const [i, k] of planen.entries()) { const z = zeit < fertig ? 0.03 * Math.sin(T * 9 + i * 1.7) : 0; k.scale.set(1 + 0.25 * faellt, Math.max(0.03, 1 - 0.94 * faellt), 1); k.position.y = h * (1 - faellt) + 0.06; k.children[0].rotation.x = z + 0.5 * faellt * (1 - faellt); } st.einmal('planen', zeit >= fertig - 0.04, () => st.hoer('fluegel', { staerke: 0.9 })); };
+}
