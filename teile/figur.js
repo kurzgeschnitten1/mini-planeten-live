@@ -154,19 +154,45 @@ export const POSEN = {
   kopf: (s, u, T) => P([1.0, 1.52 + 0.05 * si(T, 2.4, s), 0.58], [1, -0.35, -0.2], [-0.3, 1, -0.05], [-1, 0, -0.1], 0.16, 0.55),
   // Greift in den Helm mit den Keksen und isst einen. Dabei lehnt er sich hinüber, siehe LEHNT
   keks: (s, u, T) => s > 0 ? u < 0.95 ? P([2.05, 0.56 - 0.1 * Math.sin(klemm((u - 0.45) / 0.5) * PI), 1.6], [1, 0.2, -0.6], [0.12, -1, 0.12], [-0.5, -0.1, -0.8], 0.4, 0.15) : u < 3.4 ? P([0.52, 0.98 + 0.03 * si(T, 2.2), 1.56], [1, -0.8, 0], [-0.75, 0.55, 0.05], [0, 0.1, -1], 0.75, 0.1) : null : null,
+  // ---------- Reden mit Händen und Füßen: Diese Haltungen wechseln beim Sprechen alle ein, zwei Sekunden ----------
+  offen: (s, u, T) => P([1.3 + 0.1 * si(T, 0.8, s), 0.12 + 0.13 * si(T, 1.1, s * 0.6), 1.24], [1, -0.7, -0.3], [0.38, 0.28, 0.85], [-0.15, 1, 0.2], 0.12, 0.65),
+  groß: (s, u, T) => { const k = weich(0.05, 0.5, u); return P([0.42 + 0.98 * k, 0.34 + 0.06 * si(T, 1.4), 1.34 - 0.2 * k], [1, -0.7, -0.2], [0.05, 0.35, 0.95], [-1, 0, 0.15], 0.08, 0.5); },
+  abwägen: (s, u, T) => P([1.16, 0.08 + 0.3 * si(T, 0.85, s > 0 ? 0 : PI), 1.3], [1, -0.7, -0.3], [0.1, 0.15, 0.95], [-0.1, 1, 0.1], 0.2, 0.5),
+  wegwisch: (s, u) => { if (s < 0) return null; const k = (1 - Math.cos(PI * 2 * u / 0.9)) / 2; return P([0.62 + 0.86 * k, 0.22 + 0.16 * Math.sin(k * PI), 1.42 - 0.22 * k], [1, -0.5, -0.3], [-0.15 + 0.7 * k, 0.1, 0.85], [0.3, -0.6, -0.75], 0.08, 0.4); },
+  faust: (s, u, T) => { const k = Math.max(0, si(T, 1.5)); return s > 0 ? P([0.92, -0.3 + 0.5 * k, 1.36], [1, -0.3, -0.3], [-0.2, 0.05 + 0.4 * k, 0.95], [-0.5, -0.8, 0], 0.95, 0.1) : null; },
+  mahnen: (s, u, T) => s > 0 ? P([1.08 + 0.05 * si(T, 1.9), 0.58 + 0.07 * si(T, 1.9, 1), 1.24], [1, -0.9, 0], [0.3 * si(T, 1.9), 1, 0.2], [-0.2, 0, 1], 0.1, 0.1, 1) : null,
+  herz: (s, u, T) => P([0.4, 0.06 + (s > 0 ? 0.14 : 0) + 0.02 * si(T, 1.3), 1.36], [1, -0.5, -0.2], [-0.95, 0.3, 0.1], [0, 0, -1], 0.12, 0.3),
+  schultern: (s, u) => { const k = weich(0, 0.25, u); return P([1.14 + 0.18 * k, -0.1 + 0.3 * k, 1.16], [0.6, -1, 0], [0.75, 0.2, 0.6], [-0.1, 1, 0.25], 0.1, 0.7); },
+  verschränkt: (s, u, T) => P([0.22, -0.16 + (s > 0 ? 0.17 : 0), 1.4 + (s > 0 ? 0.08 : 0)], [1, -0.35, 0.1], [-1, 0.12, -0.1], [0, 0, -1], 0.25, 0.15),
+  klatschen: (s, u, T) => P([0.1 + 0.34 * Math.abs(si(T, 1.5)), 0.3, 1.52], [1, -0.7, -0.1], [-0.12, 0.7, 0.6], [-1, 0, 0.1], 0.06, 0.3),
+  lauschen: s => s > 0 ? P([1.06, 1.28, 0.62], [1, -0.5, -0.2], [-0.16, 1, 0.16], [-0.3, 0, 1], 0.22, 0.12) : null,
+  tippen: (s, u, T) => P([0.66 + 0.14 * si(T, 0.7, s), -0.33 + 0.1 * Math.max(0, si(T, 3.6, s * 1.4)), 1.42], [1, -0.4, -0.3], [-0.2, -0.28, 0.95], [0, -1, 0.1], 0.3, 0.4),
+  zurücklehnen: (s, u, T) => P([0.66, 1.4, -0.3], [1, 0.05, 0.25], [-0.85, 0.35, -0.1], [0, 0, 1], 0.2, 0.3),
+  tanzen: (s, u, T) => P([1.06, 0.3 + 0.24 * si(T, 1.25, s > 0 ? 0 : PI), 1.2], [1, -0.8, 0], [-0.15, 0.85, 0.5], [-0.85, 0, 0.4], 0.85, 0.1),
+  abklatschen: (s, u) => s > 0 ? P([1.15 + 0.6 * weich(0.9, 1.15, u) - 0.5 * weich(1.4, 1.8, u), 0.78, 1.0], [0.6, -1, 0.1], [0.2, 1, 0.1], [0.95, 0, 0.3], 0.03, 0.5) : null,
   rakete: (s, u, T) => s > 0 ? P([1.72, 0.5 + 0.04 * si(T, 1.2), 0.7], [0.6, -1, 0.2], [0.85, 0.55, 0.05], [0, -0.4, 0.9], 0.1, 0.15, 1) : null,
 };
 // So weit lehnt sich der Körper bei einer Geste mit: [bis zu dieser Sekunde, zur Seite, nach vorn]
-const LEHNT = { keks: [1.0, 0.5, 0.42], einschlagen: [1.8, 0, 0.3] };
+const LEHNT = { keks: [1.0, 0.5, 0.42], einschlagen: [1.8, 0, 0.3], lauschen: [9, 0.3, 0.16], zurücklehnen: [9, 0, -0.34], stütze: [9, 0.16, 0.14], tippen: [9, 0, 0.16], schultern: [0.9, 0, -0.06], faust: [9, 0, 0.16], groß: [9, 0, -0.08], verschränkt: [9, 0, -0.16], abklatschen: [1.4, 0.16, 0.05] };
+// Womit sie beim Reden nachhelfen, je nach Stimmung. Nie zweimal hintereinander dasselbe
+const REDET = {
+  ruhig: ['erklären', 'offen', 'abwägen', 'mahnen', 'herz', 'schultern', 'zeigen', 'groß'], schreit: ['rufen', 'faust', 'groß', 'offen', 'mahnen'], flüstert: ['flüstern', 'herz', 'mahnen'], lacht: ['bauch', 'klatschen', 'klopfen', 'offen'], traurig: ['herz', 'schultern', 'stütze', 'offen'],
+  neidisch: ['verschränkt', 'wegwisch', 'mahnen', 'schultern', 'hüfte'], 'freut sich': ['offen', 'groß', 'klatschen', 'tanzen', 'daumen', 'abwägen'], 'flippt aus': ['jubeln', 'flattern', 'kopf', 'groß', 'klatschen'], staunt: ['groß', 'kopf', 'offen', 'schultern', 'zeigen'],
+};
+// Wie viel Schwung im ganzen Körper steckt, und wie lange eine Geste zum Satz höchstens dauert. Danach geht es mit den Händen weiter, sonst friert der Arm bis zum Satzende ein
+const WUCHT = { ruhig: 0.85, schreit: 1.25, flüstert: 0.5, lacht: 1.05, traurig: 0.45, neidisch: 0.8, 'freut sich': 1.15, 'flippt aus': 1.3, staunt: 1 }, HOECHSTENS = { flüstern: 2.6, bauch: 2.2, stütze: 2, hüfte: 1.5, rufen: 1.6, jubeln: 2, keks: 9, rakete: 3 };
+// Stehen die Hände auf dem Tisch, bleiben sie dort, auch wenn er sich halb aufrichtet
+const AMTISCH = new Set(['tisch', 'klopfen', 'tippen', 'faust']);
 export const PUPILLE = { schreit: 0.72, 'flippt aus': 0.55, 'freut sich': 1.2, staunt: 1.24, flüstert: 1.1, traurig: 1.18, neidisch: 0.82 };
 // Diese Gesten macht der äußere Arm. Zur Mitte hin hängt meistens die Tafel, dahinter wäre von der Hand nichts zu sehen
-const AUSSEN = new Set(['winken', 'erklären', 'zeigen']);
-const TEMPO = { nick: [2.6, 0.55, 0.2], dreh: [2.3, 0.62, 0.2], kipp: [2, 0.5], vor: [1.7, 0.62], seite: [1.5, 0.6], twist: [1.6, 0.7], hoch: [2.4, 0.42], schulter: [2.4, 0.65], lidL: [9, 1], lidR: [9, 1], lidU: [6, 0.9], braueL: [5, 0.6], braueR: [4.6, 0.6], winkel: [4, 0.8], blickX: [8.5, 0.95], blickY: [8.5, 0.95], offen: [10.5, 0.85], breit: [8, 0.95], kammX: [2.3, 0.2], kammZ: [2.1, 0.2], lappenX: [2.5, 0.2], lappenZ: [2.4, 0.2], schalX: [1.4, 0.25], schalZ: [1.5, 0.25], kammHaengt: [1.3, 0.8], gier: [1.15, 0.8], hebt: [1.1, 0.75], pup: [2.4, 0.8], schwanz: [2, 0.3], hin: [1.5, 0.85] };
+const AUSSEN = new Set(['winken', 'erklären', 'zeigen', 'wegwisch', 'mahnen', 'faust', 'lauschen', 'daumen']);
+const TEMPO = { nick: [2.6, 0.55, 0.2], dreh: [2.3, 0.62, 0.2], kipp: [2, 0.5], vor: [1.7, 0.62], seite: [1.5, 0.6], twist: [1.6, 0.7], hoch: [2.4, 0.42], schulter: [2.4, 0.65], lidL: [9, 1], lidR: [9, 1], lidU: [6, 0.9], braueL: [5, 0.6], braueR: [4.6, 0.6], winkel: [4, 0.8], blickX: [8.5, 0.95], blickY: [8.5, 0.95], offen: [10.5, 0.85], breit: [8, 0.95], kammX: [2.3, 0.2], kammZ: [2.1, 0.2], lappenX: [2.5, 0.2], lappenZ: [2.4, 0.2], schalX: [1.4, 0.25], schalZ: [1.5, 0.25], kammHaengt: [1.3, 0.8], gier: [1.15, 0.8], hebt: [1.1, 0.75], pup: [2.4, 0.8], schwanz: [2, 0.3], hin: [1.5, 0.85], rx: [0.85, 0.8], rz: [1, 0.8], auf: [1.5, 0.6] };
 
 // Bewegung, Stimmung, Sprache. Wie die Figur aussieht, bauen Huhn und Wolf selbst und übertragen die Werte in stelle()
 export class Figur {
   // seite: 1 sitzt links und zeigt mit dem rechten Arm zur Mitte, -1 sitzt rechts, alles gespiegelt. eigen: Zuschläge zu jeder Stimmung, das ist der Charakter
   constructor({ seite = 1, eigen = {} } = {}) {
+    this.los = seite > 0 ? 71 : 4099; this.haltung = { seite: 0, vor: 0, twist: 0, kipp: 0, dreh: 0, rx: 0, rz: 0, auf: 0, bis: 0 }; this.gestik = null; this.pauseBis = 0; this.eng = false; this.rolle = null;
     this.g = new THREE.Group(); this.seite = seite; this.eigen = eigen; this.zeit = 0; this.stimmung = 'ruhig'; this.spine = { value: new THREE.Vector4() }; this.takt = 0; this.gehend = 0; this.steht = false; this.schlag = 0; this.lachBis = -1; this.geste = null; this.rede = null; this.gang = null; this.hops = null; this.fall = -1; this.kaut = -1;
     this.f = Object.fromEntries(Object.entries(TEMPO).map(([k, w]) => [k, new Folger(0, ...w)]));
     this.hand = [-1, 1].map(() => ({ h: [0.98, -0.37, 1.34], p: [1, -0.55, -0.35], f: [-0.6, -0.14, 0.8], n: [0, -1, 0.05] })).map(o => Object.fromEntries(Object.entries(o).map(([k, w]) => [k, w.map(x => new Folger(x, ...(k === 'h' ? [2.5, 0.72, 0.1] : [2.8, 0.85])))]))); this.hand.forEach(o => { o.k = new Folger(0.14, 4, 0.8); o.w = new Folger(0.45, 4, 0.8); o.z = new Folger(0, 4, 0.8); o.d = new Folger(0, 4, 0.8); o.g = new Folger(1, 3, 0.85); });
@@ -174,8 +200,22 @@ export class Figur {
   }
   // ---------- Befehle an die Figur ----------
   // ton: laufende Aufnahme aus ton.js, dann folgen Mund und Untertitel dem, was man hört
-  sprich(text, stimmung = 'ruhig', geste, verzug = 0, ton = null) { if (!STIMMUNGEN[stimmung]) stimmung = 'ruhig'; let q = lautfolge(text, STIMMUNGEN[stimmung].tempo); if (ton) q = strecke(q, ton.worte, ton.lang); this.stimmung = stimmung; this.rede = { ...q, text, start: this.zeit + verzug, i: 0, ton }; if (geste) this.mache(geste, q.ende + verzug); return q.ende + verzug; }
+  sprich(text, stimmung = 'ruhig', geste, verzug = 0, ton = null) { if (!STIMMUNGEN[stimmung]) stimmung = 'ruhig'; let q = lautfolge(text, STIMMUNGEN[stimmung].tempo); if (ton) q = strecke(q, ton.worte, ton.lang); this.stimmung = stimmung; this.rede = { ...q, text, start: this.zeit + verzug, i: 0, ton }; this.haltung.bis = Math.min(this.haltung.bis, this.zeit + verzug + 0.1); this.gestik = null; if (geste) this.mache(geste, Math.min(q.ende + verzug, HOECHSTENS[geste] ?? 1.7)); return q.ende + verzug; }
   mache(geste, dauer = 2.2) { this.geste = { name: geste, start: this.zeit, bis: this.zeit + dauer }; }
+  // Eigener Zufall, damit die Kamera und die Effekte davon nichts merken
+  zufall(a = 0, b = 1) { this.los = (this.los * 1664525 + 1013904223) >>> 0; return a + (b - a) * this.los / 4294967296; }
+  // Rollt auf seinem Stuhl ein Stück zur Mitte (weit über 0) oder nach außen
+  rollt(weit, dauer) { this.rolle = { weit, bis: this.zeit + dauer }; }
+  // Wie er gerade sitzt: Gewicht links oder rechts, vorgebeugt, zurückgelehnt, halb aufgestanden. Beim Reden wechselt das alle ein, zwei Sekunden, sonst etwas ruhiger
+  setztUm(redet) {
+    const T = this.zeit, z = (a, b) => this.zufall(a, b), k = WUCHT[this.stimmung] ?? 1, alt = this.haltung, links = alt.seite > 0 ? -1 : 1, sp = this.seite, auf = redet && z() < 0.3 * k ? z(0.14, 0.3) : 0, rein = sp * (this.eng ? z(-0.1, 0.08) : z(-0.12, redet ? 0.55 : 0.4));
+    this.haltung = { seite: links * z(0.1, 0.27) * k, vor: (redet ? z(-0.12, 0.34) : z(-0.16, 0.22)) * k, twist: z(-0.2, 0.2) * k, kipp: -links * z(0.02, 0.13) * k, dreh: z(-0.13, 0.13) * k, rx: rein, rz: z(-0.2, 0.16), auf, bis: T + (redet ? z(0.8, 1.9) : z(1.3, 2.9)) };
+  }
+  // Nächste Geste beim Reden. Ab und zu liegen die Hände kurz auf dem Tisch
+  gestikuliert() {
+    const T = this.zeit; if (this.gestik && T > this.gestik.bis) { if (this.zufall() < 0.25) this.pauseBis = T + this.zufall(0.2, 0.5); this.zuletzt = this.gestik.name; this.gestik = null; }
+    if (this.gestik || this.geste || T < this.pauseBis) return; const l = REDET[this.stimmung].filter(n => n !== this.zuletzt); this.gestik = { name: l[Math.floor(this.zufall(0, l.length))], start: T, bis: T + this.zufall(0.9, 1.7) };
+  }
   huepfe(dauer, hoehe = 0.5, hz = 1.7) { this.hops = { start: this.zeit, bis: this.zeit + dauer, hoehe, hz }; }
   // Sekunden seit Beginn des Satzes. Die Uhr des Tons gilt, solange sie zur Bildzeit passt
   redezeit(q = this.rede) { const u = this.zeit - q.start; return q.ton ? klemm(q.ton.uhr(), u - 0.6, u + 0.6) : u; }
@@ -210,27 +250,31 @@ export class Figur {
     // Lidschlag
     if (T > this.naechstesLid) { this.lid = 0; this.naechstesLid = T + (wuerfel() < 0.18 ? 0.3 : wuerfel(1.9, 4.8)); }
     let zu = 0; if (this.lid >= 0) { this.lid += dt; zu = this.lid < 0.06 ? this.lid / 0.06 : this.lid < 0.09 ? 1 : 1 - (this.lid - 0.09) / 0.12; if (zu <= 0) { zu = 0; this.lid = -1; } }
+    // Haltung und Hände. Wer steht, geht oder gerade vom Stuhl fällt, lässt das
+    const frei = !this.steht && !this.gang && this.fall < 0, H = this.haltung; if (T > H.bis) this.setztUm(redet && !q.neben); if (redet && !q.neben && frei) this.gestikuliert(); else if (this.gestik) { this.zuletzt = this.gestik.name; this.gestik = null; } if (this.rolle && T > this.rolle.bis) this.rolle = null;
+    const wucht = WUCHT[this.stimmung] ?? 1, schwung = Math.sin(T * PI * 2 * 0.46 + sp), wippt = Math.sin(T * PI * 2 * 0.92 + sp * 0.7), sitzt = frei ? 1 : 0.25, tanzt = (this.geste?.name ?? this.gestik?.name) === 'tanzen' ? 1 : 0;
+    f.rx.ziel = frei ? this.rolle ? this.rolle.weit * sp : H.rx : 0; f.rz.ziel = frei ? H.rz : 0; f.auf.ziel = frei ? H.auf + tanzt * 0.1 : 0;
     // Ziele für Kopf, Körper, Gesicht
     const la = lacht ? 1 : 0;
-    f.nick.ziel = S.nick + sch * 0.13 - bl.y * 0.16 + r(1) * 0.03 + la * lw * 0.05 + (this.nickt ? 0.26 * Math.sin(PI * (T - this.nickt.ab) / 0.42) ** 2 : 0); f.dreh.ziel = S.dreh + bl.x * 0.3 + f.hin.y * 0.3 + (this.nein ? 0.3 * Math.sin(PI * 2 * 2.6 * (T - this.nein.ab)) * klemm((this.nein.bis - T) * 4) : 0) + r(2) * 0.05 + sch * 0.05 * (this.seiteTakt ?? 1) - ge * klemm(this.gierZiel, -1.2, 1.2) * 0.45; f.kipp.ziel = S.kipp + r(3) * 0.04 + sch * 0.05 * (this.seiteTakt ?? 1);
-    f.vor.ziel = S.vor + sch * 0.05 + r(4) * 0.03 + ge * 0.18; f.seite.ziel = S.seite + r(5) * 0.05 + ge * Math.sin(this.takt) * 0.09; f.twist.ziel = bl.x * 0.1 + f.hin.y * 0.14 + r(6) * 0.04 + ge * Math.sin(this.takt) * 0.1; f.hoch.ziel = S.hoch + sch * 0.05 + la * lw * 0.07 + Math.sin(T * PI * 2 * 0.27) * 0.022; f.schulter.ziel = S.schulter + Math.sin(T * PI * 2 * 0.27 - 0.5) * 0.02 + la * lw * 0.05;
+    f.nick.ziel = S.nick + sch * 0.2 - H.vor * 0.25 * sitzt + wippt * 0.025 * wucht - bl.y * 0.16 + r(1) * 0.03 + la * lw * 0.05 + (this.nickt ? 0.26 * Math.sin(PI * (T - this.nickt.ab) / 0.42) ** 2 : 0); f.dreh.ziel = S.dreh + H.dreh * sitzt + bl.x * 0.3 + f.hin.y * 0.36 + (this.nein ? 0.3 * Math.sin(PI * 2 * 2.6 * (T - this.nein.ab)) * klemm((this.nein.bis - T) * 4) : 0) + r(2) * 0.05 + sch * 0.09 * (this.seiteTakt ?? 1) - ge * klemm(this.gierZiel, -1.2, 1.2) * 0.45; f.kipp.ziel = S.kipp + H.kipp * sitzt + tanzt * 0.13 * Math.sin(T * PI * 2 * 0.62) + r(3) * 0.04 + sch * 0.07 * (this.seiteTakt ?? 1);
+    f.vor.ziel = S.vor + H.vor * sitzt + sch * 0.09 + r(4) * 0.03 + ge * 0.18; f.seite.ziel = S.seite + H.seite * sitzt + schwung * 0.05 * wucht * sitzt + tanzt * 0.26 * Math.sin(T * PI * 2 * 0.62) + r(5) * 0.05 + ge * Math.sin(this.takt) * 0.09; f.twist.ziel = H.twist * sitzt + bl.x * 0.1 + f.hin.y * 0.24 + r(6) * 0.04 + ge * Math.sin(this.takt) * 0.1; f.hoch.ziel = S.hoch + sch * 0.07 + wippt * 0.02 * wucht + tanzt * 0.07 * Math.sin(T * PI * 2 * 1.25) + la * lw * 0.07 + Math.sin(T * PI * 2 * 0.27) * 0.022; f.schulter.ziel = S.schulter + ((this.geste?.name ?? this.gestik?.name) === 'schultern' ? 0.2 : 0) + Math.sin(T * PI * 2 * 0.27 - 0.5) * 0.02 + la * lw * 0.05;
     const lid = S.lid + r(7) * 0.03 - bl.y * 0.07; f.lidL.ziel = lid; f.lidR.ziel = lid + (this.stimmung === 'neidisch' ? 0.1 : 0); f.lidU.ziel = S.lidU + la * 0.1; f.braueL.ziel = S.braue + sch * 0.035 + r(8) * 0.01; f.braueR.ziel = S.braue + sch * 0.05 + r(9) * 0.012 + (this.stimmung === 'neidisch' ? 0.09 : 0); f.winkel.ziel = S.winkel; f.pup.ziel = PUPILLE[this.stimmung] ?? 1; f.offen.ziel = klemm(offen, 0, 1.5); f.breit.ziel = breit;
     f.kammHaengt.ziel = S.kamm; f.kammX.ziel = -f.nick.v * 0.11 - f.hoch.v * 0.25; f.kammZ.ziel = -f.kipp.v * 0.12 - f.dreh.v * 0.08; f.lappenX.ziel = -f.nick.v * 0.12 + f.offen.v * 0.012; f.lappenZ.ziel = -f.kipp.v * 0.1 - f.dreh.v * 0.12; f.schalX.ziel = -f.seite.v * 0.3 - f.dreh.v * 0.05 - ge * 0.05; f.schalZ.ziel = f.hoch.v * 0.2 + ge * Math.sin(this.takt * 2) * 0.05; f.schwanz.ziel = -f.seite.v * 0.4 + ge * Math.sin(this.takt) * 0.12; f.gier.ziel = this.gierZiel; f.hebt.ziel = this.steht ? 1 : 0;
-    const lehnt = this.geste && LEHNT[this.geste.name]; if (lehnt && T - this.geste.start < lehnt[0]) { f.seite.ziel += lehnt[1] * sp; f.vor.ziel += lehnt[2]; }
+    const macht = this.geste ?? this.gestik, lehnt = macht && LEHNT[macht.name]; if (lehnt && T - macht.start < lehnt[0]) { f.seite.ziel += lehnt[1] * sp; f.vor.ziel += lehnt[2]; }
     if (S.wild) { f.dreh.ziel += 0.3 * Math.sin(T * 14.5); f.kipp.ziel += 0.16 * Math.sin(T * 10.7 + 1); f.seite.ziel += 0.17 * Math.sin(T * 12); f.nick.ziel += 0.12 * Math.sin(T * 17); }
     if (this.hops && T > this.hops.bis) this.hops = null; const hu = this.hops; this.luft = hu ? hu.hoehe * Math.abs(Math.sin(PI * hu.hz * (T - hu.start))) * klemm((hu.bis - T) * 4) : 0; if (hu) f.hoch.ziel += 0.1 * Math.cos(PI * 2 * hu.hz * (T - hu.start)) * -1;
     const fu = this.fall >= 0 ? T - this.fall : -1; if (fu > 0.7 && fu < 3.2 && this.geste?.name !== 'kante') this.mache('kante', 3.1 - fu); if (fu > 4.2) this.fall = -1;
     for (const k in f) f[k].schritt(dt);
     // Arme
-    if (this.geste && T > this.geste.bis) this.geste = null; const grund = this.steht ? 'haengen' : 'tisch', name = this.geste?.name, u = this.geste ? T - this.geste.start : 0;
-    this.hand.forEach((o, i) => { const s = i ? 1 : -1, p = (name && POSEN[name](s * (AUSSEN.has(name) ? -sp : sp), u, T, this)) || POSEN[grund](s * sp, u, T, this), schub = redet && name !== 'tisch' ? sch * 0.07 : 0; p.h.forEach((x, k) => { o.h[k].ziel = (k ? x : x * s) + (k === 1 ? schub : 0); }); for (const k of ['p', 'f', 'n']) p[k].forEach((x, a) => { o[k][a].ziel = a ? x : x * s; }); o.k.ziel = p.k; o.w.ziel = p.w; o.z.ziel = p.z; o.d.ziel = p.d; o.g.ziel = p.g; for (const k of ['h', 'p', 'f', 'n']) o[k].forEach(a => a.schritt(dt)); for (const k of ['k', 'w', 'z', 'd', 'g']) o[k].schritt(dt); });
+    if (this.geste && T > this.geste.bis) this.geste = null; const grund = this.steht ? 'haengen' : 'tisch', jetzt = this.geste ?? this.gestik, name = jetzt?.name, u = jetzt ? T - jetzt.start : 0, tief = f.auf.y / 0.87;
+    this.hand.forEach((o, i) => { const s = i ? 1 : -1, p = (name && POSEN[name](s * (AUSSEN.has(name) ? -sp : sp), u, T, this)) || POSEN[grund](s * sp, u, T, this), schub = redet && name !== 'tisch' ? sch * 0.07 : 0; p.h.forEach((x, k) => { o.h[k].ziel = (k ? x : x * s) + (k === 1 ? schub - (!name || AMTISCH.has(name) || !POSEN[name](s * (AUSSEN.has(name) ? -sp : sp), u, T, this) ? tief : 0) : 0); }); for (const k of ['p', 'f', 'n']) p[k].forEach((x, a) => { o[k][a].ziel = a ? x : x * s; }); o.k.ziel = p.k; o.w.ziel = p.w; o.z.ziel = p.z; o.d.ziel = p.d; o.g.ziel = p.g; for (const k of ['h', 'p', 'f', 'n']) o[k].forEach(a => a.schritt(dt)); for (const k of ['k', 'w', 'z', 'd', 'g']) o[k].schritt(dt); });
     this.zu = zu;
   }
   // ---------- Werte auf die Figur übertragen, einmal je Bild ----------
   stelleRumpf() {
     const f = this.f, T = this.zeit, S = this.spine.value, ge = this.gehend, hub = Math.abs(Math.sin(this.takt)) * 0.075 * ge; S.set(f.seite.y, f.vor.y, f.twist.y, f.hoch.y);
     let fy = 0, fz = 0, fr = 0; if (this.fall >= 0) { const u = T - this.fall; if (u < 0.6) { const e = (u / 0.6) ** 2; fy = 0.35 * Math.sin(klemm(u / 0.3) * PI) - 3.1 * e; fr = -1.25 * e; fz = -0.8 * e; } else { fr = misch(-1.25, 0, weich(0.6, 1.2, u)); fz = misch(-0.8, 0, weich(0.6, 1.3, u)); fy = u < 1.75 ? -3.1 : u < 3.1 ? misch(-3.1, -1.56, weich(1.75, 2.15, u)) : misch(-1.56, 0, 1 + 1.9 * Math.pow(klemm((u - 3.1) / 0.6) - 1, 3) + 0.9 * Math.pow(klemm((u - 3.1) / 0.6) - 1, 2)); } }
-    this.g.position.set(this.ort.x, this.ort.y + hub + (this.luft ?? 0) + fy, this.ort.z + fz); this.g.rotation.set(fr, f.gier.y, 0);
+    this.g.position.set(this.ort.x + f.rx.y, this.ort.y + hub + (this.luft ?? 0) + fy + Math.max(0, f.auf.y), this.ort.z + fz + f.rz.y); this.g.rotation.set(fr, f.gier.y, 0);
     // Kopf bleibt beim Gehen kurz stehen und ruckt dann vor, wie bei echten Hühnern
     const ph = (this.takt / PI) % 1, ruck = (ph < 0.62 ? misch(0.13, -0.13, ph / 0.62) : misch(-0.13, 0.13, weich(0.62, 1, ph))) * ge;
     this.biege(0, 0.95, 0, this.hals.position); this.hals.position.z += ruck; this.neige(0.95, this.hals, 0.3); this.hals.rotation.x += f.nick.y * 0.42 - ruck * 0.3; this.hals.rotation.y += f.dreh.y * 0.4; this.hals.rotation.z += f.kipp.y * 0.5; this.kopf.position.set(0, 0.7, 0.07); this.kopf.rotation.set(f.nick.y * 0.58, f.dreh.y * 0.6, f.kipp.y * 0.5); return { ge, hub };

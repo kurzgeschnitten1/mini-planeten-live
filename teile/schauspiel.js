@@ -23,12 +23,14 @@ const AKTE = {
 };
 // Was man dabei leise hört: [Klang, wie oft, nach so vielen Sekunden]
 const AMTISCH = { klopfen: ['finger', 0.9, 0.3], stütze: ['knarz', 0.5, 0.3], hüfte: ['knarz', 0.6, 0.3], erklären: ['papier', 0.4, 0.2] };
-const NEBENHER = { huhn: [['winken', 1.6], ['stütze', 2.8], ['klopfen', 1.0], ['erklären', 1.6], ['hüfte', 2.0]], wolf: [['stütze', 2.8], ['daumen', 1.5], ['klopfen', 1.0], ['winken', 1.6], ['hüfte', 2.0]] };
+const NEBENHER = { huhn: [['winken', 1.6], ['stütze', 2], ['klopfen', 1.2], ['tanzen', 2.6], ['hüfte', 1.6], ['tippen', 1.8], ['flattern', 0.9], ['zurücklehnen', 2.2], ['tanzen', 2.2]], wolf: [['stütze', 2], ['daumen', 1.4], ['klopfen', 1.2], ['winken', 1.6], ['verschränkt', 2.2], ['tippen', 2], ['zurücklehnen', 2.4], ['tanzen', 2.4], ['hüfte', 1.6]] };
+// Und das macht, wer gerade zuhört
+const ZUHOERT = [['stütze', 2], ['lauschen', 1.5], ['verschränkt', 2], ['hüfte', 1.6], ['zurücklehnen', 1.9], ['klopfen', 0.9], ['herz', 1.3]];
 // Was der Zuhörer für ein Gesicht macht und wie oft
 const MIT = { lacht: ['lacht', 0.75], schreit: ['staunt', 0.6], 'flippt aus': ['staunt', 0.8], traurig: ['traurig', 0.5], staunt: ['staunt', 0.45], 'freut sich': ['freut sich', 0.6], neidisch: ['neidisch', 0.35] };
 
 // Einer der beiden. hin: Dort sitzt der andere, -1 links, 1 rechts. haltBis: So lange gehört das Gesicht einem Auftritt, ruheAb: Dann schaut er wieder normal
-const einer = (wer, f, hin) => ({ wer, f, hin, sagt: null, haltBis: 0, ruheAb: 0, stillSeit: 0, naechst: wuerfel(4, 9) });
+const einer = (wer, f, hin) => ({ wer, f, hin, sagt: null, haltBis: 0, ruheAb: 0, stillSeit: 0, naechst: wuerfel(1, 2.5), zuletzt: '' });
 
 export class Schauspiel {
   // still: Gleich kommt etwas anderes, niemand fängt mehr einen neuen Satz an. gesagt: Kennung → { ende, soll } für die Sätze dieser Szene. geplant: Diesen Satz sagt das Huhn erst, wenn es an seiner Rakete steht
@@ -102,11 +104,21 @@ export class Schauspiel {
   }
   // Nie wie eine Puppe dasitzen: ab und zu eine kleine Geste. Wolfgang holt sich dabei gern einen Keks aus seinem Helm, aber nur, wenn er danach nicht gleich etwas sagen muss
   nebenher(p, z) {
-    if (p.f.rede || z <= p.haltBis || z - p.stillSeit < p.naechst || (p === this.huhn && this.geht)) return; p.stillSeit = z; p.naechst = wuerfel(5, 11); const andere = this.redet;
-    if (p === this.wolf && !p.f.geste && wuerfel() < 0.3 && !this.reden.some(r => r.wer === 'wolf' && r.ab < this.T + 5)) { p.f.mache('keks', 4.4); p.f.schau(-0.5, -0.8, 1.1); hoer('tasse', { in: 0.85, x: 0.2 }); return; }
-    const [g, d] = andere ? ['stütze', 2.6] : this.an.offen && wuerfel() < 0.3 ? ['tafel', 1.8] : NEBENHER[p.wer][Math.floor(wuerfel(0, NEBENHER[p.wer].length))]; p.f.mache(g, d); const laut = AMTISCH[g]; if (laut && wuerfel() < laut[1]) hoer(laut[0], { in: laut[2], x: p.hin * -0.35, tempo: wuerfel(0.9, 1.12), staerke: wuerfel(0.6, 1) }); if (g === 'stütze' && !andere) p.f.schau(p.hin * 0.3, 0.3, 1.6);
+    if (p.f.rede || z <= p.haltBis || z - p.stillSeit < p.naechst || (p === this.huhn && this.geht)) return; p.stillSeit = z; const andere = this.redet; p.naechst = andere ? wuerfel(2.2, 3.8) : wuerfel(2.4, 4.6); if (!andere && this.zuZweit(z)) return;
+    if (p === this.wolf && !p.f.geste && wuerfel() < 0.14 && !this.reden.some(r => r.wer === 'wolf' && r.ab < this.T + 5)) { p.f.mache('keks', 4.4); p.f.schau(-0.5, -0.8, 1.1); hoer('tasse', { in: 0.85, x: 0.2 }); return; }
+    const l = (andere ? ZUHOERT : NEBENHER[p.wer]).filter(x => x[0] !== p.zuletzt), [g, d] = !andere && this.an.offen && wuerfel() < 0.2 ? ['tafel', 1.8] : l[Math.floor(wuerfel(0, l.length))]; p.zuletzt = g; p.f.mache(g, d); if (andere && wuerfel() < 0.5) p.f.nicke(wuerfel() < 0.5 ? 2 : 1); const laut = AMTISCH[g]; if (laut && wuerfel() < laut[1]) hoer(laut[0], { in: laut[2], x: p.hin * -0.35, tempo: wuerfel(0.9, 1.12), staerke: wuerfel(0.6, 1) }); if (g === 'stütze' && !andere) p.f.schau(p.hin * 0.3, 0.3, 1.6);
+  }
+  // Ab und zu etwas zu zweit, nur wenn die Tafel nicht dazwischen hängt und gleich niemand etwas sagen muss: abklatschen, zusammen tanzen oder die Köpfe zusammenstecken
+  zuZweit(z) {
+    if (this.an.offen || this.h.steht || this.geht || this.h.fall >= 0 || z < (this.zweiAb ??= z + 6) || this.beide.some(p => p.f.rede || p.f.geste?.name === 'keks' || z <= p.haltBis) || this.reden.some(r => r.ab < this.T + 2.6)) return false;
+    this.zweiAb = z + wuerfel(13, 24); this.paar = ((this.paar ?? Math.floor(wuerfel(0, 3))) + 1) % 3; const beide = f => { for (const p of this.beide) { f(p); p.stillSeit = z; p.naechst = wuerfel(3, 5); } };
+    if (this.paar === 0) { beide(p => { p.f.rollt(1.12, 1.9); p.f.mache('abklatschen', 1.9); p.f.wende(p.hin, 1.8, 0.8); p.f.stimmung = 'freut sich'; p.ruheAb = z + 2.6; }); hoer('finger', { in: 1.12, staerke: 1, tempo: 0.8 }); }
+    else if (this.paar === 1) beide(p => { p.f.rollt(0.55, 3.6); p.f.mache('tanzen', 3.6); p.f.stimmung = 'freut sich'; p.ruheAb = z + 3.8; });
+    else beide(p => { p.f.rollt(0.95, 2.6); p.f.wende(p.hin, 2.5, 0.9); if (p === this.huhn) { p.f.mache('lauschen', 2.4); p.f.nicke(2); } else { p.f.mache('mahnen', 1.6); this.spaeter(1.7, () => { if (!p.f.rede) p.f.lache(0.9); }); } });
+    return true;
   }
   schritt(dt) {
+    for (const p of this.beide) p.f.eng = !!this.an.offen;
     this.T += dt; const z = this.zeit; if (this.dann.length) { const jetzt = this.dann.filter(([t]) => t <= z); if (jetzt.length) { this.dann = this.dann.filter(([t]) => t > z); for (const [, f] of jetzt) f(); } }
     while (this.akte.length && this.T >= this.akte[0][0]) AKTE[this.akte.shift()[1]]?.(this);
     for (const p of this.beide) if (p.sagt && !this.spricht(p)) { const g = this.gesagt.get(p.sagt.id); if (g) g.ende = z; p.sagt = null; p.stillSeit = z; p.ruheAb = Math.max(p.ruheAb, z + 0.25); if (this.redet) continue; this.redner = null; this.stummSeit = z; for (const o of this.beide) { o.stillSeit = z; o.ruheAb = Math.max(o.ruheAb, z + 0.25); } } this.naechster(z);
